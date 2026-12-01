@@ -1,0 +1,40 @@
+---
+interface Props { locale: 'en' | 'ja' }
+const ja = Astro.props.locale === 'ja';
+const base = ja ? '/ja' : '';
+---
+<section class="comparison" aria-labelledby="playwright-heading">
+  <h2 id="playwright-heading">{ja ? 'Playwrightの開発体験を、ゲーム開発にも。' : 'Bring the Playwright experience to game development'}</h2>
+  <p>{ja
+    ? 'Playwrightで「Start」ボタンを探して押し、次の画面の表示を確かめる。GodotやUnityのUIテストでも、同じ考え方が使えます。GuaはゲームのUIをSemantic UI Treeとして公開するので、ボタンの位置が変わっても役割と名前で操作できます。'
+    : 'In Playwright, you can find the Start button by role and name, click it, and check that the next screen appears. Gua brings that approach to Godot and Unity tests. It exposes game controls through a Semantic UI Tree, so the test can find the button even when it moves.'}</p>
+  <table>
+    <thead><tr><th scope="col">{ja ? 'テストの目的' : 'Test task'}</th><th scope="col">Playwright (TypeScript)</th><th scope="col">Gua (C#)</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">{ja ? 'UIを探す' : 'Find a control'}</th><td>{ja ? 'DOMから検索' : 'Search the DOM'}<br/><code>getByRole</code> / <code>getByText</code></td><td>{ja ? 'Semantic UI Treeから検索' : 'Search the Semantic UI Tree'}<br/><code>GetByRole</code> / <code>GetByText</code></td></tr>
+      <tr><th scope="row">{ja ? '表示を待つ' : 'Wait for visibility'}</th><td>{ja ? 'Locatorに対する検証' : 'Assert on a locator'}<br/><code>toBeVisible</code></td><td>{ja ? 'ノードIDを指定して待機' : 'Wait by node ID'}<br/><code>WaitForVisibleAsync</code></td></tr>
+      <tr><th scope="row">{ja ? '描画を比較する' : 'Compare rendered output'}</th><td><code>toHaveScreenshot</code></td><td><code>Gua.Testing.Visual</code></td></tr>
+    </tbody>
+  </table>
+  <p>{ja
+    ? 'ゲームプレイのテストでは、World Object Treeでドアが開いたことを確認し、ゲームが許可した「移動」アクションを送れます。AIプレイヤーにも、ゲーム側が選んだ情報と操作だけを公開できます。'
+    : 'A gameplay test can also check the World Object Tree to see whether a door has opened, then send a movement action the game permits. The game can choose which of those observations and actions to expose to an AI player.'}</p>
+  <div class="links">
+    <a href={base + '/godot/testing/'}>{ja ? 'Godotのテストを書く' : 'Write a Godot test'}</a>
+    <a href={base + '/unity/testing/'}>{ja ? 'Unityのテストを書く' : 'Write a Unity test'}</a>
+    <a href={base + '/ai-coding/#playwright'}>{ja ? 'AI開発でのPlaywrightとの対応' : 'How Playwright concepts apply to AI development'}</a>
+  </div>
+</section>
+<style>
+  .comparison { padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+  p { max-width: 820px; color: #b5c0ce; }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: start; vertical-align: top; padding: .75rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  thead { background: var(--panel); }
+  .links { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
+  a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 500px) {
+    th, td { padding: .5rem .3rem; }
+    th:first-child { width: 23%; }
+  }
+</style>
