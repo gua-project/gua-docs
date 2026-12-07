@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gua.orizika.com/sitemap-index.xml
+Sitemap: https://core.gua-project.dev/sitemap-index.xml
