@@ -30,7 +30,7 @@ WebMCP 未対応ブラウザーではツール登録を行わず、通常のド�
 
 ## 公開
 
-`main`へのpushで、GitHub Actionsが`https://gua.orizika.com/`へ自動デプロイします。初回のGitHub Pages設定とDNS設定は[DEPLOYMENT.md](DEPLOYMENT.md)を参照してください。
+`main`へのpushで、GitHub Actionsが`https://core.gua-project.dev/`へ自動デプロイします。初回のGitHub Pages設定とDNS設定は[DEPLOYMENT.md](DEPLOYMENT.md)を参照してください。
 
 ## ページ構成
 

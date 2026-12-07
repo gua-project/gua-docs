@@ -6,7 +6,7 @@ The site is built and deployed automatically by `.github/workflows/deploy-pages.
 
 1. Open the repository's **Settings → Pages**.
 2. Set **Source** to **GitHub Actions**.
-3. Set **Custom domain** to `gua.orizika.com` and save it.
+3. Set **Custom domain** to `core.gua-project.dev` and save it.
 4. Enable **Enforce HTTPS** after GitHub finishes issuing the certificate.
 
 The custom domain must be configured in GitHub Settings even though `public/CNAME` is included in the generated artifact. GitHub ignores repository `CNAME` files as a source of custom-domain settings when deployment uses a custom Actions workflow.
@@ -17,18 +17,18 @@ Do not add `enablement: true` with the default `GITHUB_TOKEN` as a workaround. A
 
 ## DNS configuration
 
-Create the following record with the DNS provider for `orizika.com`:
+Create the following record with the DNS provider for `gua-project.dev`:
 
 | Type | Name | Value |
 | --- | --- | --- |
-| CNAME | `gua` | `link1345.github.io` |
+| CNAME | `core` | `link1345.github.io` |
 
 Do not append the repository name to the CNAME target. DNS and certificate changes may take time to propagate.
 
 On Windows, the record can be checked with:
 
 ```powershell
-Resolve-DnsName gua.orizika.com -Type CNAME
+Resolve-DnsName core.gua-project.dev -Type CNAME
 ```
 
 ## Manual deployment
