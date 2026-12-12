@@ -19,15 +19,16 @@ import DocPage from '../../components/DocPage.astro';
   <h2>Get the candidate SDK</h2>
   <p>Open Assets on the <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.1">v1.5.1 release</a> or <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.0">v1.5.0 release</a>. Download the ZIP and <code>.sha256</code> file for the version used in your game. These downloads are public.</p>
   <p>Choose <code>candidate-desktop</code> for Windows x64 .NET 10, Godot 4.7, Unity Mono, MSVC C++, or single-thread Godot Web. Choose <code>candidate-linux</code> for Godot 4.7 GDScript on Linux x64. Compare the ZIP with its SHA-256 checksum, then extract it. The delivery inventory includes a hash for each packaged SDK.</p>
+  <p>Replace VERSION in the filenames below with the SDK version you downloaded (1.5.0 or 1.5.1).</p>
   <h2 id="godot">Configure Godot 4.7</h2>
   <ol>
-    <li>For GDScript, install the <code>addons/gua/</code> directory from <code>gua-game-build-godot-windows-1.5.0.zip</code> (also includes single-thread Web inputs) or <code>gua-game-build-godot-linux-x64-1.5.0.zip</code>. Replace the entire standard addon directory if present. A leftover <code>gua.gdextension</code> prevents verification setup.</li>
+    <li>For GDScript, install the <code>addons/gua/</code> directory from <code>gua-game-build-godot-windows-VERSION.zip</code> (also includes single-thread Web inputs) or <code>gua-game-build-godot-linux-x64-VERSION.zip</code>. Replace the entire standard addon directory if present. A leftover <code>gua.gdextension</code> prevents verification setup.</li>
     <li>Enable <strong>Gua game build</strong> in Project Settings → Plugins. Set <code>gua/remote_mode</code> to the mode in the table. Normal distribution defaults to <code>off</code>.</li>
     <li>Export the game as usual. The plugin selects the matching prebuilt files and prepares game-owned verification. On desktop, verification must succeed before the GDExtension loads.</li>
   </ol>
   <h2 id="unity">Configure Unity</h2>
   <ol>
-    <li>In the Windows Editor, use Package Manager → <strong>Install package from tarball</strong> and select <code>com.link1345.gua-game-build-win-x64-1.5.0.tgz</code>. It replaces the standard UPM package under the same package ID. The candidate targets Windows x64 Mono Players.</li>
+    <li>In the Windows Editor, use Package Manager → <strong>Install package from tarball</strong> and select <code>com.link1345.gua-game-build-win-x64-VERSION.tgz</code>. It replaces the standard UPM package under the same package ID. The candidate targets Windows x64 Mono Players.</li>
     <li>Before entering Play Mode, open <strong>Gua → Game build</strong>. Choose <strong>Normal distribution (remote off)</strong>, <strong>Development and testing</strong>, or <strong>AI player distribution</strong>. This also prepares the verifier. Restart the Editor first if it has already loaded the SDK.</li>
     <li>Build a Windows x64 Mono Player. The build records hashes of the emitted Gua files in a game-specific verification module. At startup, a mismatch prevents the affected native DLLs from loading.</li>
   </ol>

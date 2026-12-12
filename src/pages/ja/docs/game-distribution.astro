@@ -19,15 +19,16 @@ import DocPage from '../../../components/DocPage.astro';
   <h2>候補版 SDK を取得する</h2>
   <p><a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.1">v1.5.1</a> または <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.0">v1.5.0</a> の Assets から、ゲームに組み込む版の ZIP と <code>.sha256</code> を取得します。ログインは不要です。</p>
   <p><code>candidate-desktop</code> には Windows x64 の .NET 10、Godot 4.7、Unity Mono、MSVC C++ と Godot のシングルスレッド Web 向けの入力が入っています。<code>candidate-linux</code> は Godot 4.7 GDScript の Linux x64 向けです。ZIP の SHA-256 を照合して展開し、同梱の目録で各 SDK のハッシュを確認できます。</p>
+  <p>以下のファイル名の VERSION は、取得した SDK の版（1.5.0 または 1.5.1）に置き換えます。</p>
   <h2 id="godot">Godot 4.7 で設定する</h2>
   <ol>
-    <li>GDScript では、Windows 用の <code>gua-game-build-godot-windows-1.5.0.zip</code>（単一スレッド Web 向け入力も同梱）、または <code>gua-game-build-godot-linux-x64-1.5.0.zip</code> の <code>addons/gua/</code> をプロジェクトに配置します。標準版を導入済みならフォルダー単位で置き換えます。古い <code>gua.gdextension</code> が残ると準備に失敗します。</li>
+    <li>GDScript では、Windows 用の <code>gua-game-build-godot-windows-VERSION.zip</code>（単一スレッド Web 向け入力も同梱）、または <code>gua-game-build-godot-linux-x64-VERSION.zip</code> の <code>addons/gua/</code> をプロジェクトに配置します。標準版を導入済みならフォルダー単位で置き換えます。古い <code>gua.gdextension</code> が残ると準備に失敗します。</li>
     <li>Project Settings → Plugins で <strong>Gua game build</strong> を有効にし、<code>gua/remote_mode</code> に表の値を設定します。通常配布は既定の <code>off</code> です。</li>
     <li>通常のエクスポートを実行します。プラグインが対象の構成を選び、ゲーム側の検証を準備します。デスクトップ版では起動時に照合が成功してから GDExtension をロードします。</li>
   </ol>
   <h2 id="unity">Unity で設定する</h2>
   <ol>
-    <li>Windows Editor の Package Manager から <strong>Install package from tarball</strong> で <code>com.link1345.gua-game-build-win-x64-1.5.0.tgz</code> を選びます。標準 UPM と同じパッケージ ID なので置き換えになります。候補 SDK の対象は Windows x64 Mono Player です。</li>
+    <li>Windows Editor の Package Manager から <strong>Install package from tarball</strong> で <code>com.link1345.gua-game-build-win-x64-VERSION.tgz</code> を選びます。標準 UPM と同じパッケージ ID なので置き換えになります。候補 SDK の対象は Windows x64 Mono Player です。</li>
     <li>最初の Play 前に <strong>Gua → Game build</strong> を開き、通常配布なら <strong>Normal distribution (remote off)</strong>、QA なら <strong>Development and testing</strong>、AI プレイヤーなら <strong>AI player distribution</strong> を選びます。選択時に検証器も準備されます。すでに SDK がロードされていた場合は Editor を再起動してから選択します。</li>
     <li>Windows x64・Mono で Player をビルドします。ビルド処理が出力した Gua ファイルのハッシュをゲーム固有の検証モジュールに記録します。実行時に不一致があれば、対象の native DLL をロードする前に拒否します。</li>
   </ol>
