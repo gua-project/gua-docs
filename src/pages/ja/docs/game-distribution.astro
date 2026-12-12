@@ -1,0 +1,14 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+---
+<DocPage eyebrow="GAME BUILD SDK" title="標準アダプターでゲームの配布構成を選ぶ" lead="Game Build SDK 同梱版では、一度導入したアダプターで開発、QA、出荷の構成を切り替えられます。" description="Godot と Unity の標準パッケージを更新し、遠隔操作とロード前検証を切り替える手順。" section="docs">
+  <p>同梱版の目印は Godot ZIP の <code>addons/gua_game_build/plugin.cfg</code>、Unity UPM の <strong>Gua → Game build</strong> メニューです。v1.5.0・v1.5.1 の公開済み標準パッケージでこの機能を使う場合は、それぞれの Release にある候補 SDK が必要です。<a href="https://github.com/gua-project/gua/releases">配布版一覧</a></p>
+  <h2 id="godot">Godot 4.7 GDScript</h2>
+  <ol><li>標準 ZIP の <code>addons/gua</code> と <code>addons/gua_game_build</code> をプロジェクトに配置します。更新する場合はエディターを閉じ、アドオンへの独自変更を退避してから該当フォルダーを更新します。</li><li>従来の Inspector・外部テスト経路はそのまま使えます。検証付きの構成に移るときは Project Settings → Plugins で <strong>Gua Game Build</strong> を有効にし、<code>gua/remote_mode</code> を選びます。</li><li><code>testing</code> でゲームを起動して Inspector から操作します。出荷時は <code>off</code> に変更して通常どおりエクスポートします。ビルドログの <code>Gua Game Build</code> で選択値を確認できます。標準の開発経路に戻すにはこのプラグインを無効にして再起動します。</li></ol>
+  <p>検証付きエクスポートは Windows・Linux エディターからの Windows x64、Linux x64、シングルスレッド Web が対象です。Web は標準シェルまたは同梱のレビュー済みカスタムシェルを使います。Godot .NET、macOS、その他のターゲットはこの検証の対象外です。</p>
+  <h2 id="unity">Unity 6000.5 系</h2>
+  <ol><li>Package Manager の <strong>Install package from tarball</strong> で標準の <code>com.link1345.gua-VERSION.tgz</code> を選びます。既存の同名パッケージは同梱版に更新します。初期状態では従来の Play Mode と開発用 Player の経路が使えます。</li><li>Windows エディターで Windows x64 / Mono を選び、Play 前に <strong>Gua → Game build → Development and testing</strong> を選択します。スクリプトのコンパイル後にテストします。すでに検証器や Gua DLL をロードしたエディターは、モードを変更する前に再起動します。</li><li>出荷用には <strong>Normal distribution (remote off)</strong>、AI プレイヤー用には <strong>AI player distribution</strong> を選び、通常の Player ビルドを実行します。ログの <code>Gua verified Player build mode</code> を確認します。</li></ol>
+  <p>検証付き Player は Windows x64 Mono が対象です。Linux・macOS Mono と実験的 WebGL を含む従来の対応範囲では <strong>Standard development package</strong> を選びます。IL2CPP の検証付き出荷には対応していません。</p>
+  <h2>配布物に含まれる構成</h2>
+  <p><code>off</code> は遠隔操作を無効にし、<code>testing</code> は Debug、<code>player</code> は Player を権限の上限にします。ビルド時に選んだ構成をゲームに収録し、ゲーム側が対象 SDK をロードする前に検証します。用途を変えるときは同じパッケージでゲームを再ビルドします。</p>
+</DocPage>

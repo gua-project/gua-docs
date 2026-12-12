@@ -139,4 +139,5 @@ public sealed class ReactorDoor : MonoBehaviour
     <li>画面キャプチャはrendered Player/Play Modeで利用できます。batchmodeまたは<code>-nographics</code>では<code>headless</code>を返します。</li>
   </ul>
   <h2 id="observe">UI／Worldに追加の観測値を公開する</h2><p>標準のtreeにない型付きの値はObserveで明示的に登録します。公開済みUI／World ownerに結び付け、オブジェクトの削除時に登録を解除します。ゲーム側のmanaged runtimeの<code>CreateObserveOwner</code>から登録できます。Playerへの公開は明示的なopt-inです。<a href="https://github.com/gua-project/gua/blob/gua-v1.1.0/protocol/specs/observe-transport-v1.md">エンジンごとの登録例</a>と<a href="/ja/docs/gua-runtime/#observe">Value・登録・外部購読の説明</a>を参照してください。</p>
+  <p><a href="/ja/docs/game-distribution/#unity">標準パッケージで開発・QA・出荷を切り替える</a></p>
 </DocPage>

@@ -62,4 +62,5 @@ func update_reactor_door_state() -> void:
   <h2>収集される主なControl</h2><div class="grid-2"><div class="mini-card"><strong>入力</strong><p>LineEdit、TextEdit、CheckBox、OptionButton、ItemList</p></div><div class="mini-card"><strong>状態</strong><p>フォーカス、選択、値、スクロール、範囲、表示・有効状態</p></div></div>
   <Callout kind="warn" title="ポート競合"><p><code>8765</code>を別プロセスが使用中の場合、ブリッジは開始できません。Godot出力の <code>Failed to start Gua Inspector bridge</code> を確認してください。</p></Callout>
   <h2 id="observe">UI／Worldに追加の観測値を公開する</h2><p>標準のtreeにない型付きの値はObserveで明示的に登録します。公開済みUI／World ownerに結び付け、オブジェクトの削除時に登録を解除します。ゲーム側の<code>GuaAutoAdapter.create_observe_owner</code>から登録できます。Playerへの公開は明示的なopt-inです。<a href="https://github.com/gua-project/gua/blob/gua-v1.1.0/protocol/specs/observe-transport-v1.md">エンジンごとの登録例</a>と<a href="/ja/docs/gua-runtime/#observe">Value・登録・外部購読の説明</a>を参照してください。</p>
+  <p><a href="/ja/docs/game-distribution/#godot">標準パッケージで開発・QA・出荷を切り替える</a></p>
 </DocPage>
