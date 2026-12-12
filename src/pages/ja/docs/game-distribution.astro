@@ -1,0 +1,39 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+---
+<DocPage eyebrow="GUA v1.5.0" title="Godot・Unity ゲームの配布構成を選ぶ" lead="自分のゲームをテストする段階では標準パッケージが使えます。配布するゲームに Gua を残し、遠隔操作の有無や権限の上限をビルド時に固定する場合は、対応環境向けの Game Build SDK 候補版を使います。" description="Gua v1.5.0 の標準アドオンと候補 SDK の選び方、Godot・Unity での設定、出荷前の確認。" section="docs">
+  <h2>まずゲームをテストする</h2>
+  <p><a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.0">v1.5.0 の公開リリース</a>から、Godot 4.7 は <code>gua-godot-addon-v1.5.0.zip</code>、Unity 6000.5 以降のデスクトップ Mono は <code>com.link1345.gua-1.5.0.tgz</code> を導入します。標準パッケージには遠隔操作が組み込まれています。</p>
+  <ul>
+    <li><strong>Godot</strong> ではアダプターを UI に接続して更新し、同じ PC でテストするときは <code>start_inspector_bridge(8765)</code> で待ち受けます。<a href="/ja/godot/ui/">Godot の導入手順</a></li>
+    <li><strong>Unity</strong> では Play Mode と対応するデスクトップ Mono Player で Loopback 待受が自動起動します。標準 UPM でテスト用 Player をビルドするときは、Editor を起動する環境で <code>GUA_BUILD_VARIANT=development</code> を指定します。これはパッケージの用途との一致を検査する値です。<a href="/ja/unity/ui/">Unity の導入手順</a></li>
+  </ul>
+  <p>製品で Gua を使わない場合は、出荷対象からパッケージとそれを参照するゲーム側コードを外します。Gua のローカル機能を残す場合や、外部操作を許す配布物を作る場合は、次の表から用途を選びます。</p>
+  <h2>配布するゲームの用途を選ぶ</h2>
+  <div class="table-wrap"><table><thead><tr><th>用途</th><th>SDK のモード</th><th>ゲームが許す遠隔操作</th></tr></thead><tbody>
+    <tr><td>通常配布</td><td><code>off</code></td><td>遠隔操作をビルドから除外。ローカルの UI 公開・記録は利用可能。</td></tr>
+    <tr><td>QA 用の配布</td><td><code>testing</code></td><td>Debug 権限まで。デスクトップでは Loopback が既定。別端末から接続するには待受 IPv4 と共有鍵を明示。</td></tr>
+    <tr><td>AI プレイヤー用の配布</td><td><code>player</code></td><td>Player 権限が上限。デスクトップの待受は Loopback 限定。ゲームが公開する UI と許可する入力を設定する。<a href="/ja/agent-policy/">公開ポリシー</a></td></tr>
+  </tbody></table></div>
+  <p>3構成を選ぶ機能と、ロード前に SDK の SHA-256 を照合する検証器は、v1.5.0 では候補版 Game Build SDK の機能です。標準版で Release を選んだり、実行時の観測プロファイルを Player にしたりしても、この配布構成には切り替わりません。</p>
+  <h2>候補版 SDK を取得する</h2>
+  <p><a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.1">v1.5.1</a> または <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.0">v1.5.0</a> の Assets から、ゲームに組み込む版の ZIP と <code>.sha256</code> を取得します。ログインは不要です。</p>
+  <p><code>candidate-desktop</code> には Windows x64 の .NET 10、Godot 4.7、Unity Mono、MSVC C++ と Godot のシングルスレッド Web 向けの入力が入っています。<code>candidate-linux</code> は Godot 4.7 GDScript の Linux x64 向けです。ZIP の SHA-256 を照合して展開し、同梱の目録で各 SDK のハッシュを確認できます。</p>
+  <h2 id="godot">Godot 4.7 で設定する</h2>
+  <ol>
+    <li>GDScript では、Windows 用の <code>gua-game-build-godot-windows-1.5.0.zip</code>（単一スレッド Web 向け入力も同梱）、または <code>gua-game-build-godot-linux-x64-1.5.0.zip</code> の <code>addons/gua/</code> をプロジェクトに配置します。標準版を導入済みならフォルダー単位で置き換えます。古い <code>gua.gdextension</code> が残ると準備に失敗します。</li>
+    <li>Project Settings → Plugins で <strong>Gua game build</strong> を有効にし、<code>gua/remote_mode</code> に表の値を設定します。通常配布は既定の <code>off</code> です。</li>
+    <li>通常のエクスポートを実行します。プラグインが対象の構成を選び、ゲーム側の検証を準備します。デスクトップ版では起動時に照合が成功してから GDExtension をロードします。</li>
+  </ol>
+  <h2 id="unity">Unity で設定する</h2>
+  <ol>
+    <li>Windows Editor の Package Manager から <strong>Install package from tarball</strong> で <code>com.link1345.gua-game-build-win-x64-1.5.0.tgz</code> を選びます。標準 UPM と同じパッケージ ID なので置き換えになります。候補 SDK の対象は Windows x64 Mono Player です。</li>
+    <li>最初の Play 前に <strong>Gua → Game build</strong> を開き、通常配布なら <strong>Normal distribution (remote off)</strong>、QA なら <strong>Development and testing</strong>、AI プレイヤーなら <strong>AI player distribution</strong> を選びます。選択時に検証器も準備されます。すでに SDK がロードされていた場合は Editor を再起動してから選択します。</li>
+    <li>Windows x64・Mono で Player をビルドします。ビルド処理が出力した Gua ファイルのハッシュをゲーム固有の検証モジュールに記録します。実行時に不一致があれば、対象の native DLL をロードする前に拒否します。</li>
+  </ol>
+  <h2>出荷前に構成を確認する</h2>
+  <p>選択した成果物の <code>gua-build-manifest.json</code> の <code>build</code>、または実行時の build-info を確認します。下表は <code>flavor / remoteEnabled / remotePermissionCeiling</code> の順です。接続失敗だけでは、遠隔機能を除外したか、待受の起動に失敗したかを区別できません。</p>
+  <ul><li>通常配布　<code>shipping / false / none</code></li><li>QA　<code>qa / true / debug</code></li><li>AI プレイヤー　<code>ai-player / true / player</code></li></ul>
+  <p>build-info はビルドの用途を表します。起動時の差し替え検出には、ゲーム側に組み込んだ期待ハッシュを使います。<a href="https://github.com/gua-project/gua/blob/gua-v1.5.0/protocol/specs/remote-build-variants.md">ビルド構成の仕様</a></p>
+  <p><a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.0">v1.5.0 リリースノートと更新時の確認事項</a></p>
+</DocPage>

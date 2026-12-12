@@ -1,0 +1,39 @@
+---
+import DocPage from '../../components/DocPage.astro';
+---
+<DocPage eyebrow="GUA v1.5.0" title="Choose a distribution build for Godot or Unity" lead="Use the standard package to test your game. To ship Gua with remote automation compiled out or with a fixed permission ceiling, use the candidate Game Build SDK for your target." description="Choose and configure the Gua v1.5.0 standard package or candidate SDK for shipping, QA, and AI-player builds." section="docs">
+  <h2>Test your game with the standard package</h2>
+  <p>The <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.0">v1.5.0 release</a> includes remote-enabled packages for both engines.</p>
+  <ul>
+    <li><strong>Godot 4.7:</strong> Install <code>gua-godot-addon-v1.5.0.zip</code>, attach the adapter to your UI, update it as the game runs, and call <code>start_inspector_bridge(8765)</code> to accept local test connections. <a href="/godot/ui/">Godot setup</a></li>
+    <li><strong>Unity 6000.5+ desktop Mono:</strong> Install <code>com.link1345.gua-1.5.0.tgz</code>. Play Mode and supported desktop Mono Players start a loopback listener automatically. When building a test Player with the standard UPM package, launch the Editor with <code>GUA_BUILD_VARIANT=development</code> in its environment so the build check matches the installed package. <a href="/unity/ui/">Unity setup</a></li>
+  </ul>
+  <p>If Gua is only a test dependency, exclude the package and game code that references it from the product. To keep local Gua features or ship a remotely operable build, choose a purpose below.</p>
+  <h2>Choose a purpose</h2>
+  <div class="table-wrap"><table><thead><tr><th>Game build</th><th>SDK mode</th><th>Remote access</th></tr></thead><tbody>
+    <tr><td>Normal distribution</td><td><code>off</code></td><td>Remote automation is compiled out. Local UI publication and recording remain available.</td></tr>
+    <tr><td>QA distribution</td><td><code>testing</code></td><td>Up to Debug permissions. Desktop listeners default to loopback. To test from another device, explicitly configure the local IPv4 address and a shared key.</td></tr>
+    <tr><td>AI-player distribution</td><td><code>player</code></td><td>Fixed Player ceiling. Desktop listeners accept loopback connections only. Define the UI and input capabilities your game exposes. <a href="/agent-policy/">Agent projection policy</a></td></tr>
+  </tbody></table></div>
+  <p>In v1.5.0, selecting these builds and generating a game-owned SHA-256 check before SDK loading requires the candidate Game Build SDK. Selecting Release or setting the runtime observation profile to Player leaves the standard package’s compiled capabilities in place.</p>
+  <h2>Get the candidate SDK</h2>
+  <p>Open Assets on the <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.1">v1.5.1 release</a> or <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.0">v1.5.0 release</a>. Download the ZIP and <code>.sha256</code> file for the version used in your game. These downloads are public.</p>
+  <p>Choose <code>candidate-desktop</code> for Windows x64 .NET 10, Godot 4.7, Unity Mono, MSVC C++, or single-thread Godot Web. Choose <code>candidate-linux</code> for Godot 4.7 GDScript on Linux x64. Compare the ZIP with its SHA-256 checksum, then extract it. The delivery inventory includes a hash for each packaged SDK.</p>
+  <h2 id="godot">Configure Godot 4.7</h2>
+  <ol>
+    <li>For GDScript, install the <code>addons/gua/</code> directory from <code>gua-game-build-godot-windows-1.5.0.zip</code> (also includes single-thread Web inputs) or <code>gua-game-build-godot-linux-x64-1.5.0.zip</code>. Replace the entire standard addon directory if present. A leftover <code>gua.gdextension</code> prevents verification setup.</li>
+    <li>Enable <strong>Gua game build</strong> in Project Settings → Plugins. Set <code>gua/remote_mode</code> to the mode in the table. Normal distribution defaults to <code>off</code>.</li>
+    <li>Export the game as usual. The plugin selects the matching prebuilt files and prepares game-owned verification. On desktop, verification must succeed before the GDExtension loads.</li>
+  </ol>
+  <h2 id="unity">Configure Unity</h2>
+  <ol>
+    <li>In the Windows Editor, use Package Manager → <strong>Install package from tarball</strong> and select <code>com.link1345.gua-game-build-win-x64-1.5.0.tgz</code>. It replaces the standard UPM package under the same package ID. The candidate targets Windows x64 Mono Players.</li>
+    <li>Before entering Play Mode, open <strong>Gua → Game build</strong>. Choose <strong>Normal distribution (remote off)</strong>, <strong>Development and testing</strong>, or <strong>AI player distribution</strong>. This also prepares the verifier. Restart the Editor first if it has already loaded the SDK.</li>
+    <li>Build a Windows x64 Mono Player. The build records hashes of the emitted Gua files in a game-specific verification module. At startup, a mismatch prevents the affected native DLLs from loading.</li>
+  </ol>
+  <h2>Check the build before distribution</h2>
+  <p>Read the <code>build</code> object in the selected artifact’s <code>gua-build-manifest.json</code> or inspect runtime build-info. Compare <code>flavor / remoteEnabled / remotePermissionCeiling</code> with your intended purpose. A failed connection alone can also be caused by a listener startup failure.</p>
+  <ul><li>Normal distribution: <code>shipping / false / none</code></li><li>QA: <code>qa / true / debug</code></li><li>AI player: <code>ai-player / true / player</code></li></ul>
+  <p>Build-info identifies compiled capabilities. Startup verification uses the expected hashes embedded in the game. <a href="https://github.com/gua-project/gua/blob/gua-v1.5.0/protocol/specs/remote-build-variants.md">Remote build variant contract</a></p>
+  <p><a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.0">v1.5.0 release notes and upgrade guidance</a></p>
+</DocPage>
