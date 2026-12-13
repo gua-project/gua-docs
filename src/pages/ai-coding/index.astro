@@ -27,14 +27,19 @@ import DocPage from '../../components/DocPage.astro';
   <h3>Does Gua locate buttons with image recognition?</h3><p>No. Primary targeting uses IDs, roles, text, and state published by the game. Screenshots remain available as evidence for rendered output and visual comparison.</p>
   <h3>Does Gua replace the game engine or AI?</h3><p>No. Gua is the automation layer connecting a game runtime to tests, Inspector, development AI, and AI agent players.</p>
   <div class="grid-2"><a class="mini-card" href="/godot/"><strong>Godot UI Testing →</strong><p>Review the Godot 4.7 integration and test features.</p></a><a class="mini-card" href="/unity/"><strong>Unity UI Testing →</strong><p>Review the Unity 6 runtime integration and external tests.</p></a><a class="mini-card" href="/mcp/"><strong>MCP Server →</strong><p>Connect an AI to a native game.</p></a><a class="mini-card" href="/webmcp/"><strong>Browser-native WebMCP →</strong><p>Connect an AI player to a released web game.</p></a><a class="mini-card" href="/agent-policy/"><strong>AI agent exposure policy →</strong><p>Restrict the information and UI operations exposed to Player.</p></a><a class="mini-card" href="/game-input/"><strong>Game input →</strong><p>Configure the operations available to an AI player.</p></a></div>
-  <h2 id="cloud-runner">Set up a Windows runner with WebMCP</h2>
-  <p>Use a WebMCP-capable browser and an AI with PowerShell 7 access on the same Windows x64 PC. Install the .NET 10 SDK and sign in to Gua Cloud. No extension or dedicated agent is required.</p>
+  <h2 id="cloud-runner">Ask AI to set up a Windows runner</h2>
+  <p>A runner is a PC that accepts test jobs from Gua Cloud. Your AI can install the tools, prepare the official UI sample and check the connection.</p>
+  <h3>Before you start</h3>
+  <p>On Windows x64, install PowerShell 7, Git and the .NET 10 SDK. Use an AI that can operate both PowerShell and a WebMCP-capable browser on this PC. Sign in to Gua Cloud as an organization administrator.</p>
+  <h3>Try this prompt</h3>
+  <blockquote>Register this PC as a runner for my Gua Cloud project “Game name”. Get the setup guide through WebMCP and prepare the official UI sample. Ask me how I want to start the runner.</blockquote>
+  <p>Replace “Game name” with your project name. You do not need to paste commands or credentials into chat.</p>
+  <h3>Two decisions are yours</h3>
   <ol>
-    <li>Use <code>list_projects</code> and <code>get_runner_setup_guide</code>. Check existing settings and prepare a compatible gua-qa CLI and the official UI sample using the <a href="https://github.com/gua-project/gua-qa/blob/main/docs/cli.md">CLI guide</a>.</li>
-    <li>Keep <code>gua-qa cloud-auth register</code> running. Pass its registration ID to <code>approve_runner_registration</code>. The admin must match the ID to the local CLI before approval. The CLI stores the secret in Windows Credential Manager. Never paste secrets into chat.</li>
-    <li>Create a dedicated configuration with <code>gua-qa cloud enable</code>. <strong>Stop here and ask the user separately about startup.</strong></li>
+    <li><strong>Registration.</strong> Verify the project and approve only if the request ID on this PC matches the one in Cloud.</li>
+    <li><strong>Startup.</strong> Choose a one-time start, automatic startup at sign-in or registration only. Start once to try it out. With registration only, you can start it later.</li>
   </ol>
-  <blockquote>Auto-start runs Cloud tests on this PC in the background at each Windows logon. It restarts after failures and can be removed. Allow auto-start, start once, or keep registration only?</blockquote>
-  <p>Use Logon in <code>Start-GuaRunner.ps1</code> only after explicit consent. Use Once for this session and share the printed stop command. For no answer or registration only, retain registration without launching or changing tasks. Explain any changes to existing tasks and request fresh permission. Cloud cannot enforce this policy on an external AI running PowerShell.</p>
-  <p>After launch verify online and desktop with <code>list_runners</code> and <code>list_profiles</code>. End “Gua QA Runner - project ID” in Task Scheduler to stop it. Delete that task to remove auto-start while keeping registration. Each job request or cancellation requires user confirmation. Use <code>list_jobs</code>, <code>get_job</code> and <code>get_run_result</code> for progress and results.</p>
+  <p>Automatic startup lets this PC accept Cloud tests in the background at each sign-in and restart after failures. The guide instructs the AI to wait for explicit permission. Cloud cannot enforce this on an external AI operating your PC.</p>
+  <p>After launch, look for an online runner with the <code>desktop</code> profile. Each test request or cancellation needs separate confirmation.</p>
+  <p>Ask your AI to stop the runner or remove auto-start. To remove it manually, end “Gua QA Runner - project ID” in Windows Task Scheduler and delete the task. The Cloud registration remains.</p>
 </DocPage>

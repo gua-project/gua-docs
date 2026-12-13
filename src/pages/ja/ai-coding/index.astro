@@ -27,15 +27,19 @@ import DocPage from '../../../components/DocPage.astro';
   <h3>画像認識でボタンを探しますか？</h3><p>いいえ。主要な対象指定にはゲームが公開するID、role、text、状態を使います。Screenshotは描画確認やVisual比較の証拠として利用できます。</p>
   <h3>GuaはゲームエンジンやAIを置き換えますか？</h3><p>いいえ。Guaはゲームランタイムとテスト、Inspector、開発AI、AIエージェントプレイヤーをつなぐ自動化レイヤーです。</p>
   <div class="grid-2"><a class="mini-card" href="/ja/godot/"><strong>Godot UI Testing →</strong><p>Godot 4.7の推奨統合とテスト機能を確認する。</p></a><a class="mini-card" href="/ja/unity/"><strong>Unity UI Testing →</strong><p>Unity 6のランタイム統合と外部テストを確認する。</p></a><a class="mini-card" href="/ja/mcp/"><strong>MCP Server →</strong><p>ネイティブゲームへAIを接続する。</p></a><a class="mini-card" href="/ja/webmcp/"><strong>ブラウザWebMCP →</strong><p>リリースされたWebゲームへAIプレイヤーを接続する。</p></a><a class="mini-card" href="/ja/agent-policy/"><strong>AIエージェント公開ポリシー →</strong><p>Playerへ見せる情報とUI操作を制限する。</p></a><a class="mini-card" href="/ja/game-input/"><strong>ゲーム入力 →</strong><p>AIプレイヤーへ許可する操作を設定する。</p></a></div>
-  <h2 id="cloud-runner">WebMCP で Windows Runner を設定する</h2>
-  <p>同じ Windows x64 PC でブラウザーと PowerShell 7 を操作できる AI と、.NET 10 SDK が必要です。WebMCP 対応ブラウザーで Gua Cloud にログインします。専用の常駐アプリや拡張機能は不要です。</p>
+  <h2 id="cloud-runner">AI に Windows Runner のセットアップを任せる</h2>
+  <p>Runner は、Gua Cloud からテストの依頼を受けて実行する PC です。AI に頼むと、テスト用ツールの導入から公式サンプルの準備、接続確認まで進められます。</p>
+  <h3>依頼する前に</h3>
+  <p>Windows x64 の PC に PowerShell 7、Git、.NET 10 SDK を用意します。同じ PC で WebMCP 対応ブラウザーと PowerShell を操作できる AI を使い、組織管理者として Gua Cloud にログインしてください。</p>
+  <h3>AI への依頼例</h3>
+  <blockquote>この PC を Gua Cloud の「ゲーム名」プロジェクトの Runner として登録してください。WebMCP からセットアップ手順を取得し、公式 UI サンプルを準備してください。起動方法は私に確認してください。</blockquote>
+  <p>「ゲーム名」をプロジェクト名に置き換えてください。コマンドや資格情報をチャットに貼る必要はありません。</p>
+  <h3>本人が確認すること</h3>
   <ol>
-    <li><code>list_projects</code> で対象を選び、<code>get_runner_setup_guide</code> に従い、既存設定を確認して対応版の gua-qa と公式 UI サンプルを準備します。<a href="https://github.com/gua-project/gua-qa/blob/main/docs/cli.md">CLI の手順</a>も参照してください。</li>
-    <li><code>gua-qa cloud-auth register</code> を起動したまま、申請 ID を <code>approve_runner_registration</code> に渡します。管理者が PC の ID と照合して承認すると、CLI が Windows 資格情報マネージャーへ保存します。秘密をチャットに貼り付けないでください。</li>
-    <li><code>gua-qa cloud enable</code> で専用設定を作り、<strong>ここで AI は登録とは別に本人へ起動方法を質問します。</strong></li>
+    <li><strong>登録先と申請 ID</strong>　対象のプロジェクトを確認し、この PC に表示された申請 ID と Cloud の確認画面の ID が一致した場合だけ承認します。</li>
+    <li><strong>起動方法</strong>　「今回だけ起動」「ログオン時に自動起動」「登録のみ」から選びます。初めて試すなら「今回だけ起動」が便利です。登録だけなら、後から起動できます。</li>
   </ol>
-  <blockquote>常駐するとログオン時にバックグラウンドで起動し、Cloud のテスト依頼をこの PC で実行します。異常終了時に再起動し、後で解除できます。常駐を許可しますか、今回だけ起動しますか、それとも登録だけにしますか？</blockquote>
-  <p>明示的な常駐許可後だけ <code>Start-GuaRunner.ps1</code> の Logon を使います。今回だけなら Once を使い、表示された停止方法を伝えます。無回答・登録のみなら起動もタスク変更もせず登録を維持します。既存タスクは変更差分を示し、再度許可を得てください。Cloud は外部 AI の PowerShell 操作を強制的には制限できません。</p>
-  <p>起動した場合は <code>list_runners</code> と <code>list_profiles</code> で online と desktop を確認します。常駐の停止はタスクスケジューラで「Gua QA Runner - プロジェクトID」を終了し、自動起動の解除は同じタスクを削除します。Runner 登録は残ります。</p>
-  <p>テストの依頼とキャンセルには毎回本人の承認が必要です。<code>list_jobs</code> と <code>get_job</code> で進捗を、<code>get_run_result</code> で結果を確認できます。</p>
+  <p>自動起動を許可すると、ログオンのたびにこの PC がバックグラウンドでテストを待ち受け、異常終了時に再起動します。許可するまで自動起動を設定しないよう AI に案内しています。外部 AI の PC 操作は Cloud から制限できません。</p>
+  <p>起動後、会員画面で Runner が「オンライン」になり、<code>desktop</code> が表示されたら準備完了です。テストの依頼やキャンセルはその都度確認します。</p>
+  <p>停止や自動起動の解除も AI に依頼できます。自分で解除するには、Windows のタスクスケジューラで「Gua QA Runner - プロジェクトID」を終了してから削除します。Cloud の登録は残ります。</p>
 </DocPage>
