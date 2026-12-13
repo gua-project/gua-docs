@@ -20,7 +20,6 @@ import CodeBlock from '../../../components/CodeBlock.astro';
     <tr><td><code>GuaContext</code></td><td>GDExtensionが<code>ClassDB</code>へ登録するnative型。frame、node、action、event、screenshot、Inspector bridgeをGDScriptへ公開</td></tr>
     <tr><td><code>gua_id</code> metadata</td><td>NodePathに依存しない安定IDをControlへ設定</td></tr>
     <tr><td><code>gua_sensitive</code> metadata</td><td>入力値をUI snapshotと診断から除外。描画済みPNGのpixelは自動では隠さない</td></tr>
-    <tr><td><code>GuaGodotRuntime</code></td><td>共有<code>Gua.Runtime</code>を使う実験的C# adapter。新規Godot統合ではGDScriptアドオンを推奨</td></tr>
   </tbody></table></div>
 
   <h2>Godotランタイム公開面</h2>
@@ -103,7 +102,7 @@ func _process(_delta: float) -> void:
 
   <h2>利用上の注意</h2>
   <ul>
-    <li>新規Godot統合ではGDScriptアドオンを使用します。実験的C# sampleは同等機能の置き換えではありません。</li>
+    <li>新規Godot統合ではGDScriptアドオンを使用します。</li>
     <li><code>gua_sensitive</code>はsemantic値を隠しますが、画面へ描画済みの文字をPNGから自動maskしません。</li>
     <li>複数のGodot processを並列実行する場合は、固定portを共有せずテストごとに空きportを割り当てます。</li>
     <li>native DLLが無い、古い、またはplatform/CPU構成が違う場合、<code>GuaContext</code>を生成できません。</li>

@@ -1,0 +1,44 @@
+---
+import CodeBlock from './CodeBlock.astro';
+interface Props { title: string; }
+const code = `using System;
+using System.Diagnostics;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Gua.Core;
+using Gua.Testing;
+
+public static class ShopActions
+{
+    public static async Task ClickBuyAsync(
+        GuaWebSocketContext game, JsonElement document,
+        GuaObservationProfile profile)
+    {
+        var guard = new GuaDispatchGuard(
+            document.GetProperty("sessionEpoch").GetUInt64(),
+            profile,
+            document.GetProperty("uiRevision").GetUInt64(),
+            document.GetProperty("sourceId").GetString()!);
+
+        using var session = game.CreateGuardedDispatchSession(guard.SourceId);
+        var attempt = session.SendUi(guard, new(GuaActionType.Click, "buy"));
+        var timer = Stopwatch.StartNew();
+        while (attempt.State == GuaRemoteDispatchState.Enqueued)
+        {
+            if (timer.Elapsed >= TimeSpan.FromSeconds(5))
+                throw new TimeoutException($"Unconfirmed request {attempt.RequestId}");
+
+            await Task.Delay(50);
+            session.Poll(attempt);
+        }
+
+        if (attempt.State != GuaRemoteDispatchState.Completed)
+            throw new InvalidOperationException($"{attempt.State}: {attempt.Error}");
+
+        var result = attempt.Completion!.Value;
+        if (!result.GetProperty("succeeded").GetBoolean())
+            throw new InvalidOperationException("Click failed: " + result.GetProperty("error"));
+    }
+}`;
+---
+<CodeBlock title={Astro.props.title} lang="csharp" code={code} />

@@ -20,7 +20,6 @@ import CodeBlock from '../../components/CodeBlock.astro';
     <tr><td><code>GuaContext</code></td><td>Native type registered with <code>ClassDB</code> by the GDExtension; exposes frame, node, action, event, screenshot, and Inspector bridge operations to GDScript</td></tr>
     <tr><td><code>gua_id</code> metadata</td><td>Assigns a stable Control ID independent of NodePath</td></tr>
     <tr><td><code>gua_sensitive</code> metadata</td><td>Omits input values from UI snapshots and diagnostics; it does not hide pixels already rendered into a PNG</td></tr>
-    <tr><td><code>GuaGodotRuntime</code></td><td>Experimental C# adapter over shared <code>Gua.Runtime</code>; the GDScript addon is recommended for new Godot integrations</td></tr>
   </tbody></table></div>
 
   <h2>Godot runtime surface</h2>
@@ -103,7 +102,7 @@ func _process(_delta: float) -> void:
 
   <h2>Usage notes</h2>
   <ul>
-    <li>Use the GDScript addon for new Godot integrations. The experimental C# sample is not a feature-equivalent replacement.</li>
+    <li>Use the GDScript addon for new Godot integrations.</li>
     <li><code>gua_sensitive</code> hides semantic values but does not automatically mask text already rendered into a PNG.</li>
     <li>When running multiple Godot processes in parallel, allocate an available port per test instead of sharing one fixed port.</li>
     <li>A missing, stale, or platform-incompatible native DLL prevents creation of <code>GuaContext</code>.</li>

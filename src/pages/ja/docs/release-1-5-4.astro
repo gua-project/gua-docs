@@ -1,0 +1,35 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+---
+<DocPage eyebrow="CHANGELOG / V1.5.4" title="v1.5.4" lead="v1.1.0 から v1.5.4 までの変更をまとめます。Godot・Unity の標準パッケージで配布用途を選べるようになり、別端末からの認証付きテストや、同じ接続での複数画面の画像比較にも対応しました。" description="Gua v1.5.4 への移行ガイド。ゲーム配布、LAN 認証、Visual テスト、UI 操作の変更点。" section="changelog">
+  <h2>v1.1.0 から更新するときに確認すること</h2>
+  <ul>
+    <li><strong>同じ PC でテストする</strong>　ポートだけを指定する従来の起動方法では、引き続き Loopback で接続できます。共有鍵の追加は不要です。</li>
+    <li><strong>別の端末からテストする</strong>　開発用または QA 用のゲームで Network 待受を有効にします。接続側にも共有鍵を設定します。<a href="#lan">LAN 接続の変更点</a></li>
+    <li><strong>ゲームを出荷する</strong>　対応環境では標準パッケージから配布用途を選べます。既存プロジェクトを更新した後、ゲーム側で検証付きビルドを選択してください。<a href="/ja/docs/game-distribution/#godot">Godot の設定</a> · <a href="/ja/docs/game-distribution/#unity">Unity の設定</a></li>
+  </ul>
+  <h2 id="distribution">配布するゲームごとに遠隔操作の範囲を決める</h2>
+  <p>v1.2.0 で、Debug／Release の選択とは別に、遠隔操作の有無と権限の上限をビルド時に決められるようになりました。たとえば同じプロジェクトから、テスト担当者が操作できる QA 版と、遠隔操作の実装を除いた通常配布版を作れます。</p>
+  <div class="table-wrap"><table><thead><tr><th>用途</th><th>モード</th><th>デスクトップでの動作</th></tr></thead><tbody>
+    <tr><td>通常配布</td><td><code>off</code></td><td>外部接続の待受を除外。ゲーム内の観測や記録は利用できます。</td></tr>
+    <tr><td>開発・QA</td><td><code>testing</code></td><td>Debug 権限まで許可。既定は同じ PC からの接続で、認証付き LAN も選べます。</td></tr>
+    <tr><td>AI プレイヤー配布</td><td><code>player</code></td><td>同じ PC からの接続に限定。Player 権限を上限とし、ゲームが公開した対象と許可した操作に絞ります。</td></tr>
+  </tbody></table></div>
+  <p>v1.5.0 でゲーム側にロード前検証を組み込む仕組みが加わりました。たとえば通常配布版の Gua を開発用 DLL に差し替えると、起動時にゲームがビルド時の SHA-256 と照合し、不一致の DLL のロードを拒否します。</p>
+  <p>v1.5.2 で Godot と Unity の標準パッケージに Game Build SDK が入りました。v1.5.4 では対応環境なら、開発から出荷まで同じパッケージを使えます。Godot は <code>addons/gua_game_build</code> も配置してプラグインを有効にし、Unity は <strong>Gua → Game build</strong> で用途を選びます。<a href="/ja/docs/game-distribution/">対応環境と出荷前の確認</a></p>
+  <h2 id="visual">1回のゲーム起動で複数の画面を比較する</h2>
+  <p>v1.5.1 で <code>Gua.Testing.Visual</code> に <code>GuaVisualAssertions.CompareCheckpointAsync</code> を追加しました。同じ接続でタイトル画面を比較し、設定画面を開いて表示を待ち、次の比較を実行できます。呼び出しごとに新しい画像を取得します。</p>
+  <p>結果はチェックポイントごとに、一致・基準画像なし・サイズ不一致・ピクセル差分を区別できます。比較時に基準画像を作成・上書きしないため、基準画像は事前に用意します。<a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/bindings/dotnet/src/Gua.Testing.Visual/README.md#comparing-multiple-checkpoints-on-one-connection">C# の使用例</a></p>
+  <h2 id="lan">別端末からの接続を認証する</h2>
+  <p>v1.3.0 タグで開発用、v1.5.0 で QA 用に認証付き LAN 待受が加わりました。ゲーム側で待受 IPv4 アドレスと共有鍵を指定します。Inspector・MCP・.NET テストクライアントは接続ごとに認証し、成功後にゲーム情報を受け取ります。<code>ws://</code> は平文なので、信頼できる隔離ネットワークで使います。TLS 対応ビルドでは証明書を設定して <code>wss://</code> を選べます。<a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/protocol/specs/protocol.md">通信仕様</a></p>
+  <h2 id="guarded">画面が変わった後の誤操作を防ぐ</h2>
+  <p>v1.1.2 から、対応クライアントは <code>guarded_dispatch_v1</code> を選んで UI 操作やゲーム入力を送れます。たとえば購入ボタンのクリックでは、観測したセッション世代・プロファイル・UI の更新番号を、要求の受付時とゲームが取り出す時点で照合します。待機中に画面が変わっていればクリックを止められます。</p>
+  <p>送信後に完了を確認できないとき、.NET の保護付きセッションは <code>Uncertain</code> を返し、自動再送しません。購入が成立したかはゲーム側の状態を再度読み取って確かめます。従来のコマンドも引き続き使えます。<a href="/ja/docs/guarded-dispatch/">Guarded dispatch の使い方と結果の確認</a></p>
+  <h2 id="fixes">修正と配布の変更</h2>
+  <ul>
+    <li><strong>v1.1.1〜v1.1.2</strong>　診断情報の読み取りとネイティブコンテキスト破棄の競合を修正し、Trace の静的 HTML 生成に処理上限を設けました。</li>
+    <li><strong>v1.3.0〜v1.4.2</strong>　Godot でボタン解放後にアダプターを破棄する際の不具合を修正しました。Unity のリリース検証では Linux・macOS の Unity Hub の版を固定し、Intel Mac の初回インポート完了を待つようにしました。</li>
+    <li><strong>v1.5.3〜v1.5.4</strong>　Linux で標準 Godot ZIP を検証するときの拡張の読み込みと、リリースのビルド・検証・公開順を見直しました。v1.5.4 では Windows x64 の .NET 10 ゲーム向けに <a href="https://www.nuget.org/packages/Gua.GameBuild/1.5.4">Gua.GameBuild</a> を NuGet.org から取得できます。Release には候補 SDK 一式と SHA-256 もあります。</li>
+  </ul>
+  <p>途中の版は Git タグを基準にしています。<a href="/ja/docs/release-1-1-0/">v1.1.0 の変更点</a> · <a href="https://github.com/gua-project/gua/compare/gua-v1.1.0...gua-v1.5.4">v1.1.0 からの全差分</a> · <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.4">v1.5.4 の配布物</a></p>
+</DocPage>
