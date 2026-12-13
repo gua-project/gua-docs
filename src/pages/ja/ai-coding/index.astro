@@ -27,4 +27,15 @@ import DocPage from '../../../components/DocPage.astro';
   <h3>画像認識でボタンを探しますか？</h3><p>いいえ。主要な対象指定にはゲームが公開するID、role、text、状態を使います。Screenshotは描画確認やVisual比較の証拠として利用できます。</p>
   <h3>GuaはゲームエンジンやAIを置き換えますか？</h3><p>いいえ。Guaはゲームランタイムとテスト、Inspector、開発AI、AIエージェントプレイヤーをつなぐ自動化レイヤーです。</p>
   <div class="grid-2"><a class="mini-card" href="/ja/godot/"><strong>Godot UI Testing →</strong><p>Godot 4.7の推奨統合とテスト機能を確認する。</p></a><a class="mini-card" href="/ja/unity/"><strong>Unity UI Testing →</strong><p>Unity 6のランタイム統合と外部テストを確認する。</p></a><a class="mini-card" href="/ja/mcp/"><strong>MCP Server →</strong><p>ネイティブゲームへAIを接続する。</p></a><a class="mini-card" href="/ja/webmcp/"><strong>ブラウザWebMCP →</strong><p>リリースされたWebゲームへAIプレイヤーを接続する。</p></a><a class="mini-card" href="/ja/agent-policy/"><strong>AIエージェント公開ポリシー →</strong><p>Playerへ見せる情報とUI操作を制限する。</p></a><a class="mini-card" href="/ja/game-input/"><strong>ゲーム入力 →</strong><p>AIプレイヤーへ許可する操作を設定する。</p></a></div>
+  <h2 id="cloud-runner">WebMCP で Windows Runner を設定する</h2>
+  <p>同じ Windows x64 PC でブラウザーと PowerShell 7 を操作できる AI と、.NET 10 SDK が必要です。WebMCP 対応ブラウザーで Gua Cloud にログインします。専用の常駐アプリや拡張機能は不要です。</p>
+  <ol>
+    <li><code>list_projects</code> で対象を選び、<code>get_runner_setup_guide</code> に従い、既存設定を確認して対応版の gua-qa と公式 UI サンプルを準備します。<a href="https://github.com/gua-project/gua-qa/blob/main/docs/cli.md">CLI の手順</a>も参照してください。</li>
+    <li><code>gua-qa cloud-auth register</code> を起動したまま、申請 ID を <code>approve_runner_registration</code> に渡します。管理者が PC の ID と照合して承認すると、CLI が Windows 資格情報マネージャーへ保存します。秘密をチャットに貼り付けないでください。</li>
+    <li><code>gua-qa cloud enable</code> で専用設定を作り、<strong>ここで AI は登録とは別に本人へ起動方法を質問します。</strong></li>
+  </ol>
+  <blockquote>常駐するとログオン時にバックグラウンドで起動し、Cloud のテスト依頼をこの PC で実行します。異常終了時に再起動し、後で解除できます。常駐を許可しますか、今回だけ起動しますか、それとも登録だけにしますか？</blockquote>
+  <p>明示的な常駐許可後だけ <code>Start-GuaRunner.ps1</code> の Logon を使います。今回だけなら Once を使い、表示された停止方法を伝えます。無回答・登録のみなら起動もタスク変更もせず登録を維持します。既存タスクは変更差分を示し、再度許可を得てください。Cloud は外部 AI の PowerShell 操作を強制的には制限できません。</p>
+  <p>起動した場合は <code>list_runners</code> と <code>list_profiles</code> で online と desktop を確認します。常駐の停止はタスクスケジューラで「Gua QA Runner - プロジェクトID」を終了し、自動起動の解除は同じタスクを削除します。Runner 登録は残ります。</p>
+  <p>テストの依頼とキャンセルには毎回本人の承認が必要です。<code>list_jobs</code> と <code>get_job</code> で進捗を、<code>get_run_result</code> で結果を確認できます。</p>
 </DocPage>
