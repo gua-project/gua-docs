@@ -1,0 +1,35 @@
+---
+import DocPage from '../../components/DocPage.astro';
+---
+<DocPage eyebrow="CHANGELOG / V1.5.4" title="v1.5.4" lead="Changes from v1.1.0 through v1.5.4 include build modes in the standard Godot and Unity packages, authenticated testing from another device and visual checkpoints on a single connection." description="Upgrade to Gua v1.5.4 with changes to distribution, LAN authentication, visual testing and UI actions." section="changelog">
+  <h2>Upgrading from v1.1.0</h2>
+  <ul>
+    <li><strong>Testing on the same PC</strong> — The port-only startup API still uses loopback. No shared key is required.</li>
+    <li><strong>Testing from another device</strong> — Enable a network listener in a development or QA build and configure the shared key on the client. <a href="#lan">LAN authentication</a></li>
+    <li><strong>Shipping a game</strong> — On supported targets, select a verified build in the standard package after upgrading. <a href="/docs/game-distribution/#godot">Godot setup</a> · <a href="/docs/game-distribution/#unity">Unity setup</a></li>
+  </ul>
+  <h2 id="distribution">Choose remote access for each game build</h2>
+  <p>Since v1.2.0, you can set remote availability and the permission ceiling independently of Debug or Release optimization. The same project can produce a QA build for testers and a shipping build with remote automation compiled out.</p>
+  <div class="table-wrap"><table><thead><tr><th>Purpose</th><th>Mode</th><th>Desktop behavior</th></tr></thead><tbody>
+    <tr><td>Normal distribution</td><td><code>off</code></td><td>Omits remote listeners. Local observation and recording remain available.</td></tr>
+    <tr><td>Development and QA</td><td><code>testing</code></td><td>Allows up to Debug access. Uses loopback by default with optional authenticated LAN access.</td></tr>
+    <tr><td>AI-player distribution</td><td><code>player</code></td><td>Loopback only. The Player ceiling limits access to targets and actions exposed by the game.</td></tr>
+  </tbody></table></div>
+  <p>v1.5.0 added game-owned verification before loading Gua. If someone replaces a shipping DLL with a development DLL, the game compares its SHA-256 hash with the value embedded at build time and refuses to load the mismatched DLL.</p>
+  <p>v1.5.2 integrated the Game Build SDK into the standard Godot and Unity packages. On supported targets, the same v1.5.4 package takes you from development to distribution. In Godot, also copy <code>addons/gua_game_build</code> and enable the plugin. In Unity, choose a mode under <strong>Gua → Game build</strong>. <a href="/docs/game-distribution/">Supported targets and pre-release checks</a></p>
+  <h2 id="visual">Compare several screens in one game session</h2>
+  <p>v1.5.1 added <code>GuaVisualAssertions.CompareCheckpointAsync</code> to <code>Gua.Testing.Visual</code>. Compare the title screen, open settings, wait for the panel to appear and compare again on the same connection. Each call requests a fresh capture.</p>
+  <p>Each checkpoint reports a match, missing baseline, size mismatch or pixel difference. Prepare the baseline images in advance. Checkpoint comparisons never create or overwrite them. <a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/bindings/dotnet/src/Gua.Testing.Visual/README.md#comparing-multiple-checkpoints-on-one-connection">C# example</a></p>
+  <h2 id="lan">Authenticate connections from another device</h2>
+  <p>Authenticated LAN listeners arrived for development builds in the v1.3.0 tag and for QA builds in v1.5.0. Configure the host’s local IPv4 address and shared key. Inspector, MCP and .NET clients authenticate on each connection before receiving game data. Use plaintext <code>ws://</code> only on a trusted, isolated network. TLS-enabled builds can use <code>wss://</code> with a configured certificate. <a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/protocol/specs/protocol.md">Bridge protocol</a></p>
+  <h2 id="guarded">Prevent clicks on a stale screen</h2>
+  <p>Since v1.1.2, clients can negotiate <code>guarded_dispatch_v1</code> for UI actions and game input. For a purchase click, Gua checks the observed session epoch, profile and UI revision when accepting the request and again when the game consumes it. A screen change while the request is queued can stop the click.</p>
+  <p>If the client loses confirmation after sending, the guarded .NET session returns <code>Uncertain</code> without automatically resending. Read the game state again to verify the purchase. Existing commands remain available. <a href="/docs/guarded-dispatch/">Guarded dispatch and how to check results</a></p>
+  <h2 id="fixes">Fixes and distribution changes</h2>
+  <ul>
+    <li><strong>v1.1.1–v1.1.2</strong> fixed diagnostic reads racing native context disposal and bounded static Trace HTML report generation.</li>
+    <li><strong>v1.3.0–v1.4.2</strong> fixed Godot adapter disposal after a button was freed. Unity release checks pinned Unity Hub on Linux and macOS and began waiting for the first import on Intel Macs.</li>
+    <li><strong>v1.5.3–v1.5.4</strong> corrected extension loading in Linux checks of the standard Godot ZIP and revised the order of release builds, validation and publication. Windows x64 .NET 10 game projects can get <a href="https://www.nuget.org/packages/Gua.GameBuild/1.5.4">Gua.GameBuild 1.5.4</a> from NuGet.org. The release also includes candidate SDK bundles and SHA-256 checksums.</li>
+  </ul>
+  <p>Intermediate versions follow Git tags. <a href="/docs/release-1-1-0/">v1.1.0 notes</a> · <a href="https://github.com/gua-project/gua/compare/gua-v1.1.0...gua-v1.5.4">Full diff since v1.1.0</a> · <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.4">v1.5.4 downloads</a></p>
+</DocPage>

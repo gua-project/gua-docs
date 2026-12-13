@@ -1,0 +1,30 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import GuardedClickExample from '../../../components/GuardedClickExample.astro';
+---
+<DocPage eyebrow="DOCS / GUARDED DISPATCH" title="画面が変わった後の誤操作を防ぐ" lead="購入ボタンを見つけてから、ゲームがクリックを処理するまでに、選択中の商品が変わることがあります。Guarded dispatch を使うと、観測した UI の状態が古くなった時点で、そのクリックをゲームに渡さずに済みます。" description="Gua の guarded_dispatch_v1 で UI 操作とゲーム入力を送る方法。C# の例、結果の読み方、切断時の判断。" section="docs">
+  <h2>同じ購入ボタンでも、対象の商品が変わったら止める</h2>
+  <ol>
+    <li>テストが商品 A と購入ボタン <code>buy</code> を確認します。このときの UI の更新番号は <code>42</code> です。</li>
+    <li>テストは「更新番号 42 の画面で押す」という条件を付けてクリックを送ります。Gua は受付時に条件を確認し、要求をキューに入れます。</li>
+    <li>ゲームが要求を取り出す前に、選択が商品 B に変わり、ゲームが新しい UI を公開します。更新番号は <code>43</code> になります。</li>
+    <li>取り出す時点でもう一度照合します。ボタンの ID が同じでも更新番号が違うため、古いクリックは実行されません。</li>
+  </ol>
+  <p>判定には、ゲームがそのプロファイル向けに公開する UI ツリー全体の更新番号を使います。ほかの表示項目の変更でも番号が進めば止まります。逆に、商品が変わっても公開した UI に変化がなければ検出できません。判断に必要な商品名や価格を UI に含めてください。ゲームが操作を取り出した後の変更は取り消せません。</p>
+  <h2 id="send">C# で観測時の条件を付けて送る</h2>
+  <p>Gua v1.5.4 の <code>Gua.Testing</code> を使う例です。<code>game.GetObserveSnapshotJson()</code> で取得したスナップショットで商品とボタンを確認し、その同じ JSON の <code>document</code> と観測時の <code>profile</code> を渡します。ボタンを確認した後に更新番号だけを取り直すと、別の画面でクリックを許してしまいます。</p>
+  <p><code>sourceId</code> は観測したゲーム、<code>sessionEpoch</code> はリセット前後の世代、<code>uiRevision</code> は公開 UI の更新番号を識別します。プロファイルは現在の公開範囲と照合する値です。Player 接続から Debug 権限を得ることはできません。</p>
+  <GuardedClickExample title="購入ボタンを一度だけ押し、クリック結果を確認する" />
+  <p><code>CreateGuardedDispatchSession</code> が専用接続を作り、観測元の一致と <code>guarded_dispatch_v1</code> への対応を確認します。未対応の場合は通常のクリックへ自動で切り替わりません。通常の <code>ClickAsync</code> を使う既存のテストでは、この照合は自動で有効になりません。</p>
+  <h2 id="result">結果に応じて次の操作を決める</h2>
+  <div class="table-wrap"><table><thead><tr><th>状態</th><th>分かったことと次の手順</th></tr></thead><tbody>
+    <tr><td><code>Rejected</code></td><td>要求は受け付けられませんでした。<code>Error</code> を確認し、画面が古い場合は改めて商品と操作対象を確認します。</td></tr>
+    <tr><td><code>Enqueued</code></td><td>受付済みです。同じセッションで <code>Poll(attempt)</code> を呼び、元の要求の結果を待ちます。</td></tr>
+    <tr><td><code>Completed</code></td><td>成功・失敗のどちらも含みます。<code>Completion</code> の <code>succeeded</code> と <code>error</code> を確認します。受付後に UI が古くなった場合は <code>stale_guard</code>（-7）で失敗します。</td></tr>
+    <tr><td><code>Uncertain</code></td><td>送信後の切断などで実行結果が不明です。セッションは閉じられます。購入を再送せず、購入履歴などから結果を確認します。</td></tr>
+  </tbody></table></div>
+  <p>例の5秒はテスト側が結果を待つ目安です。待機を打ち切っても、購入が未実行とは限りません。クリック成功時にも、購入履歴や所持数の変化を別途確かめます。<a href="/ja/state-and-wait/">操作後の状態を待つ方法</a></p>
+  <h2 id="input">ゲーム入力と WebSocket コマンド</h2>
+  <p><code>SendGameInput</code> でジャンプなどの意味付き入力を送る場合は、専用接続の <code>GetGameInputActionsJson()</code> が返す Action Map の更新番号を使います。キーやポインターなどの直接入力でもセッションと入力許可を確認しますが、Action Map の更新番号とは照合しません。</p>
+  <p>WebSocket を直接使う場合は、対応を確認してから <code>guarded_click_node</code> などに <code>expectedSessionEpoch</code>、<code>expectedProfile</code>（Debug は 0、Player は 1）、<code>expectedRevision</code> を付けます。受付時の <code>requestId</code> と元の3条件を同じ接続から <code>guarded_poll_action</code> または <code>guarded_poll_game_input</code> に渡します。最終結果を取得できるのは一度です。</p>
+</DocPage>

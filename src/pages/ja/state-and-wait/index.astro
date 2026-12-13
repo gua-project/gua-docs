@@ -29,4 +29,5 @@ import DocPage from '../../../components/DocPage.astro'; import CodeBlock from '
   <h2>押し続ける入力は接続ごとに管理する</h2><p>Wキーを押し続ける操作などは、それを開始した接続や入力セッションが所有します。leaseは保持できる時間の上限です。明示的な解放、期限切れ、切断、リセット、入力セッションの破棄、ツール登録解除、ゲーム終了で、その所有者の入力を解放します。他の接続の入力は解放しません。<a href="/ja/game-input/">入力の設定と手順</a></p>
   <h2>AIの会話や考え途中の状態はAI側にある</h2><p>GuaはAIの会話や推論途中の状態を保持しません。待機中にAIが別の処理を進められるかは、AIクライアントや実行環境の仕組みによります。Traceはテスト中の観測や結果を保存する機能で、AIの思考を保存するものではありません。</p>
   <p>次の手順: <a href="/ja/mcp/">デスクトップAI接続</a> · <a href="/ja/webmcp/">ブラウザーAI接続</a> · <a href="/ja/semantic-ui-tree/">UI一覧</a> · <a href="/ja/world-object-tree/">物体一覧</a> · <a href="/ja/docs/gua-runtime/">Runtimeの実装詳細</a></p>
+  <p><a href="/ja/docs/guarded-dispatch/">画面が変わったらクリックを止める（Guarded dispatch）</a></p>
 </DocPage>

@@ -1,0 +1,30 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import GuardedClickExample from '../../components/GuardedClickExample.astro';
+---
+<DocPage eyebrow="DOCS / GUARDED DISPATCH" title="Prevent stale actions with guarded dispatch" lead="The selected product can change between finding a Buy button and the game handling the click. Guarded dispatch lets the game reject a queued click if the published UI has changed." description="Send guarded UI actions and game input in Gua. Includes a C# example, completion states and disconnect handling." section="docs">
+  <h2>Same Buy button, different product</h2>
+  <ol>
+    <li>The test observes product A and a button with ID <code>buy</code> at UI revision <code>42</code>.</li>
+    <li>It sends a click conditional on revision 42. Gua checks the conditions when it accepts the request into the queue.</li>
+    <li>Before the game takes the request, the selection changes to product B. The game publishes UI revision <code>43</code>.</li>
+    <li>Gua checks again when the game takes the request. The button ID still matches, but the revision has changed, so the click never reaches the game.</li>
+  </ol>
+  <p>The revision covers the entire UI tree published for the current profile. A change elsewhere in that tree can also stop a click. A change hidden from the published UI cannot trigger this check. Expose the product name or price your decision depends on. The guard cannot undo an action after the game takes it.</p>
+  <h2 id="send">Send a click with the observed conditions in C#</h2>
+  <p>This example uses <code>Gua.Testing</code> v1.5.4. Check the product and button in a snapshot from <code>game.GetObserveSnapshotJson()</code>. Pass the <code>document</code> element from that same JSON and the observed <code>profile</code>. Reading a newer revision separately could authorize a click on a different screen.</p>
+  <p><code>sourceId</code> identifies the observed game, <code>sessionEpoch</code> distinguishes sessions across resets, and <code>uiRevision</code> identifies the published UI version. The profile is checked against the current permissions. A Player connection cannot grant itself Debug access.</p>
+  <GuardedClickExample title="Send one Buy click and check its completion" />
+  <p><code>CreateGuardedDispatchSession</code> opens a dedicated connection, verifies the observation source and negotiates <code>guarded_dispatch_v1</code>. An unsupported bridge cannot silently fall back to a regular click. Existing <code>ClickAsync</code> calls do not automatically opt in.</p>
+  <h2 id="result">Decide what to do next</h2>
+  <div class="table-wrap"><table><thead><tr><th>State</th><th>Meaning and next step</th></tr></thead><tbody>
+    <tr><td><code>Rejected</code></td><td>The request was refused. Check <code>Error</code>. If the observation is stale, inspect the product and target again.</td></tr>
+    <tr><td><code>Enqueued</code></td><td>The request was accepted. Call <code>Poll(attempt)</code> on the same session to wait for the original request.</td></tr>
+    <tr><td><code>Completed</code></td><td>Check <code>succeeded</code> and <code>error</code> in <code>Completion</code>. A UI guard that becomes stale after enqueue can complete with <code>stale_guard</code> (-7).</td></tr>
+    <tr><td><code>Uncertain</code></td><td>A disconnect or lost reply left the outcome unknown. The session closes. Check the purchase history before taking further action and avoid resending the purchase.</td></tr>
+  </tbody></table></div>
+  <p>The five-second polling budget belongs to this test. A timeout can still leave a purchase in flight. Even after a successful click, verify the purchase history or inventory separately. <a href="/state-and-wait/">Wait for game state after an action</a></p>
+  <h2 id="input">Game input and WebSocket commands</h2>
+  <p>For semantic actions such as Jump, call <code>SendGameInput</code> with the Action Map revision from the dedicated session’s <code>GetGameInputActionsJson()</code>. Raw keyboard and pointer input still require session and capability checks but skip the Action Map revision comparison.</p>
+  <p>Direct WebSocket clients negotiate support and send commands such as <code>guarded_click_node</code> with <code>expectedSessionEpoch</code>, <code>expectedProfile</code> (0 for Debug, 1 for Player) and <code>expectedRevision</code>. Use the original connection, the receipt’s <code>requestId</code> and all three original conditions for <code>guarded_poll_action</code> or <code>guarded_poll_game_input</code>. The terminal result can be retrieved once.</p>
+</DocPage>
