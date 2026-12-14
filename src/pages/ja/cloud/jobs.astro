@@ -1,0 +1,46 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="結果の送信とジョブの依頼"
+  lead="PC の前にいるときはターミナルから実行します。チームがブラウザーから依頼するときは、PC で待ち受けを起動しておきます。どちらも Runner 側の設定を使います。"
+  description="Gua QA の実行結果を Gua Cloud に送り、Runner の待ち受けを起動してジョブを依頼し、試行ごとの状態とテスト結果を確認します。"
+  section="cloud"
+>
+  <h2 id="run">PC から 1 回実行して結果を送る</h2>
+  <p>ここではサマリーを自動で送ります。履歴に画像も添付する場合は、実行前に<a href="/ja/cloud/artifacts/#image">画像を先に送る手順</a>に進んでください。</p>
+  <p><a href="/ja/cloud/runners/#enable">Runner の接続設定</a>を済ませます。<code>gua-qa.json</code> のあるフォルダーで、接続先と <code>desktop</code> の <code>output</code> が <code>cloud</code> になっていることを確認します。公式サンプルではリポジトリの 1 つ上です。</p>
+  <CodeBlock title="Gua QA" lang="sh" code="gua-qa run --config ./gua-qa.json --profile desktop" />
+  <p>新しい Run が作られ、手元に結果が保存された後、サマリーが送信されます。<a href="/ja/qa/results/">Run のフォルダー</a>を開き、サンプルなら <code>envelope.json</code> で合格 1 件、<code>transfer.json</code> で <code>Submitted</code> を確認します。送信に失敗した場合は<a href="/ja/cloud/artifacts/#retry">同じ Run ID のまま再送</a>できます。</p>
+  <p>Cloud の<strong>「分析ログ」</strong>でプロジェクトを選び、<strong>「最新の履歴を取得」</strong>を押します。<strong>「Runner 実行履歴」</strong>で Run ID とプロファイルを探し、<a href="/ja/cloud/history/#ui">UI の結果</a>を確認します。PC から直接実行する場合、待ち受けと Job ID は不要です。</p>
+  <h2 id="listen">Cloud からの依頼を受け付ける</h2>
+  <p>チームに実行を許可するプロファイルだけを設定ファイルに入れます。待ち受けを起動すると、ローカル出力も含めて<strong>ファイル内の全プロファイル</strong>が公開されます。個人用の設定は別ファイルに分け、共有したい結果には Cloud 出力を指定します。</p>
+  <CodeBlock title="Gua QA" lang="sh" code="gua-qa listen --config ./gua-qa.json" />
+  <p>ターミナルを開いたまま<strong>「Runner とプロファイル」</strong>で<strong>「状態を更新」</strong>を押します。最初の問い合わせの後、<strong>「オンライン」</strong>と <code>desktop</code> などのプロファイル名が並べば準備完了です。停止は Ctrl+C です。ターミナルを閉じたり PC を再起動したりした後は、同じコマンドで再開できます。</p>
+  <h2 id="request">プロファイルを 1 つ指定して依頼する</h2>
+  <ol class="steps">
+    <li>管理者または開発者が<strong>「Runner とプロファイル」→「実行」→「単一のプロファイルを実行」</strong>を開きます。対象 Runner、プロファイルを選びます。「必要な能力」は条件がある場合だけ選びます。</li>
+    <li>GitHub リポジトリを <code>owner/repository</code> の形式で、コミット SHA を省略せずに入力します。変更していない公式サンプルなら <code>gua-project/gua-qa</code> と、設定ファイルのある場所で <code>git -C ./gua-qa rev-parse HEAD</code> を実行した結果を使います。</li>
+    <li><strong>「実行を依頼」</strong>を押して Job ID を控えます。通信が途切れて応答が届かなかった場合、同じタブで入力内容を変えずに再送すると、同じ依頼 ID を使えます。</li>
+    <li><strong>「分析ログ」→「Runner 実行履歴」</strong>の「Job ID で照会」を開きます。Job ID を入力して試行の状態を確認し、対応する Run を開きます。公式サンプルのように結果にコミットがない場合でも、Cloud からの依頼には Job ID と Attempt ID が記録されます。</li>
+  </ol>
+  <Callout title="どのビルドが動くか"><p>手動依頼で実行するビルドは PC 上のプロファイルで決まります。入力した SHA の自動チェックアウトは行いません。結果に <code>commitSha</code> がある場合、依頼の SHA と一致しないと Cloud が受理できないので、実際に動かすビルドのコミットを指定します。イベントが指す版をビルドするには<a href="/ja/cloud/github/">GitHub 自動トリガー</a>を使います。</p></Callout>
+  <h2 id="status">依頼と試行の状態を読む</h2>
+  <p>Job は 1 件の依頼、Attempt は Runner に割り当てられた 1 回の試行、Run はテストの実行結果です。実行開始前にエラーが起きると、Attempt があっても Run が作られないことがあります。</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ジョブの状態</th><th>次に確認すること</th></tr></thead>
+    <tbody>
+      <tr><td>受付済み・再試行待ち</td><td>Runner がオンラインで空いており、指定のプロファイルと能力を公開しているか確認します。対象を固定した依頼はその Runner を待ちます。</td></tr>
+      <tr><td>実行中</td><td>Runner が処理を引き受けています。開始時刻と PC のターミナルを確認します。</td></tr>
+      <tr><td>完了・中断</td><td>合否は終了コードと Run で確認します。中断の場合はビルドの不一致などの理由を調べてから依頼し直します。</td></tr>
+      <tr><td>試行上限</td><td>初回を含む 3 回の試行で期限切れや一時エラーが起きました。端末や接続を直してから新たに依頼します。</td></tr>
+      <tr><td>キャンセル</td><td>管理者または開発者が取り消しました。Cloud の割り当ては直ちに失効します。PC での停止には次の定期通信やタイムアウトまでかかることがあります。</td></tr>
+    </tbody>
+  </table></div>
+  <h2 id="suite">複数の画面をテストする</h2>
+  <p><strong>Gua QA 1.0.0</strong> で一度ゲームを起動して複数の画面をたどる場合は、<a href="/ja/qa/visual/">Visual シナリオ</a>にチェックポイントを設定し、「単一のプロファイルを実行」からそのプロファイルを依頼します。画面ごとに別のプロファイルを用意した場合は 1 件ずつ依頼します。</p>
+  <p>Cloud の「Visual一式を実行」は、ビルドの SHA-256 とコミットを指定し、画面別のジョブをまとめて依頼する機能です。一式の依頼形式に対応した Runner が必要です。Gua QA 1.0.0 の <code>listen</code> はこの形式を受け取ると <code>ProfileRejected</code> で中断します。</p>
+</DocPage>

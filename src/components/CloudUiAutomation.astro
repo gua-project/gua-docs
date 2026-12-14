@@ -1,0 +1,39 @@
+---
+import type { Locale } from '../data/nav';
+interface Props { locale: Locale; engine: 'Godot' | 'Unity' }
+const { locale, engine } = Astro.props;
+const godot = engine === 'Godot';
+---
+{locale === 'ja' ? (
+  <>
+    <h2 id="cloud">Gua Cloud で UI テストを自動実行する</h2>
+    <p><code>main</code> に push するたびに、チームの PC でゲームをビルドしてテストできます。<a href="/ja/cloud/history/#ui">実行履歴のデモ</a>では、「開始」を押すと受付の代わりに道具屋が開いた例を、失敗したテストから該当コミットまでたどれます。</p>
+    <ol>
+      <li>ゲームの起動を Gua QA に任せます。テスト内の起動処理を<a href="/ja/qa/ui-tests/#assembly">起動済みのゲームに接続する処理</a>に置き換え、テスト DLL をビルドして手元で 1 回実行します。</li>
+      <li>
+        <a href="/ja/cloud/runners/">PC を Runner として登録</a>し、<a href="/ja/qa/profiles/#source">Git からビルドするプロファイル</a>を用意します。
+        {godot
+          ? <>Godot では <code>source.provider</code> を <code>godot</code> にして、<code>preset</code> にエクスポートプリセット名を指定します。</>
+          : <>Unity では <code>source.provider</code> を <code>unity</code> にして、<code>target</code> に Player の対象プラットフォームを指定します。</>}
+      </li>
+      <li><a href="/ja/cloud/github/">GitHub 連携と Runner の待ち受けを設定</a>します。次の push 後に「分析ログ」の「UI」で対象コミットとテストの件数を確認します。</li>
+    </ol>
+    <p>チームで<a href="/ja/cloud/artifacts/">テスト名や合否を共有</a>できます。診断ログやスクリーンショットは既定では実行した PC に残ります。</p>
+  </>
+) : (
+  <>
+    <h2 id="cloud">Automate UI tests with Gua Cloud</h2>
+    <p>Build and test the game on your team’s machine after each push to <code>main</code>. In the <a href="/cloud/history/#ui">UI history demo</a>, follow a failed test back to the commit where Start opened the shop instead of the guild desk.</p>
+    <ol>
+      <li>Let Gua QA launch the game. Replace the startup code in the test with a <a href="/qa/ui-tests/#assembly">connection to the running game</a>, build the test DLL and run it locally once.</li>
+      <li>
+        <a href="/cloud/runners/">Register the machine as a runner</a> and <a href="/qa/profiles/#source">configure a profile that builds from Git</a>.
+        {godot
+          ? <> Set <code>source.provider</code> to <code>godot</code> and <code>preset</code> to the name of the export preset.</>
+          : <> Set <code>source.provider</code> to <code>unity</code> and <code>target</code> to the platform for the Player build.</>}
+      </li>
+      <li><a href="/cloud/github/">Connect GitHub and start the runner listener</a>. After the next push, check the commit and test counts in the UI history.</li>
+    </ol>
+    <p><a href="/cloud/artifacts/">Share test names and results</a> with your team. Diagnostic logs and screenshots stay on the runner by default.</p>
+  </>
+)}

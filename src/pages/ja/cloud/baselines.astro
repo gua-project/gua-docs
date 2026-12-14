@@ -1,0 +1,40 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import { examples } from '../../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="基準画像を承認して手元に取り込む"
+  lead="基準画像は、画面・環境・解像度ごとにチームが期待する表示です。次の比較に使う画像を決める前に、撮影内容とその出所を確認します。"
+  description="Gua Cloud で Visual の基準画像を承認し、approval.json と baseline.png を Gua QA に取り込みます。PR のマージ先ごとの比較も説明します。"
+  section="cloud"
+>
+  <h2 id="review">今回の画面を確認する</h2>
+  <p>自分のプロジェクトで<a href="/ja/qa/visual/">Visual テスト</a>をローカル出力で手動実行し、<a href="/ja/cloud/artifacts/#image">実測画像を送ってからサマリーを初回送信</a>します。サンプルなら元の設定画面を使います。意図せず色が変わった場合は、ゲームを直して再実行します。変更後の画像を承認すると、その色が次回からの期待値になります。</p>
+  <ol class="steps">
+    <li>管理者または開発者が<strong>「分析ログ」→「Visual」</strong>でビルドを選び、「Run 詳細」を開きます。用途未指定の添付は、送信時に控えた <code>actual.png</code> の成果物 ID を探します。該当画像の<strong>「この画像を基準画像として確認・承認」</strong>を開きます。</li>
+    <li>画像の内容、寸法、Run ID、成果物 ID、SHA-256 と、記録されていれば元コミットを確認します。差分画像は変化の確認に使い、基準にはゲームを撮影した実測画像を選びます。</li>
+    <li>基準画像名と環境名をプロファイルに合わせます。シナリオでは <code>settings-open</code> などのチェックポイント ID を基準画像名に入力し、<code>test.scenario</code> の <code>environment</code> を転記します。サンプルは 640 × 360 です。環境名は PC によって変わります。</li>
+    <li>ブランチごとに比較する場合は、承認先が <code>main</code> や <code>release/1.x</code> などの目的のブランチか確かめます。ブランチを区別しない基準に限り空欄にします。<strong>「この画像を基準として承認」</strong>を押し、表示されたブランチと ID を確認します。</li>
+  </ol>
+  <p>新しい画像を送っても、確認して承認するまで基準は変わりません。承認した版は今後の比較に使います。過去の結果には実行時の判定とハッシュが残ります。</p>
+  <h2 id="import">別の PC でも同じ基準を使う</h2>
+  <p>同じプロジェクトで<strong>「現在の承認記録を保存」</strong>と<strong>「承認した PNG を保存」</strong>を選びます。両方が信頼できる接続先の同じ承認から取得したものかを確認し、対象の <code>gua-qa.json</code> と同じ場所に <code>approval.json</code> と <code>baseline.png</code> という名前で保存します。</p>
+  <p>設定画面のサンプルでは <code>settings-demo/</code> で作業します。<a href="/ja/cloud/runners/#enable">同じ Cloud プロジェクトを設定</a>し、実行前に出力先を確かめます。新しい結果を手元だけに残したい場合は <code>local</code> にします。ブランチ付きで承認した場合は <code>baselineBranch</code> も合わせます。</p>
+  <CodeBlock title="settings-open" lang="sh" code={examples.import} />
+  <p>CLI はプロジェクト、名前、環境、寸法を設定と照合し、PNG の寸法と SHA-256 を検証します。<code>envelope.json</code> で該当画面の <code>baselineSha256</code> を確認します。新しい保存先にこの 1 枚だけを取り込むと、<code>settings-open</code> が一致しても残り 2 画面は <code>baseline_missing</code> です。残りも確認のうえ、対応する画像と承認記録を使い、画面 ID を変えて取り込みます。単画面テストでは <code>--checkpoint</code> を省きます。</p>
+  <Callout title="どの版が使われるか"><p>取り込んだ画像は手元に保存され、オフラインでも比較できます。チームで基準を変更したら、新しい承認を取り込み直します。プロファイルで <code>sha256</code> を固定している場合は、その指定が優先されます。自分の PC だけで使う場合は<a href="/ja/qa/visual/#approve">ローカル承認</a>もできます。</p></Callout>
+  <h2 id="branch">PR のマージ先に合わせて比較する</h2>
+  <p><a href="/ja/cloud/github/">PR からのジョブ</a>では、依頼されたコミットをビルドし、マージ先に対応する基準と比較します。<code>main</code> 向けと <code>release/1.x</code> 向けで別の画像を使えます。Cloud は Runner に初めてジョブが割り当てられた時点で比較する版を固定します。未承認の画面も含め、再試行では同じ条件が使われます。</p>
+  <p><strong>PR とブランチ指定の自動取得には、元コミットが 40 桁の SHA で記録された承認が必要です。</strong> 対象ブランチのビルドで <code>commitSha</code> が記録された Run を使い、初回割り当てまでに承認してください。設定画面のサンプルは既定でコミットを記録しないので、別の PC では上記のファイル取り込みを使います。</p>
+  <p>手動で同じ比較をするには、<code>test.scenario</code> または <code>test.baseline</code> の <code>baselineBranch</code> にブランチの短い名前を指定します。手元の版を優先し、見つからず Cloud 接続が設定されている場合は取り寄せます。ほかのブランチやブランチ未指定の基準には切り替わりません。</p>
+  <h2 id="missing">基準を使えないとき</h2>
+  <p><code>envelope.json</code> の <code>visualCheckpoints[].baselineFailure</code> を開きます。比較できなかったときも、撮影済みの <code>actual.png</code> が手元にないか確認してください。</p>
+  <ul>
+    <li><code>unapproved</code> は、ブランチ・画面・環境・解像度の組み合わせに承認がありません。画像を確認し、正しければ承認して新しいジョブを開始します。</li>
+    <li><code>fetch_failed</code> は固定版の取得失敗です。接続先、資格情報、固定版の保管状況を調べます。</li>
+    <li><code>verification_failed</code> は検証失敗です。承認記録、ブランチ、成果物 ID、元コミット、寸法、ハッシュを照合し、対応する 2 ファイルを Cloud から取り直します。</li>
+  </ul>
+</DocPage>

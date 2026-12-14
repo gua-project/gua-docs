@@ -1,0 +1,42 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import Callout from '../../components/Callout.astro';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="Read UI and Visual history"
+  lead="A button can take a player to the wrong screen or change color while still working. Follow these two examples from Little Adventurers’ Guild to see what each test tells you."
+  description="Trace a UI timeout to a tested GitHub revision and interpret Visual checkpoints, pixel differences, missing baselines and capture failures in Gua Cloud."
+  section="cloud"
+>
+  <h2 id="choose">Find the right result</h2>
+  <p>Open <strong>Analysis logs</strong> for the project or explore the <a href="https://cloud.gua-project.dev/demo">read-only demo</a>. Use <a href="/cloud/jobs/#status">Runner history</a> for assignment or startup problems, <strong>UI</strong> to follow a named test and <strong>Visual</strong> to compare a screen. Check the profile, build and Run ID before comparing results.</p>
+  <h2 id="ui">UI example · Start opens the shop</h2>
+  <p>In the <a href="https://cloud.gua-project.dev/demo?tab=ui">UI demo</a>, choose <code>windows-git-ui</code> and find <code>PackagedTitleVersionAndStart</code>. The GitHub-triggered Run at commit <code>145fcf7</code> records <strong>0 passed, 1 failed and 0 skipped</strong>.</p>
+  <ol class="steps">
+    <li><strong>What did the test expect?</strong> It pressed Start and waited three seconds for the guild desk. Inspect <a href="https://github.com/gua-project/playtest-sample-2d-game/blob/145fcf79ce357424051f44c691c15f421ffb9fdc/tests/Guild.Regression/GuildTests.cs#L246">the wait in GuildTests.cs, line 246</a>.</li>
+    <li><strong>What changed?</strong> The demo branch sends the player to the shop. Check the destination at <a href="https://github.com/gua-project/playtest-sample-2d-game/blame/145fcf79ce357424051f44c691c15f421ffb9fdc/main.gd#L72">main.gd, line 72</a> in the same commit. Waiting longer would still leave the player in the shop.</li>
+    <li><strong>What should happen?</strong> If the guild desk is still the intended destination, correct the transition and run the same profile again. Compare the new result with the failed entry in this test’s history.</li>
+  </ol>
+  <p>The pass rate uses the latest result for each profile and named test on the displayed page, with up to 30 Runs per page. Expand entries with missing test names separately. A dash means there were no eligible results.</p>
+  <Callout title="Link a failure to your own repository"><p>A <a href="/cloud/github/">GitHub-triggered Run</a> can link to the tested source when its commit matches the requested revision. To include explicit paths to failing lines, set <code>includeRepositoryPaths</code> to <code>true</code> on the profile only after confirming that your Cloud deployment accepts <code>repositoryRelativePath</code>. The default is off. Eligible tracked files can link to the tested revision. Review the paths you will share. The Runner’s local <a href="/qa/results/">TRX file</a> contains the details for further debugging.</p></Callout>
+  <h2 id="visual">Visual example · The Buy button changes color</h2>
+  <p>Open the <a href="https://cloud.gua-project.dev/demo?tab=visual">Visual demo</a> and select the <code>windows-visual</code> Run with a difference in <code>shop</code>. This is a separate local demo build. Only the color of the Buy button was changed for this example.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Checkpoint</th><th>Result</th><th>Different pixels</th></tr></thead>
+    <tbody>
+      <tr><td><code>title</code></td><td>Match</td><td>0</td></tr>
+      <tr><td><code>shop</code></td><td>Difference detected</td><td>43,676</td></tr>
+      <tr><td><code>purchase</code></td><td>Match</td><td>0</td></tr>
+    </tbody>
+  </table></div>
+  <p>Two of three screens matched for this demo build, giving a <strong>screen match rate of 66.7%</strong>. The pixel count measures the change within one image.</p>
+  <p>Open the <code>shop</code> image comparison. Drag the divider in <strong>Slider</strong> to compare button colors at the same position. Switch to <strong>Side by side</strong> to view and enlarge the reference, current image and diff. If the reference comes from an earlier Run, it may differ from the approved baseline.</p>
+  <h2 id="verdict">Choose the next step by verdict</h2>
+  <ul>
+    <li><strong>Match</strong> means the checkpoint passed. For <strong>Difference detected</strong>, review changed pixels or check the image dimensions and rendering settings.</li>
+    <li><strong>Missing baseline</strong> means this screen and environment need a reference. Review the current image, then <a href="/cloud/baselines/">approve it in your project</a> if correct. The demo is read-only.</li>
+    <li><strong>Execution failed</strong> means the runner could not reach or capture the screen. Check navigation and rendering. A later screen may be <strong>Skipped</strong>. Older results may say <strong>Needs review</strong> without a detailed reason.</li>
+    <li><strong>Not shared</strong> or <strong>Expired</strong> refers to an image file. Check <a href="/qa/visual/">local PNGs</a> and unassigned attachments in Run details. Gua QA 1.0.0 cannot add images to an existing history entry. For the next Run, <a href="/cloud/artifacts/#image">send reviewed images first</a>.</li>
+  </ul>
+</DocPage>

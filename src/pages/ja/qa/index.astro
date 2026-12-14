@@ -1,0 +1,33 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import { examples } from '../../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua QA"
+  title="Gua QA で最初の UI テストを実行する"
+  lead="CLI を導入し、「Play」を押すと「Loading...」が表示されることを確かめます。テストの中に小さな UI を作るので、ゲームエンジンも Cloud アカウントも不要です。"
+  description=".NET 10 SDK で Gua QA 1.0.0 を導入し、Gua.UiTests を実行して result.json、ui.trx とテスト件数を確認します。"
+  section="qa"
+>
+  <h2 id="install">1. CLI をインストールする</h2>
+  <p><a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a> と <a href="https://git-scm.com/downloads">Git</a> を用意し、新しい作業フォルダーでターミナルを開きます。SDK 一覧に <code>10.0.</code> で始まる行があることを確かめ、利用中のユーザーに <a href="https://www.nuget.org/packages/Gua.QA.Cli/1.0.0">Gua.QA.Cli</a> をインストールします。</p>
+  <CodeBlock title="Gua QA 1.0.0" lang="sh" code={examples.install} />
+  <p>最後の行に <code>1.0.0</code> で始まるバージョンが表示されます。導入済みなら先にバージョンを確認してください。コマンドが見つからない場合はターミナルを開き直し、.NET グローバルツールのディレクトリが PATH に含まれているか確認します。<a href="https://github.com/gua-project/gua-qa/releases/tag/gua-qa-v1.0.0">ほかの配布形式</a>でも、サンプルのビルドには SDK が必要です。</p>
+  <h2 id="sample">2. 同じ版のサンプルを実行する</h2>
+  <p>記事と同じファイル構成で試せるようにリリースタグを指定します。同じ版を取得済みならリポジトリ直下で最後の 1 行だけ実行してください。</p>
+  <CodeBlock title="Gua.UiTests" lang="sh" code={examples.sample} />
+  <p>Gua QA が Release 構成でビルドし、VSTest で実行します。<a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/examples/Gua.UiTests/MenuTests.cs">MenuTests.cs</a> ではテスト内にボタンを作り、役割と名前で探して押します。次のフレームで UI を更新し、<code>Loading...</code> が表示されることを確認します。</p>
+  <h2 id="check">3. 合否と実行件数を確かめる</h2>
+  <p><strong>合格 1 件、失敗 0 件、スキップ 0 件</strong>、終了コード <code>0</code> が目印です。最後に表示された <code>result.json</code> のフォルダーを開きます。実行した場所を起点に <code>artifacts/gua-qa/runs/&lt;runId&gt;/</code> にあります。</p>
+  <ul>
+    <li><code>result.json</code> で <code>testType</code> が <code>ui</code>、<code>exitCode</code> が <code>0</code> であることを確認します。</li>
+    <li><code>ui.trx</code> で <code>PlayButtonOpensLoadingScreen</code> を探します。<code>envelope.json</code> の <code>uiCases.passed</code> は <code>1</code> です。</li>
+    <li><code>transfer.json</code> が <code>LocalOnly</code> なら結果は手元だけにあります。同じコマンドで実行し直すと、新しい Run ID が発行されます。</li>
+  </ul>
+  <Callout kind="tip" title="作業用のコピーで失敗を試す">
+    <p><code>MenuTests.cs</code> の最後の検証だけを <code>Ready</code> を期待するように変更して再実行します。同じケースが失敗し、終了コードは <code>1</code>、前回の Run はそのまま残ります。試した後は期待値を戻してください。</p>
+  </Callout>
+  <p>次は<a href="/ja/qa/ui-tests/">自分のゲームをテストする</a>、<a href="/ja/qa/results/">失敗した Run を調べる</a>、<a href="/ja/cloud/runners/">サンプルの新しい結果をチームで共有する</a>のいずれかに進みます。</p>
+</DocPage>

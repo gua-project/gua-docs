@@ -1,0 +1,38 @@
+---
+import DocPage from '../../components/DocPage.astro';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="Members, roles and usage"
+  lead="An organization groups the people, projects and usage limits for a team. Check who can see each game’s results before inviting a new member."
+  description="Invite a Gua Cloud member by account ID, assign a role, check organization-wide Run and storage usage, and choose notification settings."
+  section="cloud"
+>
+  <h2 id="invite">Invite a teammate</h2>
+  <ol class="steps">
+    <li>The invitee <a href="/cloud/#project">signs in to Gua Cloud</a>, opens <strong>Account</strong> and shares their <strong>Account ID for invitations</strong> with the organization admin.</li>
+    <li>In <strong>Organizations and members</strong>, the admin chooses the correct organization, opens <strong>Invite member</strong>, enters the ID, selects a role and chooses <strong>Send invitation</strong>.</li>
+    <li>The invitee checks the organization and role under <strong>Invitations received</strong> and selects <strong>Accept invitation</strong> within seven days. An admin can revoke or reissue invitations.</li>
+  </ol>
+  <h2 id="roles">Choose a role</h2>
+  <p>Members can view projects across the organization. If two groups must have separate access to their results, put them in different organizations.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Role</th><th>What the member can do</th></tr></thead>
+    <tbody>
+      <tr><td>Viewer</td><td>Read project information, <a href="/cloud/history/">results</a> and shared artifacts.</td></tr>
+      <tr><td>Developer</td><td>Also <a href="/cloud/jobs/">request and cancel jobs</a> and <a href="/cloud/baselines/">approve baselines</a>.</td></tr>
+      <tr><td>Admin</td><td>Also manage members, roles, projects, runner registrations and credentials, <a href="/cloud/github/">GitHub connections</a> and the organization’s plan.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Give reviewers the Viewer role if they only need to examine results. Before retiring a runner, stop its listener and any automatic startup, then revoke its registration. Transfer admin duties before the last admin leaves.</p>
+  <h2 id="usage">Understand usage and retention</h2>
+  <p>Open <strong>Usage and subscription</strong> for the organization to see the current plan, remaining Runs, reserved and used storage, and retention by file type. All projects in the organization share these limits.</p>
+  <ul>
+    <li><strong>Runs.</strong> Cloud counts the first accepted Run ID in a project, including a failed test. One Run with 20 test cases and three attachments counts once. A local-only test, rejected submission or retry of that same Run uses no additional Run.</li>
+    <li><strong>Monthly reset.</strong> The counter resets at midnight Japan time on the first day of the month. The first acceptance time determines the month. Check the subscription renewal date separately. Deleting history does not restore that month’s Runs.</li>
+    <li><strong>Storage.</strong> Attachments use storage, which carries over month to month. PNG and MP4 files may expire before the summary. Approved baselines remain stored and count toward usage while the approval is active. A local copy uses space on your PC.</li>
+  </ul>
+  <p>If a limit stops a transfer, keep your <a href="/qa/results/">local results</a>. Check the affected limit and <a href="/cloud/artifacts/#retry">retry the transfer</a> once space or Runs are available. A new test creates a different Run ID.</p>
+  <h2 id="notifications">Select notifications</h2>
+  <p>Set personal sign-in and IP change notifications under <strong>Account</strong>. For integrations that send Playtest events, an admin can open <strong>Projects → Webhook destinations</strong> and set one Discord or Slack incoming webhook per project. Keep the URL private. For Gua QA results, check <strong>Analysis logs</strong>.</p>
+</DocPage>

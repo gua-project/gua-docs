@@ -1,0 +1,39 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import { examples } from '../../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua QA"
+  title="自分のゲームで UI テストを実行する"
+  lead="最初にゲームを起動する側を決めます。テスト自身が起動するならプロジェクトを指定し、Gua QA がビルドを起動するならテストからそのプロセスに接続します。"
+  description="Gua QA から VSTest プロジェクトまたはテスト DLL を実行する方法と、Godot の設定画面を開いて検証する xUnit の実例です。"
+  section="qa"
+>
+  <h2 id="project">テスト自身がゲームを起動する場合</h2>
+  <p>まず <a href="/ja/godot/testing/">Godot</a> または <a href="/ja/unity/testing/">Unity</a> のテストを手元で動かします。テスト側で起動・ポート選択・終了を管理しているなら、その処理を使えます。プロジェクトのルートからテストのパスを指定します。</p>
+  <CodeBlock title="パスを自分のプロジェクトに置き換える" lang="sh" code="gua-qa run --ui-project ./tests/Game.UiTests/Game.UiTests.csproj" />
+  <p>対象フレームワークが 1 つで、VSTest に対応したテストプロジェクトを使います。<code>.csproj</code> が 1 つだけのディレクトリも指定できます。CLI が Release 構成でビルドします。実行時の作業場所は Run ごとに変わるため、ゲームファイルの場所は明示してください。</p>
+  <Callout title="どのビルドの結果なのか"><p>この方法で QA が起動対象として記録するのは .NET ホストです。SHA-256 もそのホストの値です。ゲームの実行ファイルを QA の記録と対応付けるには、次のプロファイルを使います。</p></Callout>
+  <h2 id="assembly">QA がゲームを起動する場合</h2>
+  <ol>
+    <li><a href="/ja/docs/game-distribution/">開発用の自動操作に対応したビルド</a>を用意します。<a href="/ja/inspector/">Inspector</a> で接続先、ボタン、操作後の画面を確認します。接続先と UI の ID を控えたら、確認に使ったゲームを終了します。</li>
+    <li>VSTest プロジェクトに、起動済みのゲームに接続する処理を書きます。ブリッジの準備を待ち、ボタンを押し、遷移先の要素が表示されるまで待ちます。ここでシーンを起動し直すと別のプロセスをテストしてしまいます。</li>
+    <li><code>dotnet build ./tests/Game.UiTests -c Release</code> でビルドし、テスト DLL、アダプター、依存ファイルを一緒に配置します。テストを変更したら再ビルドします。</li>
+    <li><a href="/ja/qa/profiles/#existing">ビルド済みゲームの設定</a>で <code>test.type</code> を <code>ui</code> にし、<code>test.assembly</code> に DLL の絶対パスを指定します。設定ファイルのあるディレクトリで検証して実行します。</li>
+  </ol>
+  <CodeBlock title="ゲームのプロファイルを実行する" lang="sh" code={examples.run} />
+  <p>QA はゲームの起動後に <code>dotnet vstest</code> を実行します。デスクトップでは <code>GUA_QA_PROCESS_ID</code> でプロセス ID、<code>GUA_QA_OUTPUT</code> で今回の保存先を取得できます。プロセス ID だけでは接続先が決まらないため、ゲームとテストでブリッジのポートを合わせます。</p>
+  <h2 id="godot-example">設定画面を開くテストを実際に試す</h2>
+  <p><a href="/ja/qa/visual/#setup">Godot サンプルの準備</a>で初回実行まで進めます。<code>gua-qa/</code> と <code>settings-demo/</code> のあるフォルダーを使います。画像の承認は不要です。サンプルのアドオンに合わせて 1.5.0 を使います。</p>
+  <CodeBlock title="xUnit プロジェクトを作成" lang="powershell" code={examples.gameBuild} />
+  <p>作成された <code>Game.UiTests/UnitTest1.cs</code> を次の内容に置き換えます。このサンプルではボタンの ID にゲームのプロセス ID が入り、ポートは <code>18765</code> です。自分のゲームではこの 2 点と見出しの ID を実際の値に合わせます。</p>
+  <CodeBlock title="Game.UiTests/UnitTest1.cs" lang="csharp" code={examples.gameTest} />
+  <p>DLL をビルドし、サンプルのテスト部分を UI テストに置き換えた設定を別ファイルに保存します。元の Visual 用設定は引き続き使えます。</p>
+  <CodeBlock title="PowerShell 7" lang="powershell" code={examples.uiSample} />
+  <p><code>SettingsTests.OpenSettings</code> が 1 件合格します。失敗を試すには、<code>ui.json</code> の <code>gameArguments</code> 配列の末尾に <code>"--blocked"</code> を追加して最後のコマンドを再実行します。見出しが非表示のままになるので、<a href="/ja/qa/results/">ui.trx</a> で <code>settings-ready</code> の表示待ちが 5 秒でタイムアウトしたことを確認します。確認後は追加した引数を外します。</p>
+  <h2 id="cloud">Gua Cloud で UI テストを自動実行する</h2>
+  <p>まず <a href="/ja/cloud/runners/">Runner を登録</a>し、<a href="/ja/cloud/jobs/#run">手元で実行してサマリーを送信</a>します。<a href="/ja/cloud/history/#ui">UI の実行履歴</a>で失敗したテストを追えます。</p>
+  <p>自分のゲームで push ごとにテストするには、指定されたコミットからゲームをビルドできる<a href="/ja/cloud/github/#profile">Git 用プロファイルと GitHub 連携</a>を設定します。上のサンプルの <code>existing</code> は準備済みのゲームを使う設定です。Git 連携用には <code>godot</code>、<code>unity</code>、<code>custom</code> のいずれかを選びます。</p>
+</DocPage>

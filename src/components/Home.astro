@@ -1,0 +1,224 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlaywrightComparison from './PlaywrightComparison.astro';
+import VisualExample from './VisualExample.astro';
+import type { Locale } from '../data/nav';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const ja = locale === 'ja';
+const base = ja ? '/ja' : '';
+const title = ja ? 'Gua で始めるゲームの UI テスト・Visual テスト・AI コーディング' : 'Game UI testing, visual testing and AI coding with Gua';
+const description = ja
+  ? 'Godot、Unity、独自エンジンのゲームを Playwright のようにテストできます。C# で UI を操作し、画像を比較し、AI コーディングエージェントに MCP で動作確認を任せる方法を紹介します。'
+  : 'Write Playwright-style UI tests for Godot, Unity or your own engine. Compare screenshots and let an AI coding agent verify its changes in a running game via MCP.';
+---
+<BaseLayout title={title} description={description}>
+  <div class="landing">
+    <header class="welcome">
+      <span class="eyebrow">{ja ? 'Gua · オープンソースのゲーム自動化ツール' : 'Gua · Open-source game automation'}</span>
+      <h1>{ja ? <><span>Playwright のように、</span><span>ゲームをテストする。</span></> : <><span>Playwright-style testing</span> for games</>}</h1>
+      <p>{ja
+        ? <>ボタンを名前で操作する <strong>UI テスト</strong>と、画像を比較する <strong>Visual テスト</strong>を C# で書けます。<br class="wide" /><strong>AI コーディング</strong>では、エージェントが MCP でゲームを操作し、自分の変更を検証できます。</>
+        : <>Write <strong>UI tests</strong> in C# that click buttons by name and <strong>visual tests</strong> that catch changes on screen. Use MCP to let an <strong>AI coding agent</strong> verify its changes in a running game.</>}</p>
+      <p class="platforms">{ja
+        ? <><a href="/ja/godot/ui/">Godot 4.7</a> と <a href="/ja/unity/ui/">Unity 6</a> は公式アダプターで、<a href="/ja/custom-engine/">独自エンジン</a>や<a href="/ja/custom-engine/ui/">独自 UI</a> は自作のアダプターで接続します。</>
+        : <>Use the official adapters for <a href="/godot/ui/">Godot 4.7</a> and <a href="/unity/ui/">Unity 6</a>, or build an adapter for a <a href="/custom-engine/">custom engine</a> or <a href="/custom-engine/ui/">custom UI framework</a>.</>}</p>
+      <div class="welcome-links">
+        <a class="primary" href={base + '/qa/'}>{ja ? '最初のテストを実行する' : 'Run your first test'} →</a>
+        <a href={base + '/ai-coding/#development'}>{ja ? 'AI コーディングで使う' : 'Use Gua for AI coding'} →</a>
+      </div>
+      <p class="sample-note">{ja
+        ? 'Git と .NET 10 SDK で無料のサンプルを実行できます。ゲームや Cloud アカウントは不要です。'
+        : 'Try the free sample with Git and the .NET 10 SDK. No game engine or Cloud account required.'}</p>
+    </header>
+    <nav class="examples" aria-label={ja ? '使い方の例' : 'Explore examples'}>
+      <a href="#ui-tests"><strong>{ja ? 'UI テスト' : 'UI testing'} ↓</strong>{ja ? '「設定」を押して次の画面が開くか、C# で確認します。' : 'Click Open settings and check that the panel opens in a C# test.'}</a>
+      <a href="#visual-tests"><strong>{ja ? 'Visual テスト' : 'Visual testing'} ↓</strong>{ja ? '設定パネルの色の変化を、3 枚の画像で見比べます。' : 'Compare three images to spot a color change in the panel.'}</a>
+      <a href="#ai-coding"><strong>{ja ? 'AI コーディング' : 'AI coding'} ↓</strong>{ja ? '音量設定の実装と、変更が保存されるかの確認を AI に頼みます。' : 'Ask an agent to add a volume control and verify that the setting persists.'}</a>
+    </nav>
+    <PlaywrightComparison locale={locale} />
+    <section class="example" id="visual-tests">
+      <h2>{ja ? 'Visual テストで、見た目の変化を見つける' : 'Catch a visual change with a screenshot test'}</h2>
+      <p>{ja
+        ? '設定画面が開いても、パネルの色が正しいとは限りません。同じ場面を撮影して基準画像と比較すると、どの部分が変わったかが差分画像に残ります。'
+        : 'The panel opened, but is it still the right color? Capture the same screen and compare it with an approved image. The difference image isolates the pixels that changed.'}</p>
+      <VisualExample locale={locale} />
+      <p class="result">{ja
+        ? <>この例では 230,400 画素のうち 114,996 画素が変わりました。<code>Gua.Testing.Visual</code> の <a href="/ja/visual-testing/#checkpoints"><code>CompareCheckpointAsync</code></a> は比較結果を返します。差分を検出したこの画面の <code>Outcome</code> は <code>PixelDifference</code> です。</>
+        : <>In this run, 114,996 of 230,400 pixels changed. In <code>Gua.Testing.Visual</code>, <a href="/visual-testing/#checkpoints"><code>CompareCheckpointAsync</code></a> returns a result for each screen. The <code>Outcome</code> for Settings was <code>PixelDifference</code>.</>}</p>
+      <div class="links">
+        <a href={base + '/qa/visual/#difference'}>{ja ? 'Gua QA で画像差分を調べる' : 'Inspect a difference in Gua QA'} →</a>
+        <a href={base + '/visual-testing/#checkpoints'}>{ja ? 'C# で複数の画面を比較する' : 'Compare multiple screens in C#'} →</a>
+      </div>
+    </section>
+    <section class="example" id="ai-coding">
+      <h2>{ja ? 'AI コーディングで、実装から動作確認まで任せる' : 'Let an AI coding agent test what it builds'}</h2>
+      <p>{ja
+        ? 'エージェントは開発ツールでコードを変更し、ゲームを起動します。Gua の MCP サーバーにつなぐと、実行中の UI を調べて操作し、画面やログを見ながら修正と再テストを繰り返せます。'
+        : 'The agent edits code and launches the game with its development tools. Through the Gua MCP server, it can inspect and operate the live UI, check screenshots and logs, fix a problem and test again.'}</p>
+      <div class="prompt">
+        <strong>{ja ? 'エージェントへの依頼例' : 'Example prompt'}</strong>
+        <blockquote>{ja
+          ? '設定画面に音量スライダーを追加してください。ゲームを起動し、Gua の MCP で音量を 30% に変更して、設定画面を開き直してください。30% のままか確認し、スクリーンショットとエラーログの有無を報告してください。'
+          : 'Add a volume slider to Settings. Launch the game and use Gua via MCP to set the volume to 30%. Reopen Settings and check that it still reads 30%. Show me a screenshot and report any errors in the logs.'}</blockquote>
+      </div>
+      <div class="links">
+        <a href={base + '/mcp/'}>{ja ? 'MCP サーバーを接続する' : 'Connect the MCP server'} →</a>
+        <a href={base + '/ai-coding/#development'}>{ja ? 'AI による動作確認の手順' : 'Follow the coding agent workflow'} →</a>
+      </div>
+      <details>
+        <summary>{ja ? 'Godot で AI が「Start Game」を押すデモを見る' : 'Watch an agent click Start Game in Godot'}</summary>
+        <figure class="hero-demo">
+          <img src="/gua-hero-demo.webp" loading="lazy" alt={ja ? 'AI が MCP で Godot の UI ツリーから Start Game ボタンを見つけて操作するデモ' : 'An AI agent uses MCP to find and activate Start Game in a Godot UI tree'} width="1280" height="720" decoding="async" />
+        </figure>
+      </details>
+    </section>
+    <section class="example" id="engines">
+      <h2>{ja ? 'ゲームエンジンと UI に合わせて導入する' : 'Choose an integration for your engine and UI'}</h2>
+      <div class="engines">
+        <a href={base + '/godot/ui/'}><strong>Godot 4.7</strong><span>{ja ? '公式 GDScript アドオンが標準の Control を自動収集します。' : 'The official GDScript add-on discovers standard Control nodes automatically.'}</span></a>
+        <a href={base + '/unity/ui/'}><strong>Unity 6</strong><span>{ja ? '公式 UPM パッケージが UI Toolkit、uGUI、TextMeshPro の UI を自動収集します。' : 'The official UPM package discovers UI Toolkit, uGUI and TextMeshPro controls automatically.'}</span></a>
+        <a href={base + '/custom-engine/'}><strong>{ja ? '独自ゲームエンジン' : 'Custom game engine'}</strong><span>{ja ? '自作のアダプターで、ゲームの更新処理と Gua をつなぎます。' : 'Build an adapter that connects your game loop to Gua.'}</span></a>
+        <a href={base + '/custom-engine/ui/'}><strong>{ja ? '独自 UI フレームワーク' : 'Custom UI framework'}</strong><span>{ja ? '独自に描画したボタンに役割と名前を付け、クリックを実際の UI に渡します。' : 'Expose roles and names for custom widgets and route clicks to the real controls.'}</span></a>
+      </div>
+    </section>
+    <div class="guide-heading">
+      <h2>{ja ? 'ゲームへの導入からチームでの共有まで' : 'From game integration to team review'}</h2>
+      <a href={base + '/start/'}>{ja ? 'はじめての Gua' : 'Where to start'} →</a>
+    </div>
+    <section class="products" aria-label={ja ? '製品別ガイド' : 'Product guides'}>
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="20" rx="3"/><path d="M3 11h26M8 8h.2m3 0h.2M16 16l3 12 2-5 5-2z" /></svg>
+        <h2>Gua</h2>
+        <h3>{ja ? 'ゲームに組み込む' : 'Connect a game'}</h3>
+        <p>{ja ? 'ゲームの UI を読み取り、C# のテストや Inspector から操作します。' : 'Read the game’s controls and interact with them from C# tests or Inspector.'}</p>
+        <a href="#engines">{ja ? '対応エンジンと導入方法' : 'Engine integrations'} →</a>
+        <a href={base + '/inspector/'}>{ja ? 'Inspector で確認する' : 'Explore the UI in Inspector'} →</a>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="3"/><path d="m8 12 5 4-5 4m8 1h7"/></svg>
+        <h2>Gua QA</h2>
+        <h3>{ja ? '手元で実行する' : 'Run tests locally'}</h3>
+        <p>{ja ? 'CLI で UI や画像をテストし、結果を保存します。サンプルはアカウントなしで試せます。' : 'Run UI tests and compare screenshots from the CLI. Try the sample without an account.'}</p>
+        <a href={base + '/qa/'}>{ja ? '最初の UI テスト' : 'Run the UI sample'} →</a>
+        <a href={base + '/qa/visual/'}>{ja ? '画像を比較する' : 'Compare screenshots'} →</a>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 25a6 6 0 0 1-1-12A9 9 0 0 1 24 12a6.5 6.5 0 0 1 0 13z"/><path d="M12 20v-3m4 3v-7m4 7v-5"/></svg>
+        <h2>Gua Cloud</h2>
+        <h3>{ja ? 'チームで結果を確認する' : 'Review results together'}</h3>
+        <p>{ja ? '手元の PC を Runner として使い、GitHub への push をきっかけにテストを実行して結果を共有できます。' : 'Use your own machine as a runner, trigger tests on a GitHub push and share failures and visual differences.'}</p>
+        <a href={base + '/cloud/'}>{ja ? 'デモと導入手順' : 'Explore the demo'} →</a>
+        <a href={base + '/cloud/runners/'}>{ja ? 'Runner を登録する' : 'Connect a runner'} →</a>
+      </article>
+    </section>
+    <section class="shortcuts">
+      <h2>{ja ? '目的から探す' : 'Find a task'}</h2>
+      <div>
+        <a href={base + '/qa/ui-tests/'}>{ja ? '自分のゲームで UI テストを実行する' : 'Run tests against your own game'}</a>
+        <a href={base + '/cloud/history/'}>{ja ? '失敗したテストと画像差分を調べる' : 'Investigate failed tests and visual changes'}</a>
+        <a href={base + '/docs/'}>{ja ? '目次・リファレンス' : 'All guides & reference'}</a>
+        <a href={base + '/cloud/github/'}>{ja ? 'GitHub への push でテストする' : 'Trigger a test on a GitHub push'}</a>
+        <a href={base + '/ai-coding/#player'}>{ja ? 'リリース版で AI プレイヤーに許可する操作を決める' : 'Choose what AI players can do in a release build'}</a>
+        <a href={base + '/troubleshooting/'}>{ja ? '接続や実行の問題を解決する' : 'Troubleshoot a connection or run'}</a>
+      </div>
+    </section>
+    <p class="support">{ja ? '質問や相談は' : 'Get help on '}<a href="https://discord.gg/B495mwsTKK">{ja ? 'サポート Discord' : 'Discord'}</a>{ja ? ' へどうぞ。' : '.'}</p>
+    <aside class="advertisement" aria-label={ja ? '広告' : 'Advertisement'}>
+      <p>{ja ? '広告' : 'Advertisement'}</p>
+      <script is:inline async src="https://ar-cdn.net/widget/v1.js" data-site-id="714545fe-7b3b-4521-95ce-93eda23f5876" data-variant="card"></script>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .landing { max-width: 1120px; margin: auto; padding: 0 clamp(24px, 4vw, 60px) 72px; }
+  .welcome { padding: clamp(24px, 2.6vw, 42px) 0 24px; position: relative; }
+  .welcome::before {
+    position: absolute; content: ''; inset: 0 0 0 36%; pointer-events: none;
+    background: radial-gradient(#75e9c438 1px, transparent 1.3px) 0 0 / 16px 16px, radial-gradient(ellipse at 68% 42%, #19514955, transparent 67%);
+    mask-image: radial-gradient(ellipse at 65% 42%, black, transparent 70%);
+  }
+  .welcome > * { position: relative; }
+  h1 { font-size: clamp(28px, 3.35vw, 46px); line-height: 1.35; text-wrap: balance; margin: 8px 0 14px; }
+  h1 span { display: inline-block; }
+  h1 span:first-child { color: var(--mint); }
+  h2 { font-size: clamp(21px, 2vw, 26px); line-height: 1.45; margin: 0 0 12px; }
+  p { font-size: 16px; color: #bdc9d7; margin: 0; }
+  p strong { color: var(--text); white-space: nowrap; }
+  .platforms a { white-space: nowrap; }
+  .wide { display: none; }
+  @media (min-width: 1110px), (min-width: 755px) and (max-width: 850px) { .wide { display: initial; } }
+  .welcome p { max-width: 840px; font-size: 17px; }
+  .welcome .platforms { font-size: 15px; margin-top: 10px; }
+  .welcome .sample-note { font-size: 13px; margin-top: 10px; color: #a9b8c9; }
+  a { color: var(--mint); }
+  a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .welcome-links, .links { display: flex; gap: 10px 22px; flex-wrap: wrap; align-items: center; font-size: 14px; font-weight: 600; }
+  .welcome-links { margin-top: 20px; }
+  .welcome-links a { border-radius: 8px; padding: 9px 16px; border: 1px solid #38745d; }
+  .welcome-links a:hover { border-color: var(--mint); text-decoration: none; }
+  .welcome-links .primary { color: #0b1a17; background: var(--mint); border-color: var(--mint); }
+  .primary:hover { background: #7aefbf; }
+  .examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+  .examples a { padding: 16px 20px; font-size: 14px; line-height: 1.6; color: #bdc9d7; }
+  .examples a + a { border-left: 1px solid var(--line); }
+  .examples strong { display: block; margin-bottom: 5px; font-size: 16px; color: var(--mint); }
+  .examples a:nth-child(2) strong { color: #80baff; }
+  .examples a:nth-child(3) strong { color: #c3abff; }
+  .examples a:hover, .engines a:hover { background: var(--panel2); text-decoration: none; }
+  .example { padding: 32px 0; border-bottom: 1px solid var(--line); }
+  .result { margin-bottom: 18px; font-size: 14px; overflow-wrap: anywhere; }
+  .prompt { margin: 20px 0; padding: 16px 20px; background: var(--panel); border-left: 3px solid var(--violet); border-radius: 0 8px 8px 0; }
+  .prompt strong { color: #c3abff; font-size: 14px; }
+  blockquote { margin: 6px 0 0; font-size: 15px; }
+  details { margin-top: 18px; }
+  summary { color: #bdc9d7; font-size: 14px; cursor: pointer; }
+  .hero-demo { margin-top: 16px; }
+  .engines a { display: grid; grid-template-columns: 31% 1fr auto; align-items: center; gap: 12px; padding: 13px 8px; font-size: 15px; }
+  .engines a + a { border-top: 1px solid var(--line); }
+  .engines a::after { content: '→'; }
+  .engines span { color: #bdc9d7; }
+  .guide-heading { margin: 36px 0 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .guide-heading h2 { margin: 0; }
+  .guide-heading a { font-size: 14px; }
+  .products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .products article { --accent: var(--mint); display: flex; flex-direction: column; align-items: start; padding: clamp(16px, 1.6vw, 22px); border: 1px solid #2d3949; border-radius: 12px; background: linear-gradient(145deg,#161e29,#10161e); }
+  .products article:nth-child(2) { --accent: #80baff; }
+  .products article:nth-child(3) { --accent: #c3abff; }
+  svg { width: 32px; height: 32px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+  .products h2 { font-size: 24px; margin: 10px 0 4px; line-height: 1.35; }
+  h3 { font-size: 15px; margin: 0 0 8px; }
+  .products p { font-size: 14px; line-height: 1.65; margin: 0 0 14px; flex: 1; }
+  .products a { color: var(--accent); font-size: 14px; font-weight: 600; padding: 3px 0; }
+  .shortcuts { padding: 32px 0 40px; margin-bottom: 40px; border-bottom: 1px solid var(--line); }
+  .shortcuts div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
+  .shortcuts a { display: flex; align-items: center; font-size: 15px; gap: 12px; color: #ced9e5; }
+  .shortcuts a::before { content: '→'; color: var(--mint); }
+  .support { margin-top: 36px; }
+  @media (max-width: 540px) {
+    .landing { padding-inline: 18px; }
+    .welcome-links { gap: 8px; font-size: 13px; margin-top: 16px; }
+    .welcome-links a { padding: 9px 8px; text-align: center; flex: 1 1 auto; }
+    .welcome p { font-size: 16px; line-height: 1.65; }
+    .eyebrow { letter-spacing: .045em; font-size: 11px; }
+    .welcome { padding-block: 20px; }
+    h1 { font-size: clamp(24px, 7.3vw, 30px); }
+  }
+  @media (min-width: 851px) and (max-width: 1060px), (max-width: 700px) {
+    .examples { grid-template-columns: 1fr; }
+    .examples a { padding: 12px 16px; }
+    .examples strong { margin-bottom: 2px; font-size: 15px; }
+    .examples a + a { border-left: 0; border-top: 1px solid var(--line); }
+    .engines a { grid-template-columns: 1fr auto; gap: 2px 12px; }
+    .engines span { grid-column: 1; font-size: 14px; }
+    .engines a::after { grid-column: 2; grid-row: 1 / 3; }
+    .products, .shortcuts div { grid-template-columns: 1fr; }
+    .products article { display: block; padding: 20px; }
+    svg { float: left; margin-right: 12px; }
+    .products h2 { margin: 0 0 10px; }
+    .products p { margin-bottom: 12px; }
+    .products a { display: inline-block; margin-right: 16px; }
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import Callout from '../../components/Callout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { examples } from '../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua QA"
+  title="Configure builds, profiles and devices"
+  lead="A profile gives one combination of build, device, test and output a reusable name. Start with a local desktop build and validate the configuration before connecting it to Cloud."
+  description="Create a gua-qa.json v1 profile for an existing build, choose a source provider, configure an iOS device, and check the file with gua-qa validate."
+  section="qa"
+>
+  <h2 id="existing">Create a profile for a built game</h2>
+  <p>Open PowerShell 7 in a new directory for the runner. Prepare a trusted development build, a <a href="/qa/ui-tests/#assembly">compiled UI test that connects to it</a> and a writable state directory. Adjust the paths below before running the example. The first two variables locate <code>C:/QA/builds/Game/Game.exe</code>.</p>
+  <CodeBlock title="Create gua-qa.json once on Windows" lang="powershell" code={examples.profile} />
+  <p>The command hashes the executable, generates a device UUID and refuses to overwrite a file. Keep the UUID stable for that device across profiles. If the game needs launch arguments, add a <code>gameArguments</code> array to <code>desktop</code>. When changing builds, verify the replacement before updating the digest.</p>
+  <CodeBlock title="Run from the configuration directory" lang="sh" code={examples.run} />
+  <p><code>Valid schemaVersion 1.</code> confirms the format and combination of settings. File access, the digest, device availability and credentials are checked at run time. Results go to <code>C:/QA/state/runs/&lt;runId&gt;/</code>.</p>
+  <Callout kind="warn" title="Keep configuration on the runner"><p>Keep <code>gua-qa.json</code> out of Git. Use a sanitized example when sharing settings. For <code>listen</code>, store the actual configuration outside the game checkout with writes restricted to the administrator. Every profile in the file is advertised. Store credentials separately in the OS credential store.</p></Callout>
+  <h2 id="fields">Read the settings</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Field</th><th>How to choose it</th></tr></thead>
+    <tbody>
+      <tr><td><code>schemaVersion</code></td><td>Integer <code>1</code>. Run <code>gua-qa schema</code> to inspect the installed schema.</td></tr>
+      <tr><td><code>productRoot</code></td><td>Absolute path to the allowed build directory. Both paths for an existing build start here.</td></tr>
+      <tr><td><code>stateDirectory</code></td><td>Persistent absolute path for results, device reservations, approved images and pending transfers. Keep it when retrying a transfer.</td></tr>
+      <tr><td><code>profiles</code></td><td>One to 32 entries. Use the same case-sensitive ID in the CLI and Cloud. <code>timeoutSeconds</code> covers build through test completion and defaults to 300.</td></tr>
+      <tr><td><code>test</code></td><td>Use <code>ui</code> with an absolute <code>assembly</code> path for VSTest, or <code>executable</code> and optional <code>arguments</code> for an adapter such as <a href="/qa/visual/">Visual</a>. A local <code>process</code> check waits for the game's exit code.</td></tr>
+      <tr><td><code>output</code></td><td>Defaults to <code>local</code>. <code>cloud</code> requires the shared top-level <code>cloud</code> settings and a <a href="/cloud/runners/">registered runner</a>.</td></tr>
+    </tbody>
+  </table></div>
+  <h2 id="source">Choose the source</h2>
+  <ul>
+    <li><code>existing</code> uses <code>productPath</code> and <code>entryPoint</code> relative to <code>productRoot</code>. The entry must be the product itself or inside it. <code>sha256</code> checks the executable.</li>
+    <li><code>ci</code> downloads an HTTPS ZIP from <code>archive</code>. Set <code>archiveSha256</code> to the digest of the entire ZIP and <code>entryPoint</code> relative to the extracted directory.</li>
+    <li><code>godot</code>, <code>unity</code> and <code>custom</code> build from Git. Specify an absolute local <code>repository</code> or GitHub HTTPS URL, a full <code>trustedRef</code> such as <code>refs/heads/main</code> and a 40-character <code>commitSha</code>. Godot uses an editor path and export <code>preset</code>. Unity uses an editor path and <code>target</code> of <code>windows64</code> or <code>linux64</code>. Custom builds select a local <code>registryFile</code> and <code>commandId</code>.</li>
+  </ul>
+  <p>For an example of a Git profile, see <a href="/cloud/github/#profile">GitHub triggers</a>. For the complete field list, see the <a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/docs/schemas/gua-qa-v1.schema.json">v1 JSON Schema</a>.</p>
+  <h2 id="ios">Use a physical iOS device on a Mac</h2>
+  <p>For an iOS profile, replace <code>deviceId</code> with the following <code>ios</code> object and omit <code>gameArguments</code>. Use your bundle ID. Choose <code>launch</code> for a signed app or <code>attach</code> to connect to a running runtime.</p>
+  <CodeBlock title="Value of ios" lang="json" code={'{"name":"iphone","bundleId":"com.example.game","mode":"launch"}'} />
+  <p>Prepare a private <code>runtime-device.json</code> with <code>deviceId</code>, <code>endpoint</code>, <code>trustedIsolatedLan</code>, <code>expectedBuild</code> and <code>runtimeKeyReference</code> pointing to an existing Keychain item. See the <a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/docs/cli.md#cloud-ジョブと-ios">device configuration guide</a>. Register once using the same state directory. Use <code>device update</code> for later changes.</p>
+  <CodeBlock title="macOS" lang="sh" code="gua-qa device register --config ./gua-qa.json --name iphone --device runtime-device.json" />
+</DocPage>

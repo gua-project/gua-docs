@@ -1,0 +1,42 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import Callout from '../../../components/Callout.astro';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="UI・Visual の実行履歴を読む"
+  lead="ボタンを押した後の行き先がおかしい。操作はできるけれど色が違う。「小さな冒険者ギルド」の 2 つの例で、それぞれどこを調べるか見ていきます。"
+  description="Gua Cloud の UI 履歴から失敗したテストと原因のコミットをたどり、Visual の画面別の判定、差分画素数、撮影失敗を読み分けます。"
+  section="cloud"
+>
+  <h2 id="choose">どの履歴を開くか</h2>
+  <p>プロジェクトの<strong>「分析ログ」</strong>か<a href="https://cloud.gua-project.dev/demo">閲覧専用のデモ</a>を開きます。割り当てや起動でつまずいたら<a href="/ja/cloud/jobs/#status">「Runner 実行履歴」</a>、テスト名から追うなら<strong>「UI」</strong>、画面を見比べるなら<strong>「Visual」</strong>を選びます。結果を比べる前にプロファイル、ビルド、Run ID を確かめてください。</p>
+  <h2 id="ui">UI の例 · 開始すると道具屋に着く</h2>
+  <p><a href="https://cloud.gua-project.dev/demo?tab=ui">UI のデモ</a>で <code>windows-git-ui</code> の <code>PackagedTitleVersionAndStart</code> を探します。コミット <code>145fcf7</code> を対象に GitHub から自動実行した Run は<strong>合格 0 件、失敗 1 件、スキップ 0 件</strong>です。</p>
+  <ol class="steps">
+    <li><strong>テストは何を待っていたか。</strong>「開始」を押し、ギルドの受付が表示されるのを 3 秒間待ちました。<a href="https://github.com/gua-project/playtest-sample-2d-game/blob/145fcf79ce357424051f44c691c15f421ffb9fdc/tests/Guild.Regression/GuildTests.cs#L246">GuildTests.cs の 246 行目</a>に検証箇所があります。</li>
+    <li><strong>ゲームはどう動いたか。</strong>デモ用ブランチでは「開始」を押すと道具屋に移動します。同じコミットの<a href="https://github.com/gua-project/playtest-sample-2d-game/blame/145fcf79ce357424051f44c691c15f421ffb9fdc/main.gd#L72">main.gd の 72 行目</a>で行き先を確認できます。待ち時間を延ばしても道具屋にいるままです。</li>
+    <li><strong>期待どおりの動きは何か。</strong>開始時に受付を開く仕様なら、画面遷移を直して同じプロファイルを再実行します。同じテストの履歴に戻り、修正前後の合否を確認します。</li>
+  </ol>
+  <p>合格率は表示中のページで、プロファイルとテスト項目名の組み合わせごとに最新の結果を集めて計算します。1 ページは最大 30 Run です。項目名の報告が不足している実行は別に開いて確認します。「—」は算出対象がないときの表示です。</p>
+  <Callout title="自分のリポジトリの該当行を開くには"><p><a href="/ja/cloud/github/">GitHub の自動実行</a>で、依頼したコミットと結果のコミットが一致すると GitHub のソースを参照できます。失敗した行へのリンクに使うパスを明示するには、接続先が <code>repositoryRelativePath</code> の受信に対応していることを確認してから、プロファイルの <code>includeRepositoryPaths</code> を <code>true</code> にします。既定では無効です。共有するパスを確認してください。条件を満たす Git 管理下のファイルでは、実行時のコミットにリンクできます。詳しいエラーは Runner に残る<a href="/ja/qa/results/">TRX ファイル</a>で調べられます。</p></Callout>
+  <h2 id="visual">Visual の例 · 「購入確認」の色が変わった</h2>
+  <p><a href="https://cloud.gua-project.dev/demo?tab=visual">Visual のデモ</a>で <code>windows-visual</code> のうち <code>shop</code> に差分がある Run を開きます。これは UI の失敗例とは別に、ローカルのデモ用ビルドで道具屋の「購入確認」ボタンの色を変えた例です。</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>チェックポイント</th><th>判定</th><th>差分画素数</th></tr></thead>
+    <tbody>
+      <tr><td><code>title</code></td><td>一致</td><td>0</td></tr>
+      <tr><td><code>shop</code></td><td>差分あり</td><td>43,676</td></tr>
+      <tr><td><code>purchase</code></td><td>一致</td><td>0</td></tr>
+    </tbody>
+  </table></div>
+  <p>デモのこのビルドでは 3 画面中 2 画面が一致し、<strong>画面一致率は 66.7%</strong> です。差分画素数は 1 枚の中で変わった画素の数です。</p>
+  <p><code>shop</code> の画像比較を開き、「スライダー」の境目を左右に動かすと、同じ位置にあるボタンの色を見比べられます。「3枚比較」に切り替えると、比較元、現在の画像、差分画像を並べて拡大できます。過去の Run の画像が比較元になっているときは、承認済みの基準画像と異なる場合があります。</p>
+  <h2 id="verdict">判定に合わせて次の作業を選ぶ</h2>
+  <ul>
+    <li><strong>一致</strong>はその画面の比較に合格しています。<strong>差分あり</strong>なら、変わった画素や画像サイズ、描画設定を調べます。</li>
+    <li><strong>基準画像なし</strong>なら、その画面と環境に使う基準が必要です。現在の画像を確認し、意図した表示なら<a href="/ja/cloud/baselines/">自分のプロジェクトで承認</a>します。デモでは承認できません。</li>
+    <li><strong>実行失敗</strong>なら、画面に到達できなかったか、撮影に失敗しています。操作手順や描画環境を確認します。続く画面は<strong>スキップ</strong>になることがあります。古い結果で理由が分からない場合は<strong>要確認</strong>と表示されます。</li>
+    <li><strong>未共有</strong>・<strong>期限切れ</strong>は画像ファイルの状態です。<a href="/ja/qa/visual/">手元の PNG</a> と「Run 詳細」の用途未指定の添付を調べます。Gua QA 1.0.0 では既存の履歴に後から画像を追加できません。次の実行で共有するには<a href="/ja/cloud/artifacts/#image">画像を先に送ります</a>。</li>
+  </ul>
+</DocPage>

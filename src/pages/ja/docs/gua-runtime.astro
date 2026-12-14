@@ -3,10 +3,12 @@ import DocPage from '../../../components/DocPage.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
 import Callout from '../../../components/Callout.astro';
 ---
-<DocPage eyebrow="DOCS / GUA.RUNTIME" title="Gua.Runtime実装ガイド" lead="独自のmanaged engine adapterからSemantic UI Tree、操作、screenshot、Inspector bridgeをGuaへ接続するための実践ガイドです。" description="Gua.Runtimeを使って独自engine adapterを実装する具体的な利用場面、処理フロー、コード例、注意点。" section="docs">
+<DocPage eyebrow="DOCS / GUA.RUNTIME" title="Gua.Runtime 実装ガイド" lead="C# で独自エンジンのアダプターを実装します。UI の登録、操作の受け渡し、スクリーンショットの取得、Inspector への接続をコードで確認します。" description="Gua.Runtimeを使って独自engine adapterを実装する具体的な利用場面、処理フロー、コード例、注意点。" section="docs">
   <Callout kind="tip" title="誰が使うパッケージか"><p><code>Gua.Runtime</code>はゲームのテストを書く人ではなく、engine・UI frameworkとGuaを接続する<strong>adapter作者</strong>が使います。Unity/Godot対応をそのまま利用するプロジェクトでは、通常は直接参照しません。</p></Callout>
 
-  <h2>実際の利用場面</h2>
+  <p>設計から始める場合は、<a href="/ja/custom-engine/">独自ゲームエンジンへの導入</a>と<a href="/ja/custom-engine/ui/">独自 UI フレームワークへの対応</a>で、どこにアダプターを組み込むかを確認してください。</p>
+
+  <h2 id="use-cases">実際の利用場面</h2>
   <div class="table-wrap"><table><thead><tr><th>場面</th><th>Gua.Runtimeが担当すること</th><th>adapter側が担当すること</th></tr></thead><tbody>
     <tr><td>新しいgame engineへ対応</td><td>C ABIのmanaged wrapper、request queue、version、bridge</td><td>engineのUI列挙、座標・状態変換、入力配送</td></tr>
     <tr><td>独自UI frameworkへ対応</td><td>Semantic node登録、action要求、完了event</td><td>Widgetをroleへ写像し、実際のWidget APIを呼ぶ</td></tr>
@@ -18,11 +20,11 @@ import Callout from '../../../components/Callout.astro';
     <figcaption>図1: Gua.Runtimeはprotocol stateを所有するnative runtimeと、engine固有UI APIの間にあるmanaged境界です。</figcaption>
   </figure>
 
-  <h2>導入とnative library</h2>
+  <h2 id="install">導入とnative library</h2>
   <CodeBlock title="adapter projectへ追加" lang="powershell" code={`dotnet add package Gua.Runtime`} /><p>ゲーム側と関連Guaパッケージの版を揃えます。取得後の版の記録・固定は<a href="/ja/docs/dotnet-packages/#versions">バージョンの管理</a>を参照してください。</p>
   <p><code>Gua.Runtime</code>は<code>net10.0</code>と<code>netstandard2.1</code>を対象にします。実行時には対象OS／CPUと一致するnativeライブラリを使います。Windowsは<code>gua.dll</code>／<code>gua_runtime.dll</code>、Linuxは<code>libgua.so</code>／<code>libgua_runtime.so</code>、macOSは<code>libgua.dylib</code>／<code>libgua_runtime.dylib</code>です。不一致や欠落はconstructorで明示的なload errorになります。</p>
 
-  <h2>adapterの1 frame</h2>
+  <h2 id="frame">adapterの1 frame</h2>
   <figure class="doc-figure">
     <div class="flow"><span>BeginFrame<small>screen名を開始</small></span><b>→</b><span>RegisterNode × N<small>現在のUI状態</small></span><b>→</b><span>EndFrame<small>snapshot確定</small></span><b>→</b><span>Consume actions<small>engineへ配送</small></span><b>→</b><span>Emit result<small>requestIdで完了</small></span></div>
     <figcaption>図2: nodeは差分ではなく、そのframeで観測した状態を登録します。操作はsnapshot確定後に消費し、hostで処理した結果を返します。</figcaption>
@@ -129,7 +131,7 @@ public sealed class CustomUiGuaAdapter(ICustomUi ui) : IDisposable
 }`} />
   <p><code>GetBridgePort</code>は外部test hostが<code>GUA_BRIDGE_PORT</code>で割り当てたportを優先し、範囲を検証します。overrideがない場合だけ<code>8765</code>を使います。<code>ICustomUi</code>は説明用のhost固有interfaceです。password、token等を登録前に<code>Sensitive</code>で識別し、<code>Text</code>と<code>Value</code>の両方を省略することで、secretがsnapshot、Inspector/MCP応答、retained diagnosticsへ入るのを防ぎます。IDはframeをまたいで安定させ、boundsは物理viewport pixel・左上原点で渡します。</p>
 
-  <h2>actionを正しく完了させる</h2>
+  <h2 id="actions">actionを正しく完了させる</h2>
   <p><code>TryConsumeAction</code>はaction typeとnode IDの両方が一致する要求を取り出します。直前snapshotを見たclientのrequestは、Controlが消えた最初のframeでdrainした後に到着する可能性があるため、一度のdrainだけでは不十分です。最後に観測した各IDを有限のstaleness windowだけ保持し、その間はdrainを継続して期限後に除去します。<code>StaleIdRetention</code>は最長のremote action timeoutとtransportの余裕以上に設定します。この例は30秒です。これにより許可されたclientを途中で見捨てず、動的画面のmemoryとframe処理量を直近のID生成rateへ制限できます。空IDはglobal key要求用に別途drainします。</p>
   <div class="table-wrap"><table><thead><tr><th>結果</th><th>返すerror</th><th>例</th></tr></thead><tbody>
     <tr><td>対象が消えた</td><td><code>NodeNotFound</code></td><td>request後、処理前にsceneが変わった</td></tr>
@@ -138,7 +140,7 @@ public sealed class CustomUiGuaAdapter(ICustomUi ui) : IDisposable
     <tr><td>値を解釈できない</td><td><code>InvalidValue</code></td><td>sliderへ数値以外を設定</td></tr>
   </tbody></table></div>
 
-  <h2>screenshot要求</h2>
+  <h2 id="screenshots">screenshot要求</h2>
   <CodeBlock title="描画後にscreenshotを完了" lang="csharp" code={`if (runtime.TryConsumeScreenshotRequest(out var request))
 {
     if (ui.IsHeadless)
@@ -159,7 +161,7 @@ public sealed class CustomUiGuaAdapter(ICustomUi ui) : IDisposable
 }`} />
   <p>PNG captureを試す前に、headlessとrendering disabledを別々に判定します。captureは可能なら描画完了後に行います。<code>CompleteScreenshot</code>がdocumented completion APIです。consumeしたrequestごとに一度だけ呼びます。timeout・cancel・context reset後のlate completionはruntimeが無視するため、再試行しません。</p>
 
-  <h2>実装チェックリスト</h2>
+  <h2 id="checklist">実装チェックリスト</h2>
   <ul>
     <li><code>SetAdapterVersion</code>へlowercase ASCIIの安定したadapter名とversionを設定する。</li>
     <li>node ID、role、parent、state、action対応をframe間で一貫させる。</li>

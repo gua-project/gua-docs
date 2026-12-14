@@ -1,0 +1,45 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import { examples } from '../../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua QA"
+  title="ビルド・プロファイル・端末を設定する"
+  lead="プロファイルは、ビルド・端末・テスト・出力先の組に名前を付けたものです。まず手元のビルドを指定し、ローカルで実行できることを確認します。"
+  description="gua-qa.json v1 の作成方法、ビルド済みゲームと Git の設定、iOS 実機の登録、gua-qa validate による確認方法です。"
+  section="qa"
+>
+  <h2 id="existing">ビルド済みゲームのプロファイルを作る</h2>
+  <p>Runner 用の新しいフォルダーで PowerShell 7 を開きます。信頼できる開発用ビルド、<a href="/ja/qa/ui-tests/#assembly">起動済みゲームに接続するテスト DLL</a>、書き込み可能な保存場所を用意し、次のパスを手元の環境に合わせます。例では最初の 2 変数で <code>C:/QA/builds/Game/Game.exe</code> を指定しています。</p>
+  <CodeBlock title="Windows で初回だけ gua-qa.json を作成" lang="powershell" code={examples.profile} />
+  <p>このコマンドは実行ファイルのハッシュを計算して端末 UUID を発行します。既存のファイルは上書きしません。同じ端末を複数のプロファイルで使うときは UUID をそろえます。起動引数は <code>desktop</code> に <code>gameArguments</code> 配列で追加します。ビルドを差し替えるときは、新しいファイルを確認してからハッシュを更新します。</p>
+  <CodeBlock title="設定ファイルのある場所で実行" lang="sh" code={examples.run} />
+  <p><code>Valid schemaVersion 1.</code> は形式と項目の組み合わせが正しいことを示します。ファイル、ハッシュ、端末の空き、資格情報は実行時に確認されます。例の保存先は <code>C:/QA/state/runs/&lt;runId&gt;/</code> です。</p>
+  <Callout kind="warn" title="設定は Runner 側で管理する"><p><code>gua-qa.json</code> は Git の管理から外し、共有用の例ではパスや ID を置き換えます。<code>listen</code> 用の実ファイルはゲームのチェックアウト外に置き、管理者だけが書き込めるようにします。ファイルに含まれるすべてのプロファイルが待ち受けの対象になります。資格情報は OS の資格情報ストアに保存します。</p></Callout>
+  <h2 id="fields">設定項目を読み解く</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>項目</th><th>指定する内容</th></tr></thead>
+    <tbody>
+      <tr><td><code>schemaVersion</code></td><td>整数の <code>1</code>。導入した版のスキーマは <code>gua-qa schema</code> で確認できます。</td></tr>
+      <tr><td><code>productRoot</code></td><td>使用を許可したビルドのルートを絶対パスで指定します。ビルド済みゲームの 2 つのパスは、どちらもここが起点です。</td></tr>
+      <tr><td><code>stateDirectory</code></td><td>結果、端末の予約、承認画像、再送記録を保持する絶対パスです。再送する間は残してください。</td></tr>
+      <tr><td><code>profiles</code></td><td>1～32 件。CLI と Cloud で ID の大文字・小文字をそろえます。ビルドからテスト終了までの制限時間 <code>timeoutSeconds</code> の既定値は 300 秒です。</td></tr>
+      <tr><td><code>test</code></td><td>VSTest は <code>ui</code> と <code>assembly</code> の絶対パスを指定します。<a href="/ja/qa/visual/">Visual</a> など外部アダプターを使う場合は <code>executable</code> と任意の <code>arguments</code> を指定します。ローカル専用の <code>process</code> ではゲームの終了コードを確認します。</td></tr>
+      <tr><td><code>output</code></td><td>既定値は <code>local</code>。<code>cloud</code> を使うには、最上位に置く共通の <code>cloud</code> 設定と <a href="/ja/cloud/runners/">Runner 登録</a>が必要です。</td></tr>
+    </tbody>
+  </table></div>
+  <h2 id="source">ビルドの取得方法を選ぶ</h2>
+  <ul>
+    <li><code>existing</code> は <code>productRoot</code> から見た <code>productPath</code> と <code>entryPoint</code> を使います。起動ファイルは製品本体またはその内側に置き、<code>sha256</code> には起動ファイルの値を指定します。</li>
+    <li><code>ci</code> は <code>archive</code> の HTTPS URL から ZIP を取得します。<code>archiveSha256</code> は ZIP 全体の値、<code>entryPoint</code> は展開先からの相対パスです。</li>
+    <li><code>godot</code>、<code>unity</code>、<code>custom</code> は Git からビルドします。<code>repository</code> はローカルの絶対パスまたは GitHub HTTPS URL、<code>trustedRef</code> は <code>refs/heads/main</code> などの完全な ref、<code>commitSha</code> は 40 桁です。Godot はエディターのパスとエクスポート用の <code>preset</code>、Unity はエディターのパスと <code>target</code>（<code>windows64</code> または <code>linux64</code>）、独自ビルドはローカルの <code>registryFile</code> と <code>commandId</code> を指定します。</li>
+  </ul>
+  <p>Git 設定の例は <a href="/ja/cloud/github/#profile">GitHub 連携</a>、全項目は <a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/docs/schemas/gua-qa-v1.schema.json">v1 の JSON Schema</a> にあります。</p>
+  <h2 id="ios">Mac から iOS 実機を使う</h2>
+  <p>iOS 用プロファイルでは <code>deviceId</code> を <code>ios</code> に置き換え、<code>gameArguments</code> を省きます。バンドル ID を自分のアプリに合わせます。署名済みアプリを配置して起動する場合は <code>launch</code>、起動中のランタイムに接続する場合は <code>attach</code> です。</p>
+  <CodeBlock title="ios の値" lang="json" code={'{"name":"iphone","bundleId":"com.example.game","mode":"launch"}'} />
+  <p>端末用の <code>runtime-device.json</code> に <code>deviceId</code>、<code>endpoint</code>、<code>trustedIsolatedLan</code>、<code>expectedBuild</code>、キーチェーン内の鍵を指す <code>runtimeKeyReference</code> を記入します。<a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/docs/cli.md#cloud-ジョブと-ios">実機設定の手順</a>に沿って非公開で管理し、同じ保存先に初回だけ登録します。変更時は <code>device update</code> を使います。</p>
+  <CodeBlock title="macOS" lang="sh" code="gua-qa device register --config ./gua-qa.json --name iphone --device runtime-device.json" />
+</DocPage>

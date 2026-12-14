@@ -1,0 +1,34 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { examples } from '../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua QA"
+  title="Read local test results"
+  lead="Start with the directory printed by the CLI. Match the Run ID across the files, then check the test outcome and the Cloud transfer separately."
+  description="Find a Gua QA Run, read result.json, envelope.json, ui.trx and transfer.json, and diagnose a missing control or a Visual difference."
+  section="qa"
+>
+  <h2 id="find">Find the right Run</h2>
+  <p>For <code>--ui-project</code>, look in <code>artifacts/gua-qa/runs/&lt;runId&gt;/</code> under the working directory. A profile uses <code>&lt;stateDirectory&gt;/runs/&lt;runId&gt;/</code>. Copy the directory containing <code>result.json</code> into the prompt below. If the build or launch failed before a report was written, start with the terminal output and <a href="/qa/cli/#exit">CLI exit code</a>.</p>
+  <CodeBlock title="Inspect a completed Run in PowerShell 7" lang="powershell" code={examples.inspect} />
+  <div class="table-wrap"><table>
+    <thead><tr><th>File</th><th>Question it answers</th></tr></thead>
+    <tbody>
+      <tr><td><code>result.json</code></td><td>Which <code>runId</code>, <code>profileId</code>, <code>testType</code>, executable <code>sha256</code> and test <code>exitCode</code> did QA record?</td></tr>
+      <tr><td><code>envelope.json</code></td><td>Did the Run pass? Check <code>status</code>, environment, timing, case counts or checkpoints, and artifact paths and hashes. A Cloud job also records <code>jobId</code> and <code>attemptId</code>.</td></tr>
+      <tr><td><code>ui.trx</code></td><td>Which VSTest case failed and why? Open the test result and read the error, candidate controls and stack trace locally.</td></tr>
+      <tr><td><code>transfer.json</code></td><td>Was the summary submitted to Cloud? Attachment transfers are tracked separately.</td></tr>
+    </tbody>
+  </table></div>
+  <h2 id="ui">Investigate a failed UI case</h2>
+  <p>In <a href="/qa/#check">the modified sample</a>, <code>uiCases</code> reports zero passed, one failed and zero skipped. Open <code>ui.trx</code> and search for <code>PlayButtonOpensLoadingScreen</code>. The assertion looks for <code>Ready</code>, while the candidate named <code>status</code> still displays <code>Loading...</code>. The click worked. Compare the expected label with the game design before changing the assertion.</p>
+  <p>For the direct UI DLL path, a missing TRX, an aborted suite or zero executed cases also fails the Run. When a breakdown is available, all counts are included and up to 256 failures have names. File and line are included when available. A missing breakdown is not evidence of a pass.</p>
+  <h2 id="visual">Check each screen in order</h2>
+  <p>For a multi-screen <a href="/qa/visual/">Visual test</a>, first check that <code>visualCheckpoints</code> contains the expected number of IDs in order. Read <code>reason</code> before counting different pixels. A missing baseline can report zero differing pixels because there was no comparison. Resolve artifact paths relative to the Run directory.</p>
+  <h2 id="transfer">Check delivery independently</h2>
+  <p><code>LocalOnly</code> means local output. <code>Pending</code>, <code>Submitted</code> and <code>Failed</code> describe a transfer in progress, accepted or unsuccessful. A passing test can have a failed upload. Preserve the Run directory and outbox, then <a href="/cloud/artifacts/#retry">retry the transfer</a> using the same ID. Running the test again creates another result.</p>
+  <h2 id="share">Share test results with your team</h2>
+  <p><a href="/cloud/artifacts/">Send results to Gua Cloud</a> so teammates can open the same Run to review failed tests and verdicts for each screen. To include screenshots, <a href="/cloud/artifacts/#image">review and send the images</a> before sending the first summary.</p>
+</DocPage>

@@ -1,0 +1,44 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import Callout from '../../components/Callout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { examples } from '../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="Register and connect a runner"
+  lead="A runner is a machine you control. Register it once per project, store its credential under the account that will run tests, then choose which profiles can send results."
+  description="Connect Gua QA to Gua Cloud on Windows or macOS. Store a credential, configure the desktop profile or ask an AI to register a Windows runner through WebMCP."
+  section="cloud"
+>
+  <h2 id="register">Choose how to register</h2>
+  <p>First run the <a href="/qa/#sample">UI sample locally</a> and select your <a href="/cloud/#project">Cloud project</a>. Ask an organization admin to register the machine. Use a dedicated OS account when other people can request jobs. Keep the configuration and credentials outside any checkout that a job can replace.</p>
+  <p>Use the manual steps below on Windows or macOS. On Windows you can also <a href="#webmcp">register with WebMCP</a>. Choose one method. Check for an existing QA or Playtest runner for the project first.</p>
+  <ol class="steps">
+    <li>In <a href="https://cloud.gua-project.dev/">Gua Cloud</a>, open <strong>Runners and profiles</strong>, check the project and open <strong>Register runner</strong>.</li>
+    <li>Give the machine a recognizable name, such as <code>Studio Windows 01</code>, and register it. Keep the project ID and runner ID handy.</li>
+    <li>The registration credential is shown once. Leave that screen open until you have stored it on the runner. If you lose it, an admin can rotate it and update the machine.</li>
+  </ol>
+  <h2 id="store">Store the credential on the runner</h2>
+  <p>Run just the block for your OS. Enter each ID at its prompt. Paste the credential only at the hidden final prompt. Keep the terminal open for the next step.</p>
+  <CodeBlock title="Windows · PowerShell 7" lang="powershell" code={examples.authWindows} />
+  <CodeBlock title="macOS · zsh" lang="zsh" code={examples.authMac} />
+  <p>Windows uses Credential Manager. On macOS, unlock the runner user’s Keychain. Use the same user, origin and project for subsequent commands. The default origin is <code>https://cloud.gua-project.dev/</code>. For another HTTPS origin, pass the same <code>--origin</code> to both <code>cloud-auth store</code> and <code>cloud enable</code>.</p>
+  <Callout kind="warn" title="Check before replacing a credential"><p>QA and Playtest can share a saved credential for this user, origin and project. Reuse the matching registration when possible. Never put the credential in a command argument, chat, repository, log or <code>gua-qa.json</code>.</p></Callout>
+  <h2 id="enable">Enable Cloud output</h2>
+  <p><strong>For the official sample</strong>, start at the root of the <code>gua-qa</code> repository. Use a parent folder without a <code>gua-qa.json</code>. The following command creates that file and a <code>desktop</code> profile. Then move up one level with <code>cd ..</code>.</p>
+  <CodeBlock title="Gua.UiTests" lang="sh" code={examples.enable} />
+  <p><strong>For an existing UI or Visual profile</strong>, use the directory containing your configuration instead. Substitute its profile ID. Check the changes before running. Cloud output profiles in this file share the connection.</p>
+  <CodeBlock title="gua-qa.json" lang="sh" code={examples.enableExisting} />
+  <p>Check for <code>Valid schemaVersion 1.</code>, the correct project and runner IDs and <code>output</code> set to <code>cloud</code> on the intended profile. Validation checks the configuration. To test the connection, <a href="/cloud/jobs/#run">send a Run</a> or <a href="/cloud/jobs/#listen">start listening</a>.</p>
+  <h2 id="webmcp">Alternative for Windows with WebMCP</h2>
+  <p>Use a WebMCP-capable browser signed in to Cloud and an agent with PowerShell 7 access on the same Windows x64 machine. Install Git and the .NET 10 SDK. This workflow registers a PC with Cloud. For an AI playing a web game see <a href="/webmcp/">game WebMCP</a>.</p>
+  <CodeBlock title="Example request" code="Use Gua Cloud WebMCP to register this PC for project PROJECT_ID and prepare the official UI sample. Ask me before starting a listener. Leave existing registrations and tasks alone. Do not request a test." />
+  <ol>
+    <li>Check the organization, project ID, HTTPS origin and admin role with <code>list_projects</code> and <code>get_runner_setup_guide</code>. Follow the returned guide at its specified revision. Check existing runners, credentials and tasks first.</li>
+    <li>The agent submits a request such as <code>gua-qa cloud-auth register --origin https://cloud.gua-project.dev --project PROJECT_ID --name "Windows QA"</code> using your project ID and display name. Match the printed <code>registrationId</code> to the browser request for <code>approve_runner_registration</code>. Review it yourself within ten minutes. Decline any mismatch.</li>
+    <li>Wait for <code>runnerId</code> and exit code 0. The CLI saves the credential. If registration times out or storage fails, check the registration before retrying. If needed, revoke an unused entry.</li>
+    <li>Choose <strong>registration only</strong>, <strong>Once</strong> for this session, or <strong>Logon</strong> for automatic startup and restarts. Without permission, leave the listener stopped. After startup check <code>list_runners</code> and <code>list_profiles</code> for an online runner and <code>desktop</code>.</li>
+  </ol>
+  <p>For Once, use the stop command printed by <code>Start-GuaRunner.ps1</code>. For Logon, end the <code>Gua QA Runner - &lt;project ID&gt;</code> task in Task Scheduler to stop it, or delete the task to remove automatic startup. The registration remains. Confirm each job request or cancellation separately. See the <a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/docs/agents/runner-setup-windows.md">Windows setup guide</a> for the commands.</p>
+</DocPage>

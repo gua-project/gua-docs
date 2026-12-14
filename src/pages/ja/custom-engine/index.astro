@@ -1,0 +1,37 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import { openSettingsTest } from '../../../data/ui-examples';
+---
+<DocPage
+  eyebrow="Gua"
+  title="独自ゲームエンジンへの導入"
+  lead="自作エンジンでも、ボタンを名前で探して押し、次の画面を確かめるテストを書けます。ゲームの更新処理にアダプターを組み込み、まずはタイトル画面から設定画面を開いてみましょう。"
+  description="独自エンジンと Gua をつなぐ C++ と C# の実装例、フレームごとの処理、Inspector と C# による動作確認、Visual テストと MCP の追加手順。"
+  section="docs"
+>
+  <h2 id="choose">独自エンジンに組み込む API を選ぶ</h2>
+  <p>アダプターはゲームの UI を Gua が読める形に変換し、テストからの操作を元の UI に届けます。<a href="/ja/godot/ui/">Godot 4.7</a> と <a href="/ja/unity/ui/">Unity 6</a> の対応する標準 UI には公式アダプターを使えます。自作エンジンでは、UI を列挙できる場所と入力を処理する場所にアダプターを組み込みます。</p>
+  <div class="grid-2">
+    <div class="mini-card"><strong>C / C++</strong><p>ネイティブ側の入口は <a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/native/gua-core/include/gua/gua.h">コアの C API</a> と <a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/native/gua-runtime/include/gua/runtime.h">ランタイムの C API</a> です。<a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/examples/native-bridge/main.cpp">C++ のサンプル</a>ではボタンの登録とクリック後の画面更新を追えます。</p></div>
+    <div class="mini-card"><strong>C# / .NET</strong><p>ゲーム側に <a href="/ja/docs/gua-runtime/#install">Gua.Runtime</a> を追加します。<a href="/ja/docs/gua-runtime/#frame">アダプターの実装例</a>の <code>ICustomUi</code> を、エンジンの UI を読み取って操作する処理に置き換えます。</p></div>
+  </div>
+  <p>ゲーム側の接続がすでにあり、独自に描画したボタンだけが見えない場合は、<a href="/ja/custom-engine/ui/">独自 UI フレームワークへの対応</a>から始めます。</p>
+
+  <h2 id="loop">タイトル画面から設定画面を開く</h2>
+  <ol class="steps">
+    <li><strong>開発用ビルドでブリッジを起動する</strong><p>ゲームの初期化時に Gua のランタイムを作り、WebSocket ブリッジを起動します。接続先の URL を控えます。終了時にはブリッジとランタイムを解放します。</p></li>
+    <li><strong>フレームごとに UI を公開する</strong><p>レイアウトが確定したら、現在の画面の UI を <a href="/ja/semantic-ui-tree/">Semantic UI Tree</a> として登録します。タイトル画面では、ID が <code>open-settings</code>、役割が <code>button</code>、名前が <code>Open settings</code> のボタンを公開します。</p></li>
+    <li><strong>クリックをゲームに渡す</strong><p>ゲームの UI を操作できるスレッドで要求を取り出し、対象が今も表示され、操作できるか確認します。通常のボタン処理を呼び、<a href="/ja/docs/gua-runtime/#actions">その要求に処理結果を返します</a>。</p></li>
+    <li><strong>遷移先の UI を公開する</strong><p>設定画面が開いたら、見出しを ID <code>settings-ready</code> で登録します。<a href="/ja/inspector/">Inspector</a> からボタンを押して、ツリーにこの見出しが現れるかを確認します。</p></li>
+  </ol>
+
+  <h2 id="test">別のプロセスから C# でテストする</h2>
+  <p>ゲームをタイトル画面で起動します。テスト側は .NET 10 のコンソールプロジェクトに <code>Gua.Testing</code> を追加し、次のコードを <code>Program.cs</code> に置きます。ポート <code>18765</code> をゲームが実際に使うポートに合わせてください。</p>
+  <CodeBlock title="Program.cs" lang="C#" code={openSettingsTest} />
+  <p><code>dotnet run</code> で実行します。ボタンは最初から表示されている想定です。見出しが待機時間内に現れないと、最後の行で例外が発生します。起動直後から試す場合は<a href="/ja/state-and-wait/">ボタンの表示も待ちます</a>。</p>
+
+  <h2 id="extend">画像比較や AI コーディングに使う</h2>
+  <p><strong>Visual テスト</strong>では、ゲームの描画が終わった後に PNG を返す<a href="/ja/docs/gua-runtime/#screenshots">画像取得処理</a>を追加します。見出しを確認した後に<a href="/ja/visual-testing/#checkpoints">設定画面を基準画像と比較</a>できます。</p>
+  <p><strong>AI コーディング</strong>では、同じブリッジの URL を <a href="/ja/mcp/#connect">MCP サーバー</a>に設定します。まずエージェントに「Open settings を押して、settings-ready が表示されたか教えて」と頼んでみてください。</p>
+</DocPage>

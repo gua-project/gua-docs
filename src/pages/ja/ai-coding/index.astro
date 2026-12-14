@@ -1,22 +1,22 @@
 ---
 import DocPage from '../../../components/DocPage.astro';
 ---
-<DocPage eyebrow="USE CASE / AI" title="AIによるゲーム開発と、リリース版を遊ぶAIプレイヤー" lead="Guaは、ゲームを実装・検証するAIコーディングエージェントと、許可された情報と操作を使ってリリース版を遊ぶAIエージェントプレイヤーの両方を支えます。" description="Guaを使ったGodot・UnityのAI支援ゲーム開発と、Player profileで安全に公開されたリリース版を遊ぶAIプレイヤーの仕組み。" section="mcp">
-  <h2>Guaが支える2種類のAI</h2>
-  <div class="grid-2"><div class="mini-card"><strong>開発を支援するAI</strong><p>コードを変更し、Debug情報、ログ、スクリーンショットを使って実行結果を検証し、問題を修正します。</p></div><div class="mini-card"><strong>リリース版を遊ぶAI</strong><p>コードは変更せず、Player向けに許可されたUI・World情報と操作だけを使い、プレイヤーとしてゲームを進めます。</p></div></div>
-  <h2>1. AIコーディングエージェントに、実行中ゲームを確かめる手段を与える</h2>
-  <p>コーディングエージェントはゲームのコードを書き、Guaは実行中ゲームを確認するためのランタイムUIレイヤーを提供します。<code>gui-mcp</code>を通じてSemantic UI Tree、操作、待機、ログ、スクリーンショット、Recording、Visual比較、テスト実行を利用できます。</p>
+<DocPage eyebrow="USE CASE / AI" title="AI コーディングと、リリース版を遊ぶ AI プレイヤー" lead="開発中は、AI コーディングエージェントが自分の変更をゲーム上で確認できます。リリース版では、ゲームが許可した情報と操作を使って AI プレイヤーが遊べます。" description="Godot、Unity、独自エンジンのゲームで AI コーディングに MCP を使う手順と、リリース版を遊ぶ AI プレイヤーの公開範囲。" section="mcp">
+  <h2 id="development">AIコーディングで変更を検証する</h2>
+  <p>エージェントは開発ツールでコードを変更し、ゲームを起動します。実行中のゲームの UI を調べて操作するには、<a href="/ja/mcp/#connect">Gua の MCP サーバーを接続</a>します。まず <code>get_ui_tree</code> で今の画面にあるボタンの役割と名前を読み取れるか確認します。</p>
+  <p><strong>依頼例</strong>　「設定画面に音量スライダーを追加してください。ゲームを起動し、MCP で音量を 30% に変更してください。設定画面を開き直しても値が残るか確認し、失敗したらログを調べて修正し、もう一度試してください。」</p>
   <div class="flow"><span>AIが実装</span><b>→</b><span>ゲームを起動</span><b>→</b><span>UIを観測・操作</span><b>→</b><span>検証・修正</span></div>
-  <h2>AI開発ループ</h2>
-  <ol class="steps"><li><strong>機能を実装する</strong><p>AIコーディングエージェントがGodotのGDScriptまたはUnityのC#とゲームUIを変更します。</p></li><li><strong>ゲームを起動する</strong><p>GodotはGDScriptアドオンがControlを収集します。UnityはUPMパッケージがUI Toolkit、uGUI、TextMeshProのランタイムUIを自動収集します。どちらもGua WebSocketブリッジで公開します。</p></li><li><strong>Semantic UI Treeを調べる</strong><p>AIは<code>get_ui_tree</code>でID、role、text、状態を読み、engine固有object APIへ依存せず対象Controlを特定します。</p></li><li><strong>操作して結果を待つ</strong><p>click、値入力、選択、scroll、key入力を送り、期待するUI状態まで待機します。</p></li><li><strong>証拠から検証・修正する</strong><p>失敗時はUI Tree、engine log、スクリーンショット、Visual差分を確認し、実装修正後に再実行します。</p></li></ol>
-  <h2>2. AIエージェントプレイヤーがリリース版を遊ぶ</h2>
-  <p>リリース版では、AIは開発者権限を持つテスト担当者ではなく、ゲームへ参加するプレイヤーです。ゲーム側がPlayer profileと公開ポリシーを固定し、AIに見せるUI、World Object、UI操作を選びます。Semantic Game ActionとRaw Inputは別権限として必要なものだけを許可します。</p>
+  <h2>実装から再テストまでの手順</h2>
+  <ol class="steps"><li><strong>機能を実装する</strong><p>エージェントが設定画面にスライダーを追加し、音量を保存する処理を書きます。</p></li><li><strong>ゲームを起動する</strong><p>GodotはGDScriptアドオンがControlを収集します。UnityはUPMパッケージがUI Toolkit、uGUI、TextMeshProのランタイムUIを自動収集します。独自エンジンではアダプターで UI を収集します。ゲーム側の Gua WebSocket ブリッジで UI を公開します。</p></li><li><strong>Semantic UI Treeを調べる</strong><p>AIは<code>get_ui_tree</code>でID、role、text、状態を読み、engine固有object APIへ依存せず対象Controlを特定します。</p></li><li><strong>操作して結果を待つ</strong><p>click、値入力、選択、scroll、key入力を送り、期待するUI状態まで待機します。</p></li><li><strong>証拠から検証・修正する</strong><p>失敗時はUI Tree、engine log、スクリーンショット、Visual差分を確認し、実装修正後に再実行します。</p></li></ol>
+  <h2 id="player">リリース版を遊ぶ AI プレイヤーを設定する</h2>
+  <p>リリース版では、AIは開発者権限を持つテスト担当者ではなく、ゲームへ参加するプレイヤーです。ゲーム側が Player プロファイルと<a href="/ja/agent-policy/">公開ポリシー</a>を固定し、AIに見せるUI、World Object、UI操作を選びます。Semantic Game ActionとRaw Inputは別権限として必要なものだけを許可します。</p>
   <div class="flow"><span>Release版を起動</span><b>→</b><span>Player情報を観測</span><b>→</b><span>目的・状況を判断</span><b>→</b><span>許可された入力で遊ぶ</span></div>
   <div class="grid-2"><div class="mini-card"><strong>ゲーム世界を理解する</strong><p>World Object Treeからobjective、enemy、door、checkpointなど、ゲームが明示した意味情報を読みます。scene nodeや内部状態を無差別には公開しません。</p></div><div class="mini-card"><strong>ゲームを操作する</strong><p>メニューはSemantic UI Action、ゲームプレイはjumpやmoveなどのSemantic Game Action、必要な場合だけRaw Inputで操作します。</p></div><div class="mini-card"><strong>Player向け情報だけを見る</strong><p>privateなobject、内部値、Debug logは除外され、screenshotも既定では拒否されます。AIからDebugへ昇格することはできません。</p></div><div class="mini-card"><strong>安全に入力を終了する</strong><p>保持入力は接続ごとに分離され、lease満了、切断、登録解除、engine終了時にニュートラルへ戻ります。</p></div></div>
   <h2>開発AIとAIプレイヤーの違い</h2>
   <div class="table-wrap"><table><thead><tr><th></th><th>AIによる開発・検証</th><th>リリース版のAIプレイヤー</th></tr></thead><tbody><tr><td>目的</td><td>実装を検証し、問題を修正する</td><td>ゲームへ参加し、プレイヤーとして遊ぶ</td></tr><tr><td>公開profile</td><td>開発者管理のDebug</td><td>hostが固定したPlayer</td></tr><tr><td>観測</td><td>UI、log、screenshot、診断情報</td><td>許可されたUI・World情報。Debug logは非公開</td></tr><tr><td>操作</td><td>テスト・診断に必要なSemantic操作</td><td>許可されたUI操作と、別途許可されたゲーム入力</td></tr><tr><td>接続</td><td>主にネイティブゲーム向け<code>gui-mcp</code></td><td>Player設定の<code>gui-mcp</code>、またはWebゲーム向け<code>gua-webmcp</code></td></tr></tbody></table></div>
   <h2>ゲームエンジンごとの接続方法</h2>
-  <div class="table-wrap"><table><thead><tr><th>ゲームエンジン</th><th>収集するランタイムUI</th><th>Guaの起動方法</th></tr></thead><tbody><tr><td>Godot 4.7</td><td>標準<code>Control</code>ツリー</td><td>GDScriptアドオンが自動収集アダプターを接続し、ブリッジを開始します。</td></tr><tr><td>Unity 6</td><td>UI Toolkit、uGUI、TextMeshPro</td><td>UPMパッケージがscene読込前に自動起動し、frame後にUIを収集します。</td></tr><tr><td>共通</td><td>Semantic UI Tree v2</td><td><code>gui-mcp</code>から同じlocator、action、待機、log、Screenshot、Visual、Recordingを利用できます。</td></tr></tbody></table></div>
+  <div class="table-wrap"><table><thead><tr><th>ゲームエンジン</th><th>収集するランタイムUI</th><th>Guaの起動方法</th></tr></thead><tbody><tr><td>Godot 4.7</td><td>標準<code>Control</code>ツリー</td><td>GDScriptアドオンが自動収集アダプターを接続し、ブリッジを開始します。</td></tr><tr><td>Unity 6</td><td>UI Toolkit、uGUI、TextMeshPro</td><td>UPMパッケージがscene読込前に自動起動し、frame後にUIを収集します。</td></tr><tr><td><a href="/ja/custom-engine/">独自エンジン</a></td><td><a href="/ja/custom-engine/ui/">アダプターが登録した UI</a></td><td>ゲーム側でブリッジを起動し、フレームごとに UI を更新します。スクリーンショットには描画結果の取得処理も必要です。</td></tr></tbody></table></div>
+  <p><code>gui-mcp</code> は共通の Semantic UI Tree から対象を探します。利用できる操作、ログ、画像取得などはゲーム側の実装と公開範囲によります。</p>
   <h2 id="playwright">WebのPlaywrightとの対応</h2>
   <div class="table-wrap"><table><thead><tr><th>Web UI自動化</th><th>GuaによるゲームUI自動化</th></tr></thead><tbody><tr><td>Browser</td><td>実行中ゲーム</td></tr><tr><td>DOM</td><td>Semantic UI Tree</td></tr><tr><td>locator</td><td>ID・role・text・状態によるSemantic locator</td></tr><tr><td>click / fill / keyboard</td><td>click / set value / press keyなどのSemantic action</td></tr><tr><td>expect / wait</td><td>GuaAssertions / wait_for_node</td></tr><tr><td>screenshot / visual test</td><td>Gua screenshot / Visual baseline comparison</td></tr></tbody></table></div>
   <h2>よくある質問</h2>
@@ -27,4 +27,15 @@ import DocPage from '../../../components/DocPage.astro';
   <h3>画像認識でボタンを探しますか？</h3><p>いいえ。主要な対象指定にはゲームが公開するID、role、text、状態を使います。Screenshotは描画確認やVisual比較の証拠として利用できます。</p>
   <h3>GuaはゲームエンジンやAIを置き換えますか？</h3><p>いいえ。Guaはゲームランタイムとテスト、Inspector、開発AI、AIエージェントプレイヤーをつなぐ自動化レイヤーです。</p>
   <div class="grid-2"><a class="mini-card" href="/ja/godot/"><strong>Godot UI Testing →</strong><p>Godot 4.7の推奨統合とテスト機能を確認する。</p></a><a class="mini-card" href="/ja/unity/"><strong>Unity UI Testing →</strong><p>Unity 6のランタイム統合と外部テストを確認する。</p></a><a class="mini-card" href="/ja/mcp/"><strong>MCP Server →</strong><p>ネイティブゲームへAIを接続する。</p></a><a class="mini-card" href="/ja/webmcp/"><strong>ブラウザWebMCP →</strong><p>リリースされたWebゲームへAIプレイヤーを接続する。</p></a><a class="mini-card" href="/ja/agent-policy/"><strong>AIエージェント公開ポリシー →</strong><p>Playerへ見せる情報とUI操作を制限する。</p></a><a class="mini-card" href="/ja/game-input/"><strong>ゲーム入力 →</strong><p>AIプレイヤーへ許可する操作を設定する。</p></a></div>
+  <h2 id="cloud-runner">WebMCP で Windows Runner を設定する</h2>
+  <p>同じ Windows x64 PC でブラウザーと PowerShell 7 を操作できる AI と、.NET 10 SDK が必要です。WebMCP 対応ブラウザーで Gua Cloud にログインします。専用の常駐アプリや拡張機能は不要です。</p>
+  <ol>
+    <li><code>list_projects</code> で対象を選び、<code>get_runner_setup_guide</code> に従い、既存設定を確認して対応版の gua-qa と公式 UI サンプルを準備します。<a href="https://github.com/gua-project/gua-qa/blob/main/docs/cli.md">CLI の手順</a>も参照してください。</li>
+    <li><code>gua-qa cloud-auth register</code> を起動したまま、申請 ID を <code>approve_runner_registration</code> に渡します。管理者が PC の ID と照合して承認すると、CLI が Windows 資格情報マネージャーへ保存します。秘密をチャットに貼り付けないでください。</li>
+    <li><code>gua-qa cloud enable</code> で専用設定を作り、<strong>ここで AI は登録とは別に本人へ起動方法を質問します。</strong></li>
+  </ol>
+  <blockquote>常駐するとログオン時にバックグラウンドで起動し、Cloud のテスト依頼をこの PC で実行します。異常終了時に再起動し、後で解除できます。常駐を許可しますか、今回だけ起動しますか、それとも登録だけにしますか？</blockquote>
+  <p>明示的な常駐許可後だけ <code>Start-GuaRunner.ps1</code> の Logon を使います。今回だけなら Once を使い、表示された停止方法を伝えます。無回答・登録のみなら起動もタスク変更もせず登録を維持します。既存タスクは変更差分を示し、再度許可を得てください。Cloud は外部 AI の PowerShell 操作を強制的には制限できません。</p>
+  <p>起動した場合は <code>list_runners</code> と <code>list_profiles</code> で online と desktop を確認します。常駐の停止はタスクスケジューラで「Gua QA Runner - プロジェクトID」を終了し、自動起動の解除は同じタスクを削除します。Runner 登録は残ります。</p>
+  <p>テストの依頼とキャンセルには毎回本人の承認が必要です。<code>list_jobs</code> と <code>get_job</code> で進捗を、<code>get_run_result</code> で結果を確認できます。</p>
 </DocPage>

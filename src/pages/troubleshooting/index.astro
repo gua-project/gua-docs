@@ -1,0 +1,37 @@
+---
+import DocPage from '../../components/DocPage.astro';
+---
+<DocPage
+  eyebrow="Gua Docs"
+  title="Troubleshooting"
+  lead="Identify the first step that failed. Keep the command, exit code and Run directory before trying again. If Cloud requested the test, save the Job ID and Attempt ID too."
+  description="Diagnose Gua game connections, Gua QA CLI and Visual failures, and Gua Cloud runner, job, transfer and attachment issues by symptom."
+  section="troubleshooting"
+>
+  <h2 id="cli">The CLI or game will not start</h2>
+  <ul>
+    <li><strong>Command not found.</strong> Check <code>dotnet --list-sdks</code>, <code>dotnet tool list --global</code> and the global tools directory on PATH. Reopen the terminal and run <code>gua-qa --version</code>. Follow <a href="/qa/#install">installation</a> if anything is missing.</li>
+    <li><strong>Exit code 2.</strong> Run <code>gua-qa validate --config ./gua-qa.json</code> and match the exact profile ID. Check <a href="/qa/profiles/#fields">required fields</a>. Use <code>gua-qa schema</code> to see what your installed version accepts.</li>
+    <li><strong>Validation passes but the run reports a hash mismatch.</strong> Verify the selected product and its origin. For <code>existing</code>, hash the executable under <code>productRoot</code>. For <code>ci</code>, check the downloaded archive. Update the digest only after verifying the new build.</li>
+  </ul>
+  <p>Check the <a href="/qa/cli/#exit">exit code table</a> for interruption, setup errors and timeouts.</p>
+  <h2 id="ui">The game opens but the UI test fails</h2>
+  <ol>
+    <li>Run the <a href="/qa/#sample">one-case sample</a> to verify the test tools. If your project reports zero cases, check the test adapter and the Release output, including the DLL’s dependencies. Inspect <a href="/qa/results/#ui">ui.trx</a> for discovery errors.</li>
+    <li>If the game opens twice, decide whether <a href="/qa/ui-tests/">the test or the profile starts it</a>. If it cannot connect, check that the <a href="/godot/ui/">Godot add-on</a> or <a href="/unity/ui/">Unity package</a> is active in this build. Confirm the endpoint, port and process.</li>
+    <li>If a wait times out, use <a href="/inspector/">Inspector</a> to check the role, ID, text and visibility on the actual screen. Check the <a href="/state-and-wait/">state after the action</a> and the first failed assertion before lengthening the timeout.</li>
+  </ol>
+  <h2 id="visual">A Visual Run fails on the first attempt</h2>
+  <p><code>baseline_missing</code> is expected in a new sample directory. Check the number of checkpoints and inspect each <code>actual.png</code> before <a href="/qa/visual/#approve">approving locally</a>. If you expected an existing baseline, compare screen ID, environment, dimensions and <a href="/cloud/baselines/#missing">branch and approval details</a>.</p>
+  <p>For <code>unreachable</code> or <code>capture_failed</code>, check the earliest affected step and the machine’s rendering session. A later <code>not_run</code> gives no evidence about that screen. For a genuine difference, <a href="/qa/visual/#difference">compare the three images</a>.</p>
+  <h2 id="runner">A runner is offline or a job stays queued</h2>
+  <ul>
+    <li>Check for an existing listener on the PC. If stopped, start <a href="/cloud/jobs/#listen">listen</a> with the correct file under the user who <a href="/cloud/runners/#store">saved the credential</a>. Refresh status. Registration alone leaves the listener stopped.</li>
+    <li>Check the project ID, target runner, exact profile ID and required capabilities. Inspect the <a href="/cloud/jobs/#status">last Attempt</a> for device or connection errors.</li>
+    <li>If a suite reports <code>ProfileRejected</code> on Gua QA 1.0.0, <a href="/cloud/jobs/#suite">request a single Visual scenario profile</a>.</li>
+  <li>If no job appeared after a push, check <a href="/cloud/github/#connect">the GitHub App, trigger and ref</a>. Confirm the runner profile accepts that exact GitHub source.</li>
+  </ul>
+  <h2 id="transfer">The test finished but the result or image is missing</h2>
+  <p>Match the Run ID in <a href="/qa/results/">the local files</a>. For <code>LocalOnly</code>, decide whether to share. For <code>Failed</code>, check the destination and <a href="/cloud/team/#usage">usage limits</a> before <a href="/cloud/artifacts/#retry">retrying the original transfer</a>. For <code>Submitted</code>, refresh the selected project’s Runner history and check standalone Runs.</p>
+  <p>Images have a separate transfer and retention period. With Gua QA 1.0.0, check that the image upload finished before the first summary submission. Look for unassigned attachments in Run details. Check <a href="/cloud/artifacts/#image">the reviewed image and its artifact ID</a>. When sharing a diagnostic report, include versions, IDs, the failing step and redacted error text. Keep credentials and raw files private.</p>
+</DocPage>

@@ -1,0 +1,48 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { examples } from '../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="Share test results with your team"
+  lead="Share verdicts and test counts by sending a run summary. Learn how to include screenshots in the history and retry a failed transfer."
+  description="Check the Gua QA summary, approve an image by SHA-256, send a local Run with its attachments, and retry transfers without running the tests again."
+  section="cloud"
+>
+  <h2 id="summary">What goes to Cloud?</h2>
+  <p><a href="/cloud/runners/">Register your runner</a> if it is not already connected. To share just the summary, <a href="/cloud/jobs/#run">run Gua QA with Cloud output</a> and <a href="/cloud/history/">review the results</a> with the team.</p>
+  <p>Cloud output sends a UI or Visual summary immediately after execution. It includes identifiers, build information, the verdict, and case counts, names and failures or checkpoint results. Check the names and any <a href="/cloud/history/#ui">optional repository paths</a> before sharing. The full TRX, raw logs, screenshots and recordings stay on the runner by default.</p>
+  <p>Gua QA 1.0.0 fixes the attachment IDs when it first attempts to send the summary. Uploading a file later with <code>artifacts send</code> does not automatically add it to this Run’s history. <code>runs retry</code> also uses the original summary.</p>
+  <h2 id="image">Share a screenshot</h2>
+  <p><strong>Send the images you want in history before the summary.</strong> Here is a manual Run that shares the Settings screen with your team.</p>
+  <ol>
+    <li>Set up the <a href="/cloud/runners/#enable">Cloud connection</a> on the runner. For the <a href="/qa/visual/#setup">Settings sample</a>, work in <code>settings-demo/</code> with the existing <code>gua-qa.json</code>.</li>
+    <li>Keep the <code>cloud</code> origin, project and runner ID in the file. Set <code>profiles.desktop.output</code> to <code>local</code>. Keep the listener configuration separate.</li>
+    <li>Use the commands below to start a Run. Check for <code>LocalOnly</code> in <code>transfer.json</code>. If you already have a manual local Run from this setup, you can use it instead.</li>
+  </ol>
+  <CodeBlock title="Run manually before reviewing files" lang="sh" code={examples.run} />
+  <p>Stay on the same machine and use the same configuration and <code>stateDirectory</code>. In PowerShell 7, enter the Run directory containing <code>envelope.json</code> when prompted.</p>
+  <CodeBlock title="List candidate images" lang="powershell" code={examples.listImages} />
+  <p>Open the listed file under that directory. Check the whole image for account names, secrets and private material. Choose <code>actual.png</code> for the current screen. Review <code>expected.png</code> and <code>diff.png</code> separately if available. Enter the Run ID and SHA-256 of just the approved file.</p>
+  <CodeBlock title="Send one approved PNG" lang="powershell" code={examples.send} />
+  <p>Record the checkpoint ID, filename, SHA-256 and returned artifact ID together. Review any other files individually before sending them. Select at most 32 files for the Run. If more than 32 transfers complete, the CLI rejects summary submission. Once all chosen uploads have completed, send the summary from the same terminal.</p>
+  <CodeBlock title="First submission of a local Run" lang="powershell" code="gua-qa runs send --config $config --run $runId" />
+  <p>After <code>transfer.json</code> shows <code>Submitted</code>, open <a href="/cloud/history/#visual">Analysis logs → Visual</a>. Gua QA 1.0.0 CLI uploads images without assigning their checkpoint roles. Select <strong>Run attachments (unassigned)</strong> to open <strong>Run details</strong>. Find the recorded artifact ID and review the actual image before <a href="/cloud/baselines/">approving it as a baseline</a>.</p>
+  <h2 id="formats">Which files qualify?</h2>
+  <p>The CLI looks up a recorded artifact by kind and digest. An arbitrary file path cannot be uploaded. See the <a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/docs/cli.md">CLI format reference</a> for adapter details.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Kind</th><th>Content and limits</th></tr></thead>
+    <tbody>
+      <tr><td><code>image</code></td><td>Non-interlaced 8-bit grayscale or RGB PNG, optional alpha, no extra metadata. Up to 8 MiB and 16,777,216 pixels.</td></tr>
+      <tr><td><code>video</code></td><td>Non-fragmented MP4 up to 64 MiB. Watch and listen to it before sharing. Remove subtitles, private metadata and anything sensitive before recording the digest.</td></tr>
+      <tr><td><code>log</code></td><td>JSON array of positive, increasing sequence numbers and levels only. Up to 1,024 entries and 64 KiB. Keep log messages local.</td></tr>
+      <tr><td><code>report</code></td><td>Cloud’s compact result JSON, up to 4 KiB. The local <code>result.json</code> and <code>envelope.json</code> have other formats.</td></tr>
+    </tbody>
+  </table></div>
+  <h2 id="retry">Recover a failed transfer</h2>
+  <p>Check <code>transfer.json</code>. <code>LocalOnly</code> means the Run was saved locally, <code>Pending</code> means submission started, <code>Submitted</code> means Cloud accepted it and <code>Failed</code> means the transfer failed. Keep the Run folder and <code>stateDirectory/run-outbox/</code>. After fixing the connection, retry the pending summary by Run ID.</p>
+  <CodeBlock title="Retry the original summary" lang="powershell" code={examples.retry} />
+  <p>This sends the original body to the same destination without rerunning tests. An expired job assignment cannot accept a new result. For attachments, keep the files and <code>stateDirectory/artifact-outbox/</code>. The next command retries <strong>all approved, unfinished transfers</strong> for the configuration.</p>
+  <CodeBlock title="Retry approved files" lang="powershell" code="gua-qa artifacts retry --config ./gua-qa.json" />
+</DocPage>

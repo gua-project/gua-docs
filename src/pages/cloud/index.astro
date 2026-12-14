@@ -1,0 +1,31 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import Callout from '../../components/Callout.astro';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="Get started with Gua Cloud"
+  lead="Gua Cloud brings UI test results and screenshot comparisons together for a team. Your runner starts the game, runs the tests and keeps a local copy of each result."
+  description="Explore the Gua Cloud analysis demo, sign in with GitHub, select an organization, create a project and decide how to connect Gua QA."
+  section="cloud"
+>
+  <h2 id="demo">Explore a result first</h2>
+  <p>The <a href="https://cloud.gua-project.dev/demo">analysis demo</a> shows recorded results for Little Adventurers’ Guild. Open the read-only demo alongside the <a href="/cloud/history/">history guide</a> to follow both examples.</p>
+  <div class="grid-2">
+    <a class="mini-card" href="/cloud/history/#ui"><strong>UI · Start opens the shop →</strong><p>A test waited for the guild desk. Find the failed check and the change that sent the player elsewhere.</p></a>
+    <a class="mini-card" href="/cloud/history/#visual"><strong>Visual · A button changes color →</strong><p>Two screens match. Only the shop looks different. Learn which images to compare.</p></a>
+  </div>
+  <h2 id="project">Create or join a project</h2>
+  <ol class="steps">
+    <li>Open <a href="https://cloud.gua-project.dev/">Gua Cloud</a> and select <strong>Sign in</strong>. Use a GitHub account with a verified primary email. Connecting a repository for automated tests is a separate step.</li>
+    <li>In <strong>Organizations and members</strong>, accept a team invitation or select <strong>Create an organization</strong>. The creator becomes an admin. Existing members can switch organizations.</li>
+    <li>In <strong>Projects</strong>, select the game. An admin can choose <strong>Create a project</strong> and enter the game name. Check both the organization and project before copying the project ID for your runner.</li>
+  </ol>
+  <p>Already part of a team? To read existing results, open <strong>Analysis logs</strong> and select the project. You only need a runner when contributing new results. See <a href="/cloud/team/">roles and usage</a>.</p>
+  <h2 id="next">Choose how to run</h2>
+  <ul>
+    <li><strong>Start a test from your PC.</strong> Complete the <a href="/qa/">local UI sample</a>, <a href="/cloud/runners/">register your machine</a>, then <a href="/cloud/jobs/#run">send a summary with one run</a>. No background listener is required.</li>
+    <li><strong>Request tests from the browser.</strong> Start <a href="/cloud/jobs/#listen">the listener</a> on a machine you manage, then select a profile in Cloud. You can also <a href="/cloud/github/">trigger jobs from GitHub</a>.</li>
+  </ul>
+  <Callout title="What gets shared?"><p>UI and Visual summaries can include case names, counts, build details and screen verdicts. Raw TRX files, logs and screenshots stay local by default. To attach screenshots to a Run in history, use local output and <a href="/cloud/artifacts/#image">send reviewed images before the summary</a>.</p></Callout>
+</DocPage>

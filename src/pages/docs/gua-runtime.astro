@@ -6,7 +6,9 @@ import Callout from '../../components/Callout.astro';
 <DocPage eyebrow="DOCS / GUA.RUNTIME" title="Gua.Runtime implementation guide" lead="Connect a managed engine adapter to Gua semantic frames, actions, screenshots, and the Inspector bridge." description="Practical Gua.Runtime use cases, lifecycle, implementation examples, and adapter responsibilities." section="docs">
   <Callout kind="tip" title="Who uses this package"><p><code>Gua.Runtime</code> is for <strong>adapter authors</strong> connecting an engine or UI framework to Gua. A project consuming the existing Unity or Godot integration normally does not reference it directly.</p></Callout>
 
-  <h2>Concrete use cases</h2>
+  <p>To decide where the adapter belongs, start with <a href="/custom-engine/">connecting a custom game engine</a> or <a href="/custom-engine/ui/">adapting a custom UI framework</a>.</p>
+
+  <h2 id="use-cases">Concrete use cases</h2>
   <div class="table-wrap"><table><thead><tr><th>Situation</th><th>Gua.Runtime provides</th><th>Your adapter provides</th></tr></thead><tbody>
     <tr><td>Support another game engine</td><td>Managed C ABI wrapper, request queues, versions, bridge</td><td>UI enumeration, state conversion, and input delivery</td></tr>
     <tr><td>Support a custom UI framework</td><td>Semantic node registration and correlated action results</td><td>Widget-to-role mapping and real widget operations</td></tr>
@@ -15,11 +17,11 @@ import Callout from '../../components/Callout.astro';
 
   <figure class="doc-figure"><div class="flow"><span>Inspector / MCP / Tests<small>observe and request</small></span><b>↔</b><span>native gua_runtime<small>state, queues, bridge</small></span><b>↔</b><span>Gua.Runtime<small>managed API</small></span><b>↔</b><span>Custom adapter<small>engine translation</small></span><b>↔</b><span>Game UI<small>real widgets</small></span></div><figcaption>Figure 1: Gua.Runtime is the managed boundary between the protocol runtime and engine-specific UI APIs.</figcaption></figure>
 
-  <h2>Install and deploy</h2>
+  <h2 id="install">Install and deploy</h2>
   <CodeBlock title="Add the package to an adapter project" lang="powershell" code={`dotnet add package Gua.Runtime`} /><p>Align the game integration and related Gua package versions. See <a href="/docs/dotnet-packages/#versions">version management</a> for recording and pinning the result.</p>
   <p>The package targets <code>net10.0</code> and <code>netstandard2.1</code>. Use matching native libraries for the target OS/CPU: <code>gua.dll</code>/<code>gua_runtime.dll</code> on Windows, <code>libgua.so</code>/<code>libgua_runtime.so</code> on Linux, or <code>libgua.dylib</code>/<code>libgua_runtime.dylib</code> on macOS. Missing or mismatched libraries produce an explicit load error in the constructor.</p>
 
-  <h2>One adapter frame</h2>
+  <h2 id="frame">One adapter frame</h2>
   <figure class="doc-figure"><div class="flow"><span>BeginFrame<small>logical screen</small></span><b>→</b><span>RegisterNode × N<small>current UI state</small></span><b>→</b><span>EndFrame<small>commit snapshot</small></span><b>→</b><span>Consume actions<small>deliver to engine</small></span><b>→</b><span>Emit result<small>correlate requestId</small></span></div><figcaption>Figure 2: Publish observed state each frame, then consume requests and report what the host actually did.</figcaption></figure>
 
   <CodeBlock title="Minimal adapter loop" lang="csharp" code={`using System;
@@ -122,7 +124,7 @@ public sealed class CustomUiGuaAdapter(ICustomUi ui) : IDisposable
 }`} />
   <p><code>GetBridgePort</code> honors the port allocated by an external test host through <code>GUA_BRIDGE_PORT</code>, validates its range, and falls back to <code>8765</code> only when no override is supplied. <code>ICustomUi</code> is a placeholder for the host-specific API. Its <code>Sensitive</code> flag must identify passwords, tokens, and similar controls before registration; omit both <code>Text</code> and <code>Value</code> so secrets never enter snapshots, Inspector/MCP responses, or retained diagnostics. Keep IDs stable across frames and express bounds as physical viewport pixels with a top-left origin.</p>
 
-  <h2>Complete actions correctly</h2>
+  <h2 id="actions">Complete actions correctly</h2>
   <p><code>TryConsumeAction</code> matches both action type and node ID. A request based on the preceding snapshot may arrive after the first frame where its control is absent, so one drain pass is not enough. Retain each last-seen ID for a bounded staleness window, continue draining it during that window, then remove it. Configure <code>StaleIdRetention</code> to be at least the longest remote action timeout plus transport margin; the example uses 30 seconds. This bounds dynamic-screen memory and per-frame work by the recent ID rate without abandoning callers that are still allowed to submit. Drain the empty ID separately for global key requests.</p>
   <div class="table-wrap"><table><thead><tr><th>Host outcome</th><th>Error</th><th>Example</th></tr></thead><tbody>
     <tr><td>Target disappeared</td><td><code>NodeNotFound</code></td><td>Scene changed before processing</td></tr>
@@ -131,7 +133,7 @@ public sealed class CustomUiGuaAdapter(ICustomUi ui) : IDisposable
     <tr><td>Invalid host value</td><td><code>InvalidValue</code></td><td>Non-numeric slider value</td></tr>
   </tbody></table></div>
 
-  <h2>Complete screenshot requests</h2>
+  <h2 id="screenshots">Complete screenshot requests</h2>
   <CodeBlock title="Capture after rendering" lang="csharp" code={`if (runtime.TryConsumeScreenshotRequest(out var request))
 {
     if (ui.IsHeadless)
@@ -148,7 +150,7 @@ public sealed class CustomUiGuaAdapter(ICustomUi ui) : IDisposable
 }`} />
   <p>Check headless and rendering-disabled states separately before attempting PNG capture. <code>CompleteScreenshot</code> is the documented completion API. Call it once for every consumed request. If timeout, cancellation, or context reset already invalidated the request, the runtime ignores the late completion; do not retry it.</p>
 
-  <h2>Adapter checklist</h2>
+  <h2 id="checklist">Adapter checklist</h2>
   <ul><li>Publish a stable lowercase adapter name and version.</li><li>Keep IDs, roles, parents, states, and supported actions consistent.</li><li>Use the host's real input/listener path and always emit success or failure.</li><li>Never copy sensitive values into logs, diagnostics, or completion events.</li><li>Distinguish headless, rendering-disabled, and stale screenshot outcomes.</li><li>Dispose the runtime to release the bridge and native handle.</li></ul>
   <h2 id="observe">Register typed Observe values</h2><p>Use <code>Gua.Runtime</code> for registration and <code>Gua.Core</code> for Values and enum catalogs. Register only on an already published UI/Object owner, keep registration tokens alive with the game object, and dispose them when it is removed. Player publication is explicitly opted in and remains subject to host projection.</p>
   <CodeBlock title="Register an enum on a published World object" lang="csharp" code={"using Gua.Core;\nusing Gua.Runtime;\n\n// Publish the World owner \"enemy-1\" before registering its values.\nusing var catalog = new GuaEnumCatalog();\ncatalog.Register(\"game.Phase\", \"First\", \"Second\");\nusing var owner = runtime.CreateObserveOwner(GuaObserveSource.Object, \"enemy-1\");\nusing var phase = owner.Observe(\"phase\",\n    () => GuaValue.Enum(\"game.Phase\", enemy.Phase, catalog), allowPlayer: true);\n// Keep owner, phase, and catalog alive with the game object.\n// Normal World publication samples the getter; phase.Notify() is explicit notification."} />

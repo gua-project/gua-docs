@@ -1,7 +1,8 @@
 ---
 import DocPage from '../../../components/DocPage.astro'; import CodeBlock from '../../../components/CodeBlock.astro'; import Callout from '../../../components/Callout.astro';
 ---
-<DocPage eyebrow="TOOL / INSPECTOR" title="インスペクタ編" lead="実行中ゲームのSemantic UI Tree、ノード状態、ログ、スクリーンショットを人間の目で確認します。導入時の最初の診断道具です。" description="Gua Inspectorの起動、接続、操作方法。" section="inspector">
+<DocPage eyebrow="TOOL / INSPECTOR" title="Inspector で実行中のゲームを調べる" lead="実行中ゲームのSemantic UI Tree、ノード状態、ログ、スクリーンショットを人間の目で確認します。導入時の最初の診断道具です。" description="Gua Inspectorの起動、接続、操作方法。" section="inspector">
+  <p><a href="/ja/qa/results/#ui">UI テストで待ち時間を超えた</a>ときは、失敗した場面まで進めて対象のコントロールを探し、役割、文字、状態をテストの期待値と照合します。</p>
   <Callout kind="tip" title="Inspectorをインストールする"><p><a href="https://github.com/gua-project/gua/releases/latest">最新GuaのRelease Assets</a>からWindowsインストーラー<code>Gua.Inspector_*_x64-setup.exe</code>またはMSIを取得し、インストールして起動します。</p></Callout><h2>起動と接続</h2><ol class="steps"><li><strong>Inspectorを起動</strong><p>インストールしたGua Inspectorを開きます。</p></li><li><strong>ゲーム側ブリッジを起動</strong><p>Guaを導入したゲームを起動し、WebSocketブリッジを有効にします。</p></li><li><strong>接続先URLを入力</strong><p>既定の接続先は<code>ws://127.0.0.1:8765</code>です。ゲーム側で変更したポートに合わせて接続します。</p></li></ol>
   <h2>ソースから起動する（開発用）</h2><p><code>gua-v1.1.0</code>のGuaリポジトリで以下を実行します。ブラウザー版の開発にはBunが必要です。</p><ol class="steps"><li><strong>Guaリポジトリで依存関係を入れる</strong><CodeBlock title="PowerShell" lang="powershell" code={`bun install --frozen-lockfile
 bun run --filter gua-world-tools build

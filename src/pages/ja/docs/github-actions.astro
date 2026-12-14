@@ -1,64 +1,25 @@
 ---
 import DocPage from '../../../components/DocPage.astro';
-import CodeBlock from '../../../components/CodeBlock.astro';
 import Callout from '../../../components/Callout.astro';
+const readme = 'https://github.com/gua-project/gua-tester/blob/main/README.ja.md';
 ---
-<DocPage eyebrow="DOCS / CI" title="GitHub Actions" lead="gua-project/gua-testerは、Godot 4.7とUnity 6のGua UIテストを実行するバージョン付きCI workflowを提供します。" description="Gua Tester Actionsが提供するGodot／Unityの入力、credentials、artifact、Visual report。" section="docs">
-  <Callout title="Gua Tester Actions v3.2"><p><a href="https://github.com/gua-project/gua-tester/releases/tag/v3.2">公開済みv3.2</a>を使います。Actionのバージョン（<code>@v3.2</code>）、Guaのバージョン（例：<code>gua-v1.1.1</code>）、Godot／Unityのバージョンは別々に指定します。</p></Callout>
-
-  <Callout kind="tip" title="CIでゲーム側パッケージを導入する"><p>Godot Actionは選択したGua Releaseの<code>gua-godot-addon-*.zip</code>を、Unity workflowは<code>com.link1345.gua-*.tgz</code>を取得します。以下の例は<code>gua-v1.1.1</code>を指定し、テストプロジェクトのNuGetも<code>1.1.1</code>に揃えます。ゲームへの導入手順は<a href="/ja/godot/ui/">Godot</a>／<a href="/ja/unity/ui/">Unity</a>を参照してください。タグを省略すると、必要なパッケージを含む最新のstable Releaseが選択されます。再現性のあるCIではタグを明示します。</p></Callout>
+<DocPage
+  eyebrow="Gua Tester"
+  title="GitHub Actions と Gua Tester"
+  lead="既存の GitHub Actions ワークフローを保守する方向けに、Gua Tester の設定例と入力項目の参照先をまとめました。"
+  description="Gua Cloud の GitHub 連携でテストを自動実行する方法と、GitHub Actions で使っている Gua Tester の Godot・Unity・Visual レポートの参照先。"
+  section="docs"
+>
+  <Callout kind="tip" title="これからテストを自動実行する場合">
+    <p><a href="/ja/cloud/github/">Gua Cloud の GitHub 連携</a>を使うと、push や定期実行をきっかけに、自分たちの PC でゲームをビルドしてテストできます。<a href="/ja/cloud/history/">UI・Visual の履歴をデモで見る</a>か、<a href="/ja/cloud/runners/">Runner の登録</a>から始めてください。</p>
+  </Callout>
   <h2>Godot 4.7</h2>
-  <p>Godot composite Actionはrunnerに合うGodot公式版を取得し、配布済みGua addonを配置して<code>GODOT_EXECUTABLE</code>を設定します。project import後、外部<code>Gua.Testing.Godot</code>テストを実行します。</p>
-  <CodeBlock title=".github/workflows/godot.yml" lang="yaml" code={`jobs:
-  godot:
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: gua-project/gua-tester/godot@v3.2
-        with:
-          project-path: game
-          test-project: tests/GuaTester.Tests.csproj
-          godot-version: "4.7"
-          godot-status: stable
-          gua-plugin-tag: gua-v1.1.1`} />
-  <div class="grid-2"><div class="mini-card"><strong>test-project（必須）</strong><p><code>Gua.Testing.Godot</code>を参照する<code>.csproj</code>です。</p></div><div class="mini-card"><strong>project-path</strong><p>Godot projectのパス。既定値は<code>game</code>です。</p></div><div class="mini-card"><strong>godot-version / godot-status</strong><p>既定値は<code>4.7</code>と<code>stable</code>です。</p></div><div class="mini-card"><strong>test-logger</strong><p>既定値は<code>trx;LogFileName=godot.trx</code>です。</p></div></div>
-  <p>出力は<code>godot-executable</code>と<code>addon-path</code>です。構成Actionの<code>gua-project/gua-tester/setup-godot@v3.2</code>と<code>gua-project/gua-tester/link-gua-gdscript-addon@v3.2</code>も個別に利用できます。</p>
-
+  <p><a href={readme + '#godot-47'}>Godot のワークフロー例と入力項目</a>を参照してください。ゲームとテストプロジェクトのパス、Godot のバージョン、配布アドオンの選び方を確認できます。</p>
   <h2>Unity 6 desktop Mono</h2>
-  <p>Unity reusable workflowは配布済みGua UPM packageを配置し、指定したMono PlayerをGameCIでビルドして対象runnerへ渡し、<code>GUA_UNITY_PLAYER</code>を設定して外部NUnitテストを実行します。</p>
-  <CodeBlock title=".github/workflows/unity.yml" lang="yaml" code={`jobs:
-  unity:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    uses: gua-project/gua-tester/.github/workflows/unity.yml@v3.2
-    with:
-      project-path: game
-      scene-path: Assets/Scenes/Title.unity
-      test-project: tests/GuaTester.Unity.Tests.csproj
-      artifact-key: game
-      platform: LinuxX64
-      unity-version: auto
-      gua-tag: gua-v1.1.1
-    secrets:
-      UNITY_EMAIL: \${{ secrets.UNITY_EMAIL }}
-      UNITY_PASSWORD: \${{ secrets.UNITY_PASSWORD }}
-      UNITY_LICENSE: \${{ secrets.UNITY_LICENSE }}
-      UNITY_SERIAL: \${{ secrets.UNITY_SERIAL }}`} />
-  <p>必須inputは<code>project-path</code>、<code>scene-path</code>、<code>test-project</code>と、呼び出し元で一意な<code>artifact-key</code>です。任意inputは<code>unity-version</code>、<code>gua-repository</code>、<code>gua-tag</code>、<code>dotnet-version</code>、<code>configuration</code>、<code>test-logger</code>、<code>artifact-path</code>です。<code>checkout-repository</code>と<code>checkout-ref</code>を使うと、別repoのfixtureを検証できます。同じrunから複数回呼び出す場合は<code>artifact-key</code>へmatrix値を指定します。</p>
-  <div class="grid-2"><div class="mini-card"><strong>Personalライセンス</strong><p><code>UNITY_EMAIL</code>、<code>UNITY_PASSWORD</code>、<code>UNITY_LICENSE</code>を渡します。</p></div><div class="mini-card"><strong>Professionalライセンス</strong><p><code>UNITY_EMAIL</code>、<code>UNITY_PASSWORD</code>、<code>UNITY_SERIAL</code>を渡します。</p></div><div class="mini-card"><strong>対応target</strong><p>Unity 6000.5以降、Mono、4 RIDです。</p></div><div class="mini-card"><strong>artifact</strong><p>Unity log、Player、TRX、diagnostics、Visual結果を保存します。</p></div></div>
-  <Callout kind="warn" title="Unity credentialsを保護する"><p>fork PRにはGitHub Actions secretsが渡りません。未信頼forkではUnity jobをskipし、<code>pull_request_target</code>で未信頼のgame codeへcredentialsを渡さないでください。</p></Callout>
-  <Callout kind="tip" title="Guaバージョンを揃える"><p><code>gua-tag</code>を固定し、対応する<code>Gua.Testing.Unity</code> NuGetバージョンを使用します。選択したReleaseにrunner用のアドオン／UPMファイルが必要です。workflowはIL2CPP、Editor Play Mode CI、IMGUI、EditorWindow自動化には対応しません。</p></Callout>
-
-  <h2 id="visual-report">Visual差分レポート</h2>
-  <p><code>gua-project/gua-tester/visual-report@v3.2</code>は、<code>Gua.Testing.Visual</code>のmanifestとPNGをworkflow artifactまたはGitHub Pages向けの静的レポートへ変換します。Godot／Unity共通です。</p>
-  <CodeBlock title="失敗したVisual reportを保存" lang="yaml" code={`- name: Upload visual report
-  if: failure()
-  uses: gua-project/gua-tester/visual-report@v3.2
-  with:
-    artifact-path: artifacts/gua
-    test-outcome: failure
-    upload-target: workflow`} />
-  <p><code>upload-target: pages</code>は信頼済みmainまたは手動実行だけで使用し、<code>pages: write</code>と<code>id-token: write</code>を持つ別jobからdeployします。</p>
-  <Callout kind="warn" title="Screenshotの公開範囲"><p>Screenshotにはgame画面へ描画された秘密情報や個人情報が含まれる可能性があります。公開前に内容を確認してください。</p></Callout>
-
-  <h2>バージョンを固定する</h2><p>Action／workflowは<code>gua-project/gua-tester/...@v3.2</code>を指定し、GuaのタグとNuGetは同じバージョンに合わせます。<a href="/ja/godot/testing/">Godotテスト</a>／<a href="/ja/unity/testing/">Unityテスト</a>でテストAPIと追加パッケージを選びます。</p>
+  <p><a href={readme + '#unity-6-desktop-mono'}>Unity の再利用可能なワークフロー</a>に、ビルド対象、ライセンス、成果物の設定例があります。信頼できない fork のコードを Unity の認証情報が使える環境で実行しないでください。</p>
+  <h2 id="visual-report">Visual 差分レポート</h2>
+  <p><a href={readme + '#visual-report'}>visual-report の設定と閲覧方法</a>では、ワークフローの成果物として保存する方法と GitHub Pages で公開する方法を説明しています。公開前に画像に個人情報や機密情報が映っていないか確認してください。</p>
+  <p>チームでビルドごとの変化を追う場合は、<a href="/ja/visual-testing/#cloud">Gua Cloud で Visual テストを継続する手順</a>を参照してください。</p>
+  <h2>バージョンを固定する</h2>
+  <p>Action のリビジョンは <a href={readme}>Gua Tester の README</a> で確認します。ゲームに導入する Gua のバージョンは、テスト側の <a href="/ja/docs/dotnet-packages/#versions">NuGet パッケージ</a>とそろえます。</p>
 </DocPage>

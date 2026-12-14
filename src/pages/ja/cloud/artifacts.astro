@@ -1,0 +1,48 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import { examples } from '../../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="テスト結果をチームで共有する"
+  lead="合否と件数を共有するには、実行結果のサマリーを送ります。スクリーンショットも履歴に残すときの手順と、送信に失敗したときに再送する方法を説明します。"
+  description="Gua QA が送るサマリーを確認し、確認済み PNG の SHA-256 を指定して共有します。ローカルの Run を送る順序とテストを再実行せずに再送する方法も説明します。"
+  section="cloud"
+>
+  <h2 id="summary">Cloud に送られるもの</h2>
+  <p>まだ接続していない場合は <a href="/ja/cloud/runners/">Runner を登録</a>します。サマリーだけを共有する場合は、<a href="/ja/cloud/jobs/#run">Gua QA で Cloud 出力を使って実行</a>し、チームで<a href="/ja/cloud/history/">「分析ログ」から結果を確認</a>します。</p>
+  <p>Cloud 出力では、UI・Visual の実行直後にサマリーを送ります。ID、ビルド情報、合否に加え、テストの件数・名前・失敗情報や、画面ごとの判定などが含まれます。テスト名や<a href="/ja/cloud/history/#ui">任意で含めるリポジトリ内のパス</a>を共有してよいか確認します。TRX 本体、生ログ、画像、録画は既定では Runner の手元に残ります。</p>
+  <p>Gua QA 1.0.0 では、初回のサマリー送信を始めた時点で添付の ID が確定します。後から <code>artifacts send</code> で送っただけの画像は、その Run の履歴に自動で追加されません。<code>runs retry</code> でも最初の本文を使います。</p>
+  <h2 id="image">スクリーンショットを共有する</h2>
+  <p><strong>履歴で見たい画像はサマリーより先に送ります。</strong> ここでは設定画面を手動で撮影し、チームに共有します。</p>
+  <ol>
+    <li>実行用の PC で <a href="/ja/cloud/runners/#enable">Cloud の接続設定</a>を用意します。<a href="/ja/qa/visual/#setup">設定画面のサンプル</a>なら <code>settings-demo/</code> で既存の <code>gua-qa.json</code> を使います。</li>
+    <li>ファイル内の <code>cloud</code> の接続先、プロジェクト、Runner ID を残したまま、<code>profiles.desktop.output</code> を <code>local</code> にします。常駐用の設定は別にしておきます。</li>
+    <li>次のコマンドで新しい Run を作り、<code>transfer.json</code> が <code>LocalOnly</code> であることを確認します。この設定ですでに手動実行した結果があれば、その Run を使えます。</li>
+  </ol>
+  <CodeBlock title="画像を選んでから共有するための手動実行" lang="sh" code={examples.run} />
+  <p>同じ PC、設定ファイル、<code>stateDirectory</code> を使います。PowerShell 7 で次を実行し、対象 Run の <code>envelope.json</code> があるフォルダーを入力します。</p>
+  <CodeBlock title="画像の候補を一覧にする" lang="powershell" code={examples.listImages} />
+  <p>表示された相対パスをたどり、実際に画像を開きます。アカウント名や秘密情報、非公開の素材が映っていないか、画面全体を確認します。今回の画面は <code>actual.png</code> です。<code>expected.png</code> や <code>diff.png</code> もあれば個別に確認します。Run ID と、共有してよいファイル 1 つの SHA-256 を入力してください。</p>
+  <CodeBlock title="確認した PNG を 1 枚送る" lang="powershell" code={examples.send} />
+  <p>画面 ID、ファイル名、SHA-256 と返された成果物 ID を一緒に控えます。他に必要なファイルがあれば個別に確認して送ります。1 Run の送信済み成果物が 32 件を超えるとサマリーを送れないため、32 件以内に絞ります。ファイルの送信がすべて完了したら、同じターミナルでサマリーを送ります。</p>
+  <CodeBlock title="ローカル Run の初回送信" lang="powershell" code="gua-qa runs send --config $config --run $runId" />
+  <p><code>transfer.json</code> が <code>Submitted</code> になったら<a href="/ja/cloud/history/#visual">「分析ログ」→「Visual」</a>で対象の Run を開きます。Gua QA 1.0.0 の CLI では画像と画面の対応を自動登録しないため、<strong>「Run 添付（用途未指定）」</strong>から「Run 詳細」に進み、控えた成果物 ID を探します。実測画像を確認したら<a href="/ja/cloud/baselines/">基準画像を承認</a>できます。</p>
+  <h2 id="formats">送れるファイルの種類</h2>
+  <p>CLI は記録済みの成果物を種類とハッシュで照合します。任意のパスを指定して送ることはできません。アダプターから書き出す形式の詳細は<a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/docs/cli.md">CLI 仕様</a>にあります。</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>種類</th><th>内容と上限</th></tr></thead>
+    <tbody>
+      <tr><td><code>image</code></td><td>8 ビットのグレースケールまたは RGB の非インターレース PNG。アルファ付きも使えます。追加のメタデータを含めず、8 MiB 以下かつ 16,777,216 画素以下にします。</td></tr>
+      <tr><td><code>video</code></td><td>64 MiB 以下の非断片化 MP4。映像と音声を再生し、字幕や非公開のメタデータ、秘密情報を除いてからハッシュを記録します。</td></tr>
+      <tr><td><code>log</code></td><td>昇順の正の連番とレベルだけを収めた JSON 配列。1,024 件以下かつ 64 KiB 以下です。ログ本文は手元に残します。</td></tr>
+      <tr><td><code>report</code></td><td>4 KiB 以下の Cloud 専用の結果 JSON。手元の <code>result.json</code> や <code>envelope.json</code> とは形式が異なります。</td></tr>
+    </tbody>
+  </table></div>
+  <h2 id="retry">送信に失敗したとき</h2>
+  <p><code>transfer.json</code> を開きます。<code>LocalOnly</code> は手元に保存、<code>Pending</code> は送信開始、<code>Submitted</code> は受理済み、<code>Failed</code> は送信失敗です。Run のフォルダーと <code>stateDirectory/run-outbox/</code> を残し、接続を直してから未完了のサマリーを Run ID で再送します。</p>
+  <CodeBlock title="最初と同じ本文を再送する" lang="powershell" code={examples.retry} />
+  <p>テストを再実行せず、同じ送信先に同じ本文を送ります。割り当てが終了したジョブに新たに結果を登録することはできません。添付については元のファイルと <code>stateDirectory/artifact-outbox/</code> を残します。次のコマンドは、この設定で<strong>共有を承認した未完了の添付すべて</strong>を再送します。</p>
+  <CodeBlock title="承認済みの添付を再送する" lang="powershell" code="gua-qa artifacts retry --config ./gua-qa.json" />
+</DocPage>

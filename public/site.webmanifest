@@ -1,7 +1,7 @@
 {
   "name": "Gua Reference",
   "short_name": "Gua",
-  "description": "Official documentation for Gua runtime UI automation.",
+  "description": "Game UI testing guides for Gua, Gua QA and Gua Cloud.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0d1117",

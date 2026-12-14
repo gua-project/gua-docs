@@ -1,0 +1,33 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import Callout from '../../components/Callout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { examples } from '../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua QA"
+  title="Run your first UI test with Gua QA"
+  lead="Install the CLI and run one test that clicks Play and checks for Loading... in a small test UI. You need neither a game engine nor a Cloud account."
+  description="Install Gua QA 1.0.0 with the .NET 10 SDK, run Gua.UiTests locally, and check result.json, ui.trx and the recorded case count."
+  section="qa"
+>
+  <h2 id="install">1. Install the CLI</h2>
+  <p>Install <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a> and <a href="https://git-scm.com/downloads">Git</a>. Open a terminal in a new working directory. Look for a <code>10.0.</code> SDK, then install the <a href="https://www.nuget.org/packages/Gua.QA.Cli/1.0.0">Gua.QA.Cli tool</a> for your user account.</p>
+  <CodeBlock title="Gua QA 1.0.0" lang="sh" code={examples.install} />
+  <p>The version should begin with <code>1.0.0</code>. If the tool is already installed, check its version first. If your shell cannot find it, reopen the terminal and check that the .NET global tools directory is on your PATH. See <a href="https://github.com/gua-project/gua-qa/releases/tag/gua-qa-v1.0.0">release downloads</a> for other distributions. Building the sample still requires the SDK.</p>
+  <h2 id="sample">2. Run the matching sample</h2>
+  <p>Use the tagged source so the paths and example match the guide. If you already have this version, run only the final line from the repository root.</p>
+  <CodeBlock title="Gua.UiTests" lang="sh" code={examples.sample} />
+  <p>Gua QA builds the project in Release mode and runs its tests with VSTest. In <a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/examples/Gua.UiTests/MenuTests.cs">MenuTests.cs</a>, the test creates a button, clicks it by role and name, advances the UI and checks that <code>Loading...</code> is visible. This exercise uses an in-process UI.</p>
+  <h2 id="check">3. Check the result before continuing</h2>
+  <p>Expect <strong>one pass, zero failures and zero skips</strong> and exit code <code>0</code>. Open the directory containing the printed <code>result.json</code> path. It is under <code>artifacts/gua-qa/runs/&lt;runId&gt;/</code> in the working directory.</p>
+  <ul>
+    <li>In <code>result.json</code>, look for <code>testType</code> equal to <code>ui</code> and <code>exitCode</code> equal to <code>0</code>.</li>
+    <li>In <code>ui.trx</code>, find <code>PlayButtonOpensLoadingScreen</code>. In <code>envelope.json</code>, check <code>uiCases.passed</code> is <code>1</code>.</li>
+    <li>In <code>transfer.json</code>, <code>LocalOnly</code> means the result stayed on this machine. Rerun the last command to get a new Run ID.</li>
+  </ul>
+  <Callout kind="tip" title="Try a failure in a disposable copy">
+    <p>Change only the final assertion in <code>MenuTests.cs</code> to expect <code>Ready</code>. Rerun and check that the same case fails, the test exit code is <code>1</code> and the previous Run is intact. Restore the assertion before continuing.</p>
+  </Callout>
+  <p>Next, <a href="/qa/ui-tests/">run tests against your game</a>, <a href="/qa/results/">inspect a failed Run</a> or <a href="/cloud/runners/">share a new sample Run with your team</a>.</p>
+</DocPage>

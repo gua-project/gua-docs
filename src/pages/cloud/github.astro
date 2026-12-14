@@ -1,0 +1,46 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import Callout from '../../components/Callout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { examples } from '../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="GitHub triggers and schedules"
+  lead="Set up continuous integration (CI) for your game, starting with pushes to main. Each push queues a job in Gua Cloud for the new branch tip. A runner on your team’s machine builds and tests the game."
+  description="Connect a repository through the GitHub App, configure an allowed Gua QA source, select push, tag, PR, release or scheduled events, and verify the resulting job."
+  section="cloud"
+>
+  <h2 id="profile">Prepare a Git profile on the runner</h2>
+  <p>The Gua Cloud GitHub App receives the event and queues a job for a Gua QA runner. First, <a href="/cloud/runners/">register your test machine</a> and check that you can <a href="/cloud/jobs/#run">run once and send the results</a>. The <a href="/cloud/history/#ui">UI test demo</a> shows a failure from an automatic run.</p>
+  <p>Start with a working <a href="/qa/profiles/#source">Gua QA profile</a> for a Git build using <code>godot</code>, <code>unity</code> or <code>custom</code>. Here is the GitHub part of a Godot profile named <code>smoke</code>. Merge these fields into the profile, keeping your device and test settings. Supply your repository, an allowed ref, a real 40-character commit for manual runs, the editor path and export preset.</p>
+  <CodeBlock title="profiles.smoke · partial configuration" lang="json" code={examples.githubProfile} />
+  <ul>
+    <li>For <strong>Unity</strong>, set <code>source.provider</code> to <code>unity</code> and <code>editor</code> to the Unity Editor path. Remove <code>preset</code> and set <code>target</code> to <code>windows64</code> or <code>linux64</code>.</li>
+    <li>For a <strong>custom build</strong>, set <code>source.provider</code> to <code>custom</code>. Remove <code>editor</code> and <code>preset</code>. Set <code>registryFile</code> to the path of your local command registry and <code>commandId</code> to the ID of the registered build command.</li>
+  </ul>
+  <p>Use a GitHub HTTPS URL and enable <code>allowGitHubSource</code> only for this profile. The basic UI sample, a prebuilt <code>existing</code> product and a <code>ci</code> archive cannot build a requested Git revision. Verify the runner account can read the repository, validate the configuration and <a href="/cloud/jobs/#listen">start the listener</a>.</p>
+  <Callout kind="warn" title="Only build revisions you trust"><p>People who can change the allowed branch or tag can affect what runs on this PC. Limit write access, use a dedicated runner account and keep the runner configuration and credentials outside the checkout. Protect release tags against moves and deletion.</p></Callout>
+  <h2 id="connect">Connect the repository</h2>
+  <ol class="steps">
+    <li>Use an organization admin account with admin access to the GitHub repository. Open <strong>Runners and profiles → Run → GitHub triggers → Connect repository</strong>.</li>
+    <li>Install the linked GitHub App for the target repository, or check its existing access. Enter <code>owner/game</code>. A project can have multiple repositories. Each repository can be connected to only one project.</li>
+    <li>Choose the runner or <strong>Automatic</strong> to use one compatible runner. Enter the exact profile ID <code>smoke</code>, set <code>refs/heads/main</code> and select a branch push. Save and check that triggers are enabled. Cloud checks the installation and your GitHub permissions.</li>
+    <li>After the next push, open <a href="/cloud/jobs/#status">Runner history</a>. Check the repository, revision, profile and Job ID against the event. Open the resulting <a href="/cloud/history/">UI or Visual Run</a>.</li>
+  </ol>
+  <h2 id="events">Choose a trigger and revision</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Event</th><th>Revision used for the job</th></tr></thead>
+    <tbody>
+      <tr><td>Branch or tag push</td><td>The commit after the push to an allowed ref. Deletions do not trigger a build.</td></tr>
+      <tr><td>PR merged</td><td>The merge commit when a PR into the allowed target branch is merged. Closing without merging is excluded.</td></tr>
+      <tr><td>PR labeled</td><td>The head commit when the exact label is added to a PR from an allowed branch in the same repository. Forks are excluded. Check the <a href="/cloud/baselines/#branch">baseline for the merge target</a>.</td></tr>
+      <tr><td>Release published</td><td>The commit resolved from the permitted tag on publication of a non-draft release.</td></tr>
+      <tr><td>Scheduled run</td><td>The commit at the specified ref when the daily request is created. Select the UTC hour from 0 to 23. The schedule is evaluated 17 minutes past that hour.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Refs are case-sensitive. Cloud supports patterns such as <code>refs/tags/v*</code> for new tags, but Gua QA 1.0.0 compares the job ref with <code>trustedRef</code> exactly. Start with the same complete ref on both sides. For a labeled PR, match the source branch that will be built.</p>
+  <h2 id="manage">Avoid duplicate or unexpected jobs</h2>
+  <p><strong>Add environment</strong> creates another independently configured target. Each matching card creates a job. Push and merge are separate events, as are tag creation and release publication. Select only the events you need.</p>
+  <p>For a missing job, check App access, event, ref, profile ID and runner status in that order. <strong>Pause</strong> stops new automatic triggers across the whole project. Check <a href="/cloud/jobs/#status">existing jobs</a> separately if you need to cancel one.</p>
+</DocPage>

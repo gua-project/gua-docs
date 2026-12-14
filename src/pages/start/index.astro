@@ -1,0 +1,39 @@
+---
+import DocPage from '../../components/DocPage.astro';
+---
+<DocPage
+  eyebrow="Gua Docs"
+  title="Where to start with Gua"
+  lead="Pick a test you want to repeat. For example, open Settings from the title screen, wait for its heading, then check the layout."
+  description="Choose a starting point for Gua, Gua QA and Gua Cloud. Follow a UI action from the game to a local test and a team review."
+  section="start"
+>
+  <p>Gua is a language-independent protocol for observing and controlling a running game. A game adapter exposes its UI to tests. Gua QA runs the tests on your machine, and Gua Cloud lets the team review results and request new runs.</p>
+  <h2 id="choose">Choose a starting point</h2>
+  <div class="grid-2">
+    <a class="mini-card" href="/qa/"><strong>Try a test without a game →</strong><p>Use Git and the .NET 10 SDK to run the sample. The test supplies its own UI. You can run it without a Cloud account.</p></a>
+    <a class="mini-card" href="/cloud/history/"><strong>Explore a failed test →</strong><p>Open the read-only Cloud demo in a browser. Follow a timeout and a screenshot difference without installing anything.</p></a>
+    <a class="mini-card" href="/qa/ui-tests/"><strong>Run your own tests →</strong><p>Choose who starts the game, then run a test project or a compiled test DLL with the CLI.</p></a>
+    <a class="mini-card" href="/ai-coding/#development"><strong>Use Gua for AI coding →</strong><p>Connect a coding agent to a running game via MCP so it can test its changes.</p></a>
+  </div>
+  <h2 id="game">1. Connect your game with Gua</h2>
+  <p>Install the <a href="/godot/ui/">Godot add-on</a> or <a href="/unity/ui/">Unity package</a> in a development build. For a <a href="/custom-engine/">custom engine</a> or <a href="/custom-engine/ui/">custom UI framework</a>, implement an adapter.</p>
+  <p>Start the game and open <a href="/inspector/">Inspector</a>. Find the Settings button in the UI tree. Record its role, name or stable ID and the ID of the heading that appears after you click it.</p>
+  <p>The adapter collects supported controls automatically. Use the <a href="/semantic-ui-tree/">UI tree</a> for buttons and labels, the <a href="/world-object-tree/">World Object Tree</a> for read-only objects the game registers, and <a href="/game-input/">game input</a> for separately authorized actions such as movement.</p>
+  <h2 id="test">2. Write the check, then run it with Gua QA</h2>
+  <p>In a test for <a href="/godot/testing/">Godot</a>, <a href="/unity/testing/">Unity</a> or a <a href="/custom-engine/#test">custom engine</a>, wait for the button, click it and wait for the heading. The last check catches a button that accepts a click but opens the wrong screen. <a href="/state-and-wait/">Choose what to wait for</a>.</p>
+  <p>Run the test with <a href="/qa/">Gua QA</a>. One invocation produces a <strong>Run</strong> with an ID and <a href="/qa/results/">local results</a>. Add a <a href="/qa/visual/">Visual test</a> if the heading can still be visible while the layout or colors are wrong.</p>
+  <h2 id="share">3. Automate tests and share results with Gua Cloud</h2>
+  <p>Once a local test passes, choose what the team should check regularly. <a href="/cloud/#project">Create a Gua Cloud project</a> and <a href="/cloud/runners/">register the machine that runs the game</a> as a runner. <a href="/cloud/jobs/#run">Run a test once with Gua QA and send its summary</a>. Check the verdict and test counts.</p>
+  <p>Set up <a href="/cloud/github/">GitHub triggers or a schedule</a>. For example, the runner can build and test the exact commit pushed to <code>main</code>. Try the <a href="/cloud/history/">history demo</a> to investigate a failed UI test and a screenshot difference.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Term</th><th>What it describes</th><th>Where to look</th></tr></thead>
+    <tbody>
+      <tr><td>Runner</td><td>The program on the machine that runs tests.</td><td>Cloud → Runners and profiles</td></tr>
+      <tr><td>Profile</td><td>A named choice of build, device, test and output, such as <code>desktop</code>.</td><td><a href="/qa/profiles/">gua-qa.json</a> on the runner</td></tr>
+      <tr><td>Job / Attempt</td><td>A request sent through Cloud and one attempt by a runner to handle it.</td><td><a href="/cloud/jobs/">Find by job ID</a></td></tr>
+      <tr><td>Run</td><td>The recorded result of a test execution. A local run needs no job.</td><td><code>envelope.json</code> or <a href="/cloud/history/">Analysis logs</a></td></tr>
+    </tbody>
+  </table></div>
+  <p>To include screenshots in history, run with local output and <a href="/cloud/artifacts/#image">send reviewed images before the first summary</a>.</p>
+</DocPage>

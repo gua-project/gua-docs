@@ -16,7 +16,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
   ui.update("title")`;
 ---
-<DocPage eyebrow="GODOT / UI" title="導入とUI実装" lead="エンジン用アドオンを導入し、標準Controlで作ったUIを自動収集アダプターへ接続します。" description="Gua Godotアドオンの導入とUI自動収集。" section="godot">
+<DocPage eyebrow="GODOT / UI" title="Godot アドオンの導入と UI の設定" lead="エンジン用アドオンを導入し、標準Controlで作ったUIを自動収集アダプターへ接続します。" description="Gua Godotアドオンの導入とUI自動収集。" section="godot">
   <Callout kind="warn" title="リリースする際の注意事項">
     <p>Release でエクスポートしても、開発用の遠隔操作機能は自動では外れません。通常配布では、標準 ZIP の <code>addons/gua_game_build/</code> もコピーし、<strong>Gua Game Build</strong> を有効にして <code>gua/remote_mode</code> を <code>off</code> に設定してください。</p>
     <p><a href="/ja/docs/game-distribution/#godot">Godot の配布設定と出荷前の確認手順を見る</a></p>

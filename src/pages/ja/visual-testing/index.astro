@@ -1,10 +1,13 @@
 ---
 import DocPage from '../../../components/DocPage.astro';
+import VisualExample from '../../../components/VisualExample.astro';
+import { checkpointExample } from '../../../data/visual-examples';
 import CodeBlock from '../../../components/CodeBlock.astro';
 import Callout from '../../../components/Callout.astro';
 ---
-<DocPage eyebrow="GUIDE / VISUAL TESTING" title="Visualテスト実践" lead="Gua.Testing.Visualを使うと、実行中ゲームのscreenshotをreview済みPNG baselineと比較し、Controlの重なり、clipping、位置ずれ、誤ったassetやthemeなどを検出できます。Semantic UI上では正しく存在するのに表示が壊れている問題を見つけるために必要な、game engine非依存のVisual regressionテストです。" description="Gua.Testing.Visualの利用場面、baseline作成、比較設定、artifact、mask、variant、CI運用。" section="visual-testing">
-  <Callout kind="tip" title="game engineに依存しません"><p><code>Gua.Testing.Visual</code>は<code>IGuaContext</code>とGua diagnosticsのPNGを利用するため、Godot・Unity・独自adapterのどれでも同じAPIとbaseline運用を使えます。engineごとに変わるのはscreenshotの取得実装と、必要に応じたbaseline variantだけです。</p></Callout>
+<DocPage eyebrow="GUIDE / VISUAL TESTING" title="Gua.Testing.Visual で画像を比較する" lead="ボタンを押せても、ラベルが見切れたり別の部品と重なったりすることがあります。Gua.Testing.Visual は実行中のゲーム画面を確認済みの基準画像と比較し、こうした表示の崩れや意図しない色の変化を検出します。" description="Gua.Testing.Visual の ExpectScreenshotAsync と GuaVisualAssertions.CompareCheckpointAsync の使い分け、同じ接続で複数画面を比較する NUnit の例、基準画像と判定結果の読み方。" section="visual-testing">
+  <p>ここでは C# で画像を比較する方法を説明します。手元で動かすには<a href="/ja/qa/visual/">Gua QA で Godot の 3 画面を比較するサンプル</a>を、ビルドごとに確認するには<a href="#cloud">Gua Cloud での自動実行と結果の共有</a>を参照してください。</p>
+  <Callout kind="tip" title="比較方法を選ぶ"><p>1 画面を検証して不一致の時点でテストを止めるには、<code>IGuaContext</code> の診断情報から PNG を読む <code>ExpectScreenshotAsync</code> を使います。画面ごとに撮影して結果をまとめて確認するには、<a href="#checkpoints">同じ WebSocket 接続で複数の画面を比較する方法</a>を使います。どちらも Godot、Unity、独自アダプターで利用でき、ゲーム側に対応する画像取得機能が必要です。</p></Callout>
   <h2>どんな不具合に使うか</h2>
   <div class="table-wrap"><table><thead><tr><th>Visualが有効</th><th>Semantic assertionを優先</th></tr></thead><tbody>
     <tr><td>Controlのclipping・重なり・位置ずれ</td><td>buttonが存在する、visibleである</td></tr>
@@ -15,29 +18,29 @@ import Callout from '../../../components/Callout.astro';
   <Callout kind="tip" title="併用が基本"><p>Visual比較はSemanticテストの置き換えではありません。まずID・role・stateで機能を検証し、見た目が契約になる重要画面だけPNG比較を追加します。</p></Callout>
 
   <figure class="doc-figure">
-    <div class="flow"><span>Stable UI frame<small>必要なら3 frame待機</small></span><b>→</b><span>Actual PNG<small>diagnosticsから取得</small></span><b>→</b><span>Reviewed baseline<small>name + variant</small></span><b>→</b><span>Pixel comparison<small>threshold・mask</small></span><b>→</b><span>PASS / artifacts<small>差分をreview</small></span></div>
-    <figcaption>図1: baselineはテスト名とvariantで選ばれ、許容条件を超えた場合だけ比較artifactを生成します。</figcaption>
+    <div class="flow"><span>Stable UI frame<small>必要なら3 frame待機</small></span><b>→</b><span>Actual PNG<small>diagnosticsから取得</small></span><b>→</b><span>Reviewed baseline<small>name + variant</small></span><b>→</b><span>Pixel comparison<small>threshold・mask</small></span><b>→</b><span>Result + files<small>差分をreview</small></span></div>
+    <figcaption>テスト名とバリアントで基準画像を選びます。通常の比較では、一致した場合も実画像と判定記録が残ります。</figcaption>
   </figure>
 
   <h2>導入</h2>
   <CodeBlock title="visual test projectへ追加" lang="powershell" code={`dotnet add package Gua.Testing.Visual`} /><p>ゲーム側と関連Guaパッケージの版を揃えます。取得後の版の記録・固定は<a href="/ja/docs/dotnet-packages/#versions">バージョンの管理</a>を参照してください。</p>
 
-  <h2>1. baselineを明示的に作る</h2>
-  <p>baselineが無い通常実行は失敗します。初回または意図したUI変更時だけ、developerが明示的に更新します。</p>
-  <CodeBlock title="PowerShellでbaseline更新を許可" lang="powershell" code={`$env:GUA_UPDATE_BASELINES = "1"
+  <h2>1. ExpectScreenshotAsync の基準画像を用意する</h2>
+  <p>通常の <code>ExpectScreenshotAsync</code> は基準画像がないと失敗します。初回は次のように手元で画像の作成を許可します。既存の基準画像はこの操作では上書きされません。</p>
+  <CodeBlock title="PowerShell で基準画像の作成を許可" lang="powershell" code={`$env:GUA_UPDATE_BASELINES = "1"
 dotnet test tests/Game.Visual.Tests/Game.Visual.Tests.csproj
 Remove-Item Env:GUA_UPDATE_BASELINES`} />
-  <p>生成されたPNGを目視reviewし、正しい場合だけtest repositoryへcommitします。通常のpull request jobにこの環境変数を設定してはいけません。</p>
+  <p>生成された PNG を目視で確認し、正しい場合だけテストのリポジトリにコミットします。通常の自動実行では、この環境変数を設定しないでください。</p>
 
-  <h2>2. baselineをversion管理する</h2>
-  <p>次の比較例はNUnitのtest output directoryからbaselineを読みます。test project直下の<code>baselines</code>へcommitしたPNGがclean checkoutやCIでもoutputへコピーされるよう、project fileへ次のruleを追加します。</p>
+  <h2>2. 基準画像をバージョン管理する</h2>
+  <p>次の例では、NUnit のテスト出力先から基準画像を読みます。別の PC や Runner でも同じ画像を使えるように、テストプロジェクト直下の <code>baselines</code> に PNG をコミットし、プロジェクトファイルに次のコピー設定を追加します。</p>
   <CodeBlock title="Game.Visual.Tests.csproj" lang="xml" code={`<ItemGroup>
   <None Update="baselines/**/*.png"
         CopyToOutputDirectory="PreserveNewest" />
 </ItemGroup>`} />
   <p>baselineを作成・更新した場合は、outputに生成されたPNGを目視reviewし、承認したファイルをproject直下の<code>baselines</code>へ戻してからcommitしてください。</p>
 
-  <h2>3. 通常実行で比較する</h2>
+  <h2 id="single">3. ExpectScreenshotAsync で 1 画面を検証する</h2>
   <CodeBlock title="title画面を比較" lang="csharp" code={`using Gua.Testing;
 using Gua.Testing.Visual;
 
@@ -62,9 +65,37 @@ var result = await GuaVisualAssertions.ExpectScreenshotAsync(
     });`} />
   <p><code>WaitForStableSnapshot</code>が確認するのはSemantic UI snapshotが変化しなくなったことだけです。sprite、shader、caret、画面遷移等のpixel animation停止は検出しません。上の例のようにapplication固有のready条件を先に待ち、animation状態を決定的にしてください。<code>PixelThreshold</code>は各channelの微差、<code>MaxDifferentPixelRatio</code>は差があるpixelの割合を許容します。最初から大きな値を設定せず、renderer由来の安定した差だけを根拠に調整します。</p>
 
-  <h2>失敗時に残るもの</h2>
-  <div class="table-wrap"><table><thead><tr><th>理由</th><th>ファイル</th></tr></thead><tbody><tr><td><code>pixel_difference</code></td><td><code>expected.png</code>、<code>actual.png</code>、<code>diff.png</code>、<code>comparison.json</code></td></tr><tr><td><code>baseline_missing</code></td><td><code>actual.png</code>、<code>comparison.json</code></td></tr><tr><td><code>dimension_mismatch</code></td><td><code>expected.png</code>、<code>actual.png</code>、<code>comparison.json</code></td></tr></tbody></table></div>
-  <p><code>ArtifactDirectory</code>を指定すれば、通常のGua diagnosticsと同じ失敗directoryへVisual artifactをまとめられます。dimension mismatchは暗黙にresizeせず失敗します。<code>Gua.Testing.Visual</code>はデータだけを出力してHTMLを生成しません。静的Viewerの構築には<a href="/ja/docs/github-actions/#visual-report">visual-report Action</a>を使います。</p>
+  <h2 id="checkpoints">CompareCheckpointAsync で複数の画面を比較する</h2>
+  <p><a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/bindings/dotnet/src/Gua.Testing.Visual/GuaScreenshotComparison.cs#L54-L70"><code>GuaVisualAssertions.<wbr />CompareCheckpointAsync</code></a> は、ゲームを起動したまま、画面ごとに新しい画像を撮って基準画像と比較します。たとえばタイトル画面に差分があっても、設定画面まで進んで両方の結果を報告できます。<a href="/ja/docs/release-1-5-4/#visual">Gua.Testing.Visual 1.5.1 以降</a>で使えます。</p>
+  <VisualExample locale="ja" checkpoints />
+  <p>次の NUnit テストでは、描画とスクリーンショット取得が有効なゲームをタイトル画面で起動しておきます。接続先と UI の ID は自分のゲームに合わせます。<code>open-settings</code> はボタンの ID、<code>settings-ready</code> はフェードが終わると表示される見出しの ID です。<code>title</code> と <code>settings-open</code> はテスト側で付けたチェックポイント ID です。</p>
+  <CodeBlock title="MenuVisualTests.cs" lang="csharp" code={checkpointExample} />
+  <p>2 回とも同じ <code>GuaWebSocketContext</code> を渡します。呼び出すたびに現在のセッションとフレーム番号を確認し、同じセッションでそれより後に描画されたフレームを取得します。画面遷移の途中も新しいフレームなので、撮影前に <code>WaitForVisibleAsync</code> で目的の状態を待ちます。</p>
+  <h3>基準画像の選び方</h3>
+  <p><code>baselinePath</code> を省くと、<code>BaselineDirectory</code> の下でチェックポイント ID と <code>BaselineVariant</code> から PNG を選びます。上の例では、テストプロジェクトに次の 2 枚を置き、先ほどのプロジェクト設定で出力先にコピーします。</p>
+  <CodeBlock title="Game.Visual.Tests" lang="text" code={`baselines/title/windows-godot-640x360.png
+baselines/settings-open/windows-godot-640x360.png`} />
+  <ul>
+    <li><code>checkpointId</code> は半角英数字、ハイフン、アンダースコアを使って付けます。画面ごとに異なる、空でない ID を指定します。</li>
+    <li>承認済みの PNG を直接指定する場合は、第 4 引数に <code>baselinePath: approvedPng</code> を渡します。<code>approvedPng</code> はその画面の PNG のファイルパスです。</li>
+    <li>撮影の待ち時間は <code>captureTimeout</code> で指定し、既定は 5 秒です。例の <code>wait</code> は UI の表示を待つ時間です。処理を中断できるようにするには <code>cancellationToken</code> を渡します。</li>
+  </ul>
+  <Callout kind="warn" title="チェックポイントの基準画像は読み取り専用"><p>初回は <code>BaselineMissing</code> で出力された <code>actual.png</code> を目視で確認し、正しい画像だけを上のパスに保存します。<code>GUA_UPDATE_BASELINES=1</code> は無視され、<code>UpdateBaselines = true</code> を指定すると <code>ArgumentException</code> が発生します。</p></Callout>
+
+  <h2 id="outcomes">比較結果と保存されるファイル</h2>
+  <p><code>CompareCheckpointAsync</code> の戻り値を <code>await</code> すると <code>ScreenshotCheckpointResult</code> が得られます。<code>CheckpointId</code> が比較した画面を示し、<code>Outcome</code> は次の 4 種類の判定を <code>ScreenshotComparisonOutcome</code> で返します。差分があっても比較は完了するため、例では 2 画面を撮った後に <code>Assert.Multiple</code> で両方の判定を検証しています。</p>
+  <div class="table-wrap checkpoint-results"><table>
+    <thead><tr><th>Outcome</th><th>JSON reason</th><th>判定と次の確認</th><th>保存する PNG</th></tr></thead>
+    <tbody>
+      <tr><td><code>Matched</code></td><td><code>matched</code></td><td>差分が許容範囲内です。</td><td><code>actual.png</code></td></tr>
+      <tr><td><code>BaselineMissing</code></td><td><code>baseline_missing</code></td><td>基準画像が見つかりません。<code>Comparison.BaselinePath</code> を確認します。</td><td><code>actual.png</code></td></tr>
+      <tr><td><code>DimensionMismatch</code></td><td><code>dimension_mismatch</code></td><td>画像の寸法が違います。解像度とバリアントを確認します。自動では拡大・縮小しません。</td><td><code>expected.png</code>、<code>actual.png</code></td></tr>
+      <tr><td><code>PixelDifference</code></td><td><code>pixel_difference</code></td><td>差分が許容範囲を超えています。<a href="/ja/qa/visual/#difference">3 枚の画像を見比べます</a>。</td><td><code>expected.png</code>、<code>actual.png</code>、<code>diff.png</code></td></tr>
+    </tbody>
+  </table></div>
+  <p><code>Comparison.ArtifactPath</code> が指すフォルダーには、表の PNG と判定理由・寸法・差分率を記録した <code>comparison.json</code> が残ります。保存先の親フォルダーは <code>ArtifactDirectory</code> で指定できます。</p>
+  <p>たとえば設定画面の色だけを変えた実行では、<code>title</code> は <code>Matched</code>、<code>settings-open</code> は <code>PixelDifference</code> でした。後者の <code>Comparison.ComparedPixels</code> は 230,400、<code>DifferentPixels</code> は 114,996 です。基準画像がない場合や寸法が違う場合は画素を比較せず、差分画素数も 0 になるため、合否は <code>Outcome</code> で判断します。</p>
+  <p>接続・撮影・ファイル保存のエラーは例外として呼び出し元に伝わります。撮影に失敗した場合は、ゲームが描画中か、画面を取得できる設定かを確認します。</p>
 
   <h2>variantとmask</h2>
   <div class="table-wrap"><table><thead><tr><th>設定</th><th>使い方</th><th>避けること</th></tr></thead><tbody>
@@ -77,20 +108,12 @@ var result = await GuaVisualAssertions.ExpectScreenshotAsync(
     new GuaMaskRectangle(X: 1710, Y: 24, Width: 180, Height: 48), // clock only
 };`} />
 
-  <h2>CI運用</h2>
-  <CodeBlock title="PRで閲覧可能なレポートを保存" lang="yaml" code={`- name: Run visual tests
-  id: visual-tests
-  shell: pwsh
-  env:
-    GUA_VISUAL_VARIANT: windows-unity-mono-1920x1080
-  run: dotnet test tests/Game.Visual.Tests/Game.Visual.Tests.csproj --configuration Release
-
-- name: Upload visual report
-  if: failure()
-  uses: gua-project/gua-tester/visual-report@v3.2
-  with:
-    artifact-path: artifacts/gua
-    test-outcome: failure
-    upload-target: workflow`} />
-  <p>CIでは解像度、DPI scaling、font、locale、theme、engine version、renderer、GPU/driver policyを固定します。baseline更新は通常jobから分離し、差分reviewを必須にします。</p>
+  <h2 id="cloud">Gua Cloud で Visual テストを継続する</h2>
+  <p><a href="/ja/cloud/history/#visual">Gua Cloud の Visual 履歴</a>では、どのビルドで初めて差分が出たかを調べられます。デモで道具屋の「購入確認」ボタンの色が変わった例を見てみましょう。</p>
+  <ol>
+    <li><a href="/ja/qa/visual/">Gua QA の Visual テスト</a>用のプロファイルで <code>test.type</code> を <code>visual</code> にし、画面を開く操作と撮影のタイミングをアダプターに指定します。C# の比較で出力した <code>comparison.json</code> を置くだけでは、Cloud の Visual 履歴に登録されません。</li>
+    <li><a href="/ja/cloud/runners/">実行用の PC を Runner として登録</a>します。解像度、DPI、フォント、言語、テーマ、エンジンのバージョン、レンダラー、GPU とドライバーの条件をそろえます。</li>
+    <li>Git からビルドできるプロファイルで<a href="/ja/cloud/github/">GitHub への push または定期実行</a>を設定します。Cloud 出力で実行すると、画面ごとの判定をチームで確認できます。</li>
+  </ol>
+  <p>画像も履歴に残す場合は、ローカル出力で手動実行します。<a href="/ja/cloud/artifacts/#image">画像を確認して送信</a>した後で、初回のサマリーを送ります。通常のテストで基準画像を自動更新せず、意図した変更だけを<a href="/ja/cloud/baselines/">チームで承認して取り込みます</a>。</p>
 </DocPage>

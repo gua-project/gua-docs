@@ -1,0 +1,31 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import Callout from '../../../components/Callout.astro';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="Gua Cloud を始める"
+  lead="Gua Cloud では、チームで UI テストの結果や画像比較の履歴を確認できます。ゲームの起動とテストの実行は自分たちの Runner が担当し、結果は手元にも残ります。"
+  description="Gua Cloud の分析ログのデモ、GitHub でのログイン、組織・プロジェクトの作成、Gua QA の接続方法を案内します。"
+  section="cloud"
+>
+  <h2 id="demo">まず結果を見てみる</h2>
+  <p><a href="https://cloud.gua-project.dev/demo">分析ログのデモ</a>では、「小さな冒険者ギルド」の実行結果を閲覧できます。<a href="/ja/cloud/history/">実行履歴の読み方</a>を横に置き、閲覧専用のデモで 2 つの例をたどってみてください。</p>
+  <div class="grid-2">
+    <a class="mini-card" href="/ja/cloud/history/#ui"><strong>UI · 開始すると道具屋に着く →</strong><p>テストはギルドの受付を待っていました。どの検証に失敗したか、行き先がどこで変わったかを調べます。</p></a>
+    <a class="mini-card" href="/ja/cloud/history/#visual"><strong>Visual · ボタンの色が変わった →</strong><p>2 画面は一致し、道具屋だけに差分があります。どの画像を見比べるかを確認します。</p></a>
+  </div>
+  <h2 id="project">プロジェクトを作る・参加する</h2>
+  <ol class="steps">
+    <li><a href="https://cloud.gua-project.dev/">Gua Cloud</a> を開き、<strong>「ログイン」</strong>を選びます。メインのメールアドレスが確認済みの GitHub アカウントを使います。自動実行用のリポジトリ接続は別途設定します。</li>
+    <li><strong>「組織・メンバー管理」</strong>で招待を受けるか、「新しい組織を作成」を選びます。作成者は管理者になります。すでに所属している場合は使う組織を選びます。</li>
+    <li><strong>「プロジェクト」</strong>でゲームを選びます。管理者は「新しいプロジェクトを作成」からゲーム名を入力して追加できます。組織とプロジェクトの両方を確認し、Runner の設定に使うプロジェクト ID を控えます。</li>
+  </ol>
+  <p>チームの結果を見るだけなら「分析ログ」でプロジェクトを選びます。新しい結果を登録するときに Runner が必要です。<a href="/ja/cloud/team/">権限と利用枠</a>も確認してください。</p>
+  <h2 id="next">実行方法を選ぶ</h2>
+  <ul>
+    <li><strong>PC から実行する。</strong> <a href="/ja/qa/">ローカルの UI サンプル</a>を試し、<a href="/ja/cloud/runners/">PC を登録</a>して、<a href="/ja/cloud/jobs/#run">1 回実行して結果を送信</a>します。常駐は不要です。</li>
+    <li><strong>ブラウザーから依頼する。</strong> 自分たちが管理する PC で<a href="/ja/cloud/jobs/#listen">待ち受けを開始</a>し、Cloud でプロファイルを選びます。<a href="/ja/cloud/github/">GitHub をきっかけに自動で依頼</a>することもできます。</li>
+  </ul>
+  <Callout title="共有される情報"><p>UI・Visual のサマリーにはテスト名、件数、ビルド情報、画面ごとの判定などが含まれます。TRX 本体、生ログ、画像は既定では手元に残ります。履歴に画像を添付する場合はローカル出力で実行し、<a href="/ja/cloud/artifacts/#image">確認した画像をサマリーより先に送ります</a>。</p></Callout>
+</DocPage>

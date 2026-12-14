@@ -1,0 +1,37 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { openSettingsTest } from '../../data/ui-examples';
+---
+<DocPage
+  eyebrow="Gua"
+  title="Connect a custom game engine"
+  lead="Write a test that clicks a button by name and checks the next screen in your own engine. Start by connecting an adapter to the game loop and opening Settings from the title screen."
+  description="Connect a custom engine to Gua using C++ or C#, expose a UI frame, test a click with Inspector and C#, and add screenshots and MCP support."
+  section="docs"
+>
+  <h2 id="choose">Choose where to integrate the adapter</h2>
+  <p>An adapter describes the game’s UI to Gua and delivers test actions to the controls. The official adapters handle supported standard controls in <a href="/godot/ui/">Godot 4.7</a> and <a href="/unity/ui/">Unity 6</a>. In a custom engine, integrate the adapter where you can enumerate the controls and dispatch actions.</p>
+  <div class="grid-2">
+    <div class="mini-card"><strong>C / C++</strong><p>Start with the <a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/native/gua-core/include/gua/gua.h">core C API</a> and the <a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/native/gua-runtime/include/gua/runtime.h">runtime C API</a>. The <a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/examples/native-bridge/main.cpp">C++ example</a> registers buttons and updates the screen after a click.</p></div>
+    <div class="mini-card"><strong>C# / .NET</strong><p>Add <a href="/docs/gua-runtime/#install">Gua.Runtime</a> to the game. In the <a href="/docs/gua-runtime/#frame">adapter example</a>, implement <code>ICustomUi</code> using your engine’s own APIs for reading and operating controls.</p></div>
+  </div>
+  <p>If the game already connects but your custom-drawn buttons are missing, start with <a href="/custom-engine/ui/">adapting a custom UI framework</a>.</p>
+
+  <h2 id="loop">Open Settings from the title screen</h2>
+  <ol class="steps">
+    <li><strong>Start the bridge in a development build</strong><p>Create the Gua runtime and start the WebSocket bridge when the game initializes. Note its URL. Release the bridge and runtime when the game exits.</p></li>
+    <li><strong>Publish the UI each frame</strong><p>After layout, publish the current screen as a <a href="/semantic-ui-tree/">Semantic UI Tree</a>. On the title screen, expose a button with ID <code>open-settings</code>, role <code>button</code> and name <code>Open settings</code>.</p></li>
+    <li><strong>Deliver a click to the game</strong><p>On the UI thread, take the request and check that the button is still visible and enabled. Call its normal handler and <a href="/docs/gua-runtime/#actions">return the result for that request</a>.</p></li>
+    <li><strong>Publish the next screen</strong><p>When Settings opens, register its heading with ID <code>settings-ready</code>. Click the button in <a href="/inspector/">Inspector</a> and check that this heading appears in the tree.</p></li>
+  </ol>
+
+  <h2 id="test">Test from a separate C# process</h2>
+  <p>Start the game on the title screen. Add <code>Gua.Testing</code> to a .NET 10 console project and put the following in <code>Program.cs</code>. Replace <code>18765</code> with the port your game is using.</p>
+  <CodeBlock title="Program.cs" lang="C#" code={openSettingsTest} />
+  <p>Run <code>dotnet run</code> with the button already visible. The final line throws if the heading fails to appear before the timeout. If you start the test while the game loads, <a href="/state-and-wait/">wait for the button first</a>.</p>
+
+  <h2 id="extend">Add visual testing or AI coding</h2>
+  <p>For <strong>visual tests</strong>, implement <a href="/docs/gua-runtime/#screenshots">screenshot capture</a> to return a PNG after the game draws the frame. Once the heading appears, <a href="/visual-testing/#checkpoints">compare Settings with a baseline</a>.</p>
+  <p>For <strong>AI coding</strong>, configure the <a href="/mcp/#connect">MCP server</a> with the same bridge URL. Ask your agent to click Open settings and report whether settings-ready becomes visible.</p>
+</DocPage>

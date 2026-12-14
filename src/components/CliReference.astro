@@ -1,0 +1,46 @@
+---
+import type { Locale } from '../data/nav';
+interface Props { locale: Locale }
+const ja = Astro.props.locale === 'ja';
+const base = ja ? '/ja' : '';
+const commands = [
+  ['--version / --help', '/qa/', 'Check the installed CLI or list its commands.', '導入した版またはコマンド一覧を確認する。'],
+  ['schema', '/qa/profiles/#fields', 'Print the JSON Schema bundled with this version.', 'この版に同梱された JSON Schema を表示する。'],
+  ['validate --config FILE', '/qa/profiles/', 'Check the structure and profile options.', '設定ファイルの形式と項目の組み合わせを確認する。'],
+  ['run --ui-project PATH', '/qa/ui-tests/#project', 'Build and run a self-contained UI test project.', '自分で UI を用意するテストプロジェクトをビルドして実行する。'],
+  ['run --config FILE --profile ID', '/qa/ui-tests/#assembly', 'Start the build and test named by the profile.', 'プロファイルに指定したビルドとテストを起動する。'],
+  ['device register / device update', '/qa/profiles/#ios', 'Register or update a physical iOS device on macOS.', 'macOS で iOS 実機を登録・更新する。'],
+  ['baseline approve', '/qa/visual/#approve', 'Approve a reviewed PNG or a checkpoint locally.', '確認済みの PNG またはチェックポイントを手元で承認する。'],
+  ['baseline import', '/cloud/baselines/#import', 'Verify an approval record and PNG before local use.', '承認記録と PNG を検証して手元に取り込む。'],
+  ['cloud-auth store', '/cloud/runners/#store', 'Read a credential from a pipe on Windows or macOS.', 'Windows または macOS でパイプから資格情報を読み取って保存する。'],
+  ['cloud-auth register', '/cloud/runners/#webmcp', 'Request Windows runner registration and wait for approval.', 'Windows から Runner 登録を申請し、承認を待つ。'],
+  ['cloud enable', '/cloud/runners/#enable', 'Configure Cloud output for a new or existing profile.', '新規または既存のプロファイルで Cloud 出力を有効にする。'],
+  ['listen --config FILE', '/cloud/jobs/#listen', 'Advertise profiles and accept jobs until stopped.', 'プロファイルを公開して停止までジョブを受け付ける。'],
+  ['runs send / runs retry', '/cloud/artifacts/#retry', 'Send a local Run or retry a pending summary.', '手元の Run を送るか、未完了のサマリーを再送する。'],
+  ['artifacts send / artifacts retry', '/cloud/artifacts/', 'Send a reviewed file or retry approved transfers.', '確認したファイルを送るか、承認済みの未完了分を再送する。'],
+];
+const codes = [
+  ['0', 'Command succeeded. For a UI or Visual Run, also check transfer.json if sharing.', 'コマンド成功。UI・Visual の共有時は transfer.json も確認します。'],
+  ['1', 'Game or test failure. Inspect result.json for the recorded exit code.', 'ゲームまたはテストの失敗。記録された終了コードは result.json で確認します。'],
+  ['2', 'Invalid arguments, configuration or profile. Check the syntax and run validate.', '引数、設定、プロファイルの誤り。構文を確認して validate を実行します。'],
+  ['3', 'Execution error. Check the build, digest, device, file access and connection.', '実行エラー。ビルド、ハッシュ、端末、ファイルへのアクセス、接続を確認します。'],
+  ['4', 'Interrupted by the user, or registration expired while awaiting approval.', '利用者による中断、または Runner 登録の承認待ち期限切れ。'],
+  ['5', 'Profile timeout. Check the build and launch time against timeoutSeconds.', 'プロファイルの制限時間超過。ビルド・起動時間と timeoutSeconds を確認します。'],
+];
+---
+<h2 id="commands">{ja ? 'コマンドを目的から探す' : 'Find a command'}</h2>
+<p>{ja ? '先頭に ' : 'Start with '}<code>gua-qa</code>{ja
+  ? ' を付けます。FILE は設定ファイル、ID はプロファイル名、PATH はテストプロジェクトです。スラッシュで区切ったものは別々のコマンドです。リンク先で各コマンドの使い方を確認できます。'
+  : '. FILE is the configuration file, ID is a profile name and PATH is the test project. A slash separates alternatives. Follow each link for instructions.'}</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>{ja ? 'コマンド' : 'Command'}</th><th>{ja ? '目的と使い方' : 'Task and instructions'}</th></tr></thead>
+  <tbody>{commands.map(([command, path, en, jp]) => (
+    <tr><td><code>{command}</code></td><td><a href={base + path}>{ja ? jp : en}</a></td></tr>
+  ))}</tbody>
+</table></div>
+<h2 id="exit">{ja ? 'CLI の終了コード' : 'CLI exit codes'}</h2>
+<p>{ja ? 'コマンドの直後に PowerShell では ' : 'Immediately after the command, check '}<code>$LASTEXITCODE</code>{ja ? '、zsh では ' : ' in PowerShell or '}<code>$?</code>{ja ? ' を確認します。' : ' in zsh.'}</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>{ja ? '値' : 'Code'}</th><th>{ja ? '意味と次の確認' : 'Meaning and next check'}</th></tr></thead>
+  <tbody>{codes.map(([code, en, jp]) => <tr><td><code>{code}</code></td><td>{ja ? jp : en}</td></tr>)}</tbody>
+</table></div>

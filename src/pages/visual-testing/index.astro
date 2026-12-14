@@ -1,33 +1,37 @@
 ---
 import DocPage from '../../components/DocPage.astro';
+import VisualExample from '../../components/VisualExample.astro';
+import { checkpointExample } from '../../data/visual-examples';
 import CodeBlock from '../../components/CodeBlock.astro';
 import Callout from '../../components/Callout.astro';
 ---
-<DocPage eyebrow="GUIDE / VISUAL TESTING" title="Visual testing guide" lead="Gua.Testing.Visual compares screenshots from a running game with reviewed PNG baselines to detect overlap, clipping, layout shifts, wrong assets, themes, and other defects that can remain even when semantic controls exist and behave correctly. It provides engine-independent visual regression coverage for the rendering contract that semantic assertions cannot prove." description="Gua.Testing.Visual use cases, baseline workflow, comparison settings, artifacts, masks, variants, and CI." section="visual-testing">
-  <Callout kind="tip" title="Game-engine independent"><p><code>Gua.Testing.Visual</code> consumes an <code>IGuaContext</code> and the PNG in Gua diagnostics, so the same API and baseline workflow applies to Godot, Unity, and custom adapters. Only screenshot capture and legitimate baseline variants differ by engine environment.</p></Callout>
+<DocPage eyebrow="GUIDE / VISUAL TESTING" title="Visual assertions with Gua.Testing.Visual" lead="A button can still respond to clicks when its label is clipped or another control overlaps it. Gua.Testing.Visual compares screenshots from a running game with reviewed PNG baselines to catch layout problems and unintended color changes." description="Choose ExpectScreenshotAsync or GuaVisualAssertions.CompareCheckpointAsync in Gua.Testing.Visual. Compare multiple screens in NUnit, select baselines and interpret each result." section="visual-testing">
+  <p>This guide covers the C# comparison API. To try a local example, <a href="/qa/visual/">compare three Godot screens with Gua QA</a>. To track results across builds, <a href="#cloud">automate visual tests and share results with Gua Cloud</a>.</p>
+  <Callout kind="tip" title="Choose a comparison method"><p>For a single assertion that fails on a mismatch, use <code>ExpectScreenshotAsync</code> to read the PNG from <code>IGuaContext</code> diagnostics. To capture and check several screens together, <a href="#checkpoints">compare checkpoints on one WebSocket connection</a>. Godot, Unity and custom adapters can use either approach when the game provides the corresponding capture support.</p></Callout>
   <h2>When it adds value</h2>
   <div class="table-wrap"><table><thead><tr><th>Use visual comparison for</th><th>Prefer semantic assertions for</th></tr></thead><tbody><tr><td>Clipping, overlap, and layout shifts</td><td>Control existence and visibility</td></tr><tr><td>Wrong textures, fonts, themes, or overlays</td><td>Expected text and values</td></tr><tr><td>Resolution-dependent layout breakage</td><td>State transitions after actions</td></tr></tbody></table></div>
   <Callout kind="tip" title="Use both"><p>Visual comparison complements semantic tests. Add it only to screens where appearance is part of the contract.</p></Callout>
 
-  <figure class="doc-figure"><div class="flow"><span>Stable UI frame<small>optionally wait</small></span><b>→</b><span>Actual PNG<small>from diagnostics</small></span><b>→</b><span>Reviewed baseline<small>name + variant</small></span><b>→</b><span>Pixel comparison<small>threshold + masks</small></span><b>→</b><span>PASS / artifacts<small>review differences</small></span></div><figcaption>Figure 1: The baseline is selected by test name and variant; failures preserve all comparison evidence.</figcaption></figure>
+  <figure class="doc-figure"><div class="flow"><span>Stable UI frame<small>optionally wait</small></span><b>→</b><span>Actual PNG<small>from diagnostics</small></span><b>→</b><span>Reviewed baseline<small>name + variant</small></span><b>→</b><span>Pixel comparison<small>threshold + masks</small></span><b>→</b><span>Result + files<small>review differences</small></span></div><figcaption>The test name and variant select the baseline. Normal comparisons save the actual image and verdict even on a match.</figcaption></figure>
 
   <h2>Install</h2><CodeBlock title="Add the package to a visual test project" lang="powershell" code={`dotnet add package Gua.Testing.Visual`} /><p>Align the game integration and related Gua package versions. See <a href="/docs/dotnet-packages/#versions">version management</a> for recording and pinning the result.</p>
 
-  <h2>Create a baseline deliberately</h2>
-  <CodeBlock title="Allow a local baseline update" lang="powershell" code={`$env:GUA_UPDATE_BASELINES = "1"
+  <h2>Prepare a baseline for ExpectScreenshotAsync</h2>
+  <p>By default, <code>ExpectScreenshotAsync</code> fails if the baseline is missing. Allow it to create a missing image locally for the first run. Existing baselines are preserved.</p>
+  <CodeBlock title="Allow local baseline creation" lang="powershell" code={`$env:GUA_UPDATE_BASELINES = "1"
 dotnet test tests/Game.Visual.Tests/Game.Visual.Tests.csproj
 Remove-Item Env:GUA_UPDATE_BASELINES`} />
   <p>Review the generated PNG and commit it only when it is correct. Never set this variable in an ordinary pull-request job.</p>
 
   <h2>Keep baselines in source control</h2>
-  <p>The comparison below reads from NUnit's test output directory. Add this rule to the test project so committed PNGs under the project-level <code>baselines</code> directory are copied into that output on clean checkouts and CI builds.</p>
+  <p>The comparison below reads from NUnit's test output directory. Add this rule to the test project so committed PNGs under the project-level <code>baselines</code> directory are copied into that output on any developer machine or runner.</p>
   <CodeBlock title="Game.Visual.Tests.csproj" lang="xml" code={`<ItemGroup>
   <None Update="baselines/**/*.png"
         CopyToOutputDirectory="PreserveNewest" />
 </ItemGroup>`} />
   <p>When creating or updating a baseline, review the generated output PNG and copy the approved file back to the project's <code>baselines</code> directory before committing it.</p>
 
-  <h2>Compare in normal test runs</h2>
+  <h2 id="single">Check one screen with ExpectScreenshotAsync</h2>
   <CodeBlock title="Compare the title screen" lang="csharp" code={`using Gua.Testing;
 using Gua.Testing.Visual;
 
@@ -50,9 +54,37 @@ var result = await GuaVisualAssertions.ExpectScreenshotAsync(
     });`} />
   <p><code>WaitForStableSnapshot</code> checks that the semantic UI snapshot stopped changing; it does not inspect pixels or prove that sprite, shader, caret, or transition animations stopped. First wait for an explicit application-ready condition and make animation state deterministic, as above. <code>PixelThreshold</code> tolerates small per-channel differences; <code>MaxDifferentPixelRatio</code> limits how many pixels may differ. Tune them only from known stable renderer noise.</p>
 
-  <h2>Failure evidence</h2>
-  <div class="table-wrap"><table><thead><tr><th>Reason</th><th>Files</th></tr></thead><tbody><tr><td><code>pixel_difference</code></td><td><code>expected.png</code>, <code>actual.png</code>, <code>diff.png</code>, <code>comparison.json</code></td></tr><tr><td><code>baseline_missing</code></td><td><code>actual.png</code>, <code>comparison.json</code></td></tr><tr><td><code>dimension_mismatch</code></td><td><code>expected.png</code>, <code>actual.png</code>, <code>comparison.json</code></td></tr></tbody></table></div>
-  <p>Set <code>ArtifactDirectory</code> to place visual artifacts beside ordinary Gua diagnostics. Dimension mismatches fail without implicit resizing. <code>Gua.Testing.Visual</code> writes data only and never generates HTML; use the <a href="/docs/github-actions/#visual-report">visual-report action</a> to build the static viewer.</p>
+  <h2 id="checkpoints">Compare multiple screens with CompareCheckpointAsync</h2>
+  <p><a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/bindings/dotnet/src/Gua.Testing.Visual/GuaScreenshotComparison.cs#L54-L70"><code>GuaVisualAssertions.<wbr />CompareCheckpointAsync</code></a> captures a new image for each checkpoint while the game keeps running. If the title screen differs from its baseline, you can still open Settings and report both results. This API is available in <a href="/docs/release-1-5-4/#visual">Gua.Testing.Visual 1.5.1 and later</a>.</p>
+  <VisualExample locale="en" checkpoints />
+  <p>Start the game on its title screen with rendering and screenshot capture enabled before running this NUnit test. Replace the bridge URL and UI IDs with your own. Here, <code>open-settings</code> identifies the button and <code>settings-ready</code> identifies a heading that appears when the fade finishes. The test supplies its own checkpoint IDs, <code>title</code> and <code>settings-open</code>.</p>
+  <CodeBlock title="MenuVisualTests.cs" lang="csharp" code={checkpointExample} />
+  <p>Pass the same <code>GuaWebSocketContext</code> to both calls. Each call observes the current session and frame number and accepts only a later frame from that session. A new frame can still show a transition. Wait for a visible sign that the screen is ready with <code>WaitForVisibleAsync</code> before each capture.</p>
+  <h3>Choose a baseline for each screen</h3>
+  <p>When you omit <code>baselinePath</code>, the checkpoint ID and <code>BaselineVariant</code> select a PNG under <code>BaselineDirectory</code>. For the example, place these files in the test project and use the project rule above to copy them to the test output.</p>
+  <CodeBlock title="Game.Visual.Tests" lang="text" code={`baselines/title/windows-godot-640x360.png
+baselines/settings-open/windows-godot-640x360.png`} />
+  <ul>
+    <li>Choose a distinct, nonempty <code>checkpointId</code> for each screen. Use ASCII letters, digits, hyphens and underscores.</li>
+    <li>To select an approved PNG directly, pass <code>baselinePath: approvedPng</code> as the fourth argument, where <code>approvedPng</code> is the path to the file for that screen.</li>
+    <li><code>captureTimeout</code> controls how long the game can take to capture a frame and defaults to five seconds. The example's <code>wait</code> controls the UI wait. Pass <code>cancellationToken</code> to support cancellation.</li>
+  </ul>
+  <Callout kind="warn" title="Checkpoint baselines are read-only"><p>On the first run, inspect the <code>actual.png</code> saved for each <code>BaselineMissing</code> result. Copy only reviewed images to the paths above. The method ignores <code>GUA_UPDATE_BASELINES=1</code> and throws <code>ArgumentException</code> if you set <code>UpdateBaselines = true</code>.</p></Callout>
+
+  <h2 id="outcomes">Read comparison results and saved files</h2>
+  <p>Awaiting <code>CompareCheckpointAsync</code> gives you a <code>ScreenshotCheckpointResult</code>. Its <code>CheckpointId</code> identifies the screen and its <code>Outcome</code> is one of the four <code>ScreenshotComparisonOutcome</code> values below. A difference returns a result, so the example uses <code>Assert.Multiple</code> to check both verdicts after both captures.</p>
+  <div class="table-wrap checkpoint-results"><table>
+    <thead><tr><th>Outcome</th><th>JSON reason</th><th>Meaning and next step</th><th>Saved PNGs</th></tr></thead>
+    <tbody>
+      <tr><td><code>Matched</code></td><td><code>matched</code></td><td>Differences fall within the configured tolerance.</td><td><code>actual.png</code></td></tr>
+      <tr><td><code>BaselineMissing</code></td><td><code>baseline_missing</code></td><td>No baseline was found. Check <code>Comparison.BaselinePath</code>.</td><td><code>actual.png</code></td></tr>
+      <tr><td><code>DimensionMismatch</code></td><td><code>dimension_mismatch</code></td><td>Image sizes differ. Check the resolution and variant. The comparison never resizes images.</td><td><code>expected.png</code>, <code>actual.png</code></td></tr>
+      <tr><td><code>PixelDifference</code></td><td><code>pixel_difference</code></td><td>Differences exceed the tolerance. <a href="/qa/visual/#difference">Compare all three images</a>.</td><td><code>expected.png</code>, <code>actual.png</code>, <code>diff.png</code></td></tr>
+    </tbody>
+  </table></div>
+  <p><code>Comparison.ArtifactPath</code> points to the directory containing the PNGs and <code>comparison.json</code>, which records the reason, dimensions and difference ratio. Set <code>ArtifactDirectory</code> to choose the parent directory.</p>
+  <p>When we changed only the Settings panel color, <code>title</code> returned <code>Matched</code> and <code>settings-open</code> returned <code>PixelDifference</code>. For the latter, <code>Comparison.ComparedPixels</code> was 230,400 and <code>DifferentPixels</code> was 114,996. Missing baselines and mismatched dimensions also report zero different pixels, so check <code>Outcome</code> for the verdict.</p>
+  <p>Connection, capture and file write errors propagate as exceptions. If capture fails, check that the game is rendering and allows screenshots.</p>
 
   <h2>Variants, masks, and stability</h2>
   <div class="table-wrap"><table><thead><tr><th>Option</th><th>Good use</th><th>Avoid</th></tr></thead><tbody><tr><td><code>BaselineVariant</code></td><td>Name legitimate OS, renderer, and resolution differences</td><td>Creating a variant for every failure</td></tr><tr><td><code>Masks</code></td><td>Exclude a clock or truly random avatar</td><td>Masking important UI</td></tr><tr><td><code>WaitForStableSnapshot</code></td><td>Confirm semantic state remains unchanged after an application-ready condition</td><td>Assuming it freezes or detects pixel animation</td></tr></tbody></table></div>
@@ -61,20 +93,12 @@ var result = await GuaVisualAssertions.ExpectScreenshotAsync(
     new GuaMaskRectangle(X: 1710, Y: 24, Width: 180, Height: 48), // clock only
 };`} />
 
-  <h2>CI policy</h2>
-  <CodeBlock title="Upload a browsable pull-request report" lang="yaml" code={`- name: Run visual tests
-  id: visual-tests
-  shell: pwsh
-  env:
-    GUA_VISUAL_VARIANT: windows-unity-mono-1920x1080
-  run: dotnet test tests/Game.Visual.Tests/Game.Visual.Tests.csproj --configuration Release
-
-- name: Upload visual report
-  if: failure()
-  uses: gua-project/gua-tester/visual-report@v3.2
-  with:
-    artifact-path: artifacts/gua
-    test-outcome: failure
-    upload-target: workflow`} />
-  <p>Keep resolution, DPI, fonts, locale, theme, engine version, renderer, and GPU/driver policy deterministic. Separate baseline updates from ordinary CI and require review of the PNG diff.</p>
+  <h2 id="cloud">Run visual tests regularly with Gua Cloud</h2>
+  <p>Use <a href="/cloud/history/#visual">Visual history in Gua Cloud</a> to find the first build where a screen changed. In the demo, look for the change to the purchase confirmation button’s color in the shop.</p>
+  <ol>
+    <li>In a <a href="/qa/visual/">Gua QA visual test</a> profile, set <code>test.type</code> to <code>visual</code>. Use an adapter that navigates to each screen and waits for it to settle. Saving <code>comparison.json</code> from a C# assertion alone does not add a result to Cloud Visual history.</li>
+    <li><a href="/cloud/runners/">Register your test machine as a runner</a>. Keep resolution, DPI, fonts, locale, theme, engine version, renderer, GPU and driver settings consistent.</li>
+    <li>Use a profile that builds from Git to <a href="/cloud/github/">run on a push or a schedule</a>. Cloud output shares the verdict for each screen with the team.</li>
+  </ol>
+  <p>To include images in history, run manually with local output and <a href="/cloud/artifacts/#image">review and send the images before the first summary</a>. Keep baseline updates separate from routine tests. <a href="/cloud/baselines/">Approve and import</a> only changes the team intended.</p>
 </DocPage>
