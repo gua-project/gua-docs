@@ -1,0 +1,63 @@
+---
+import DocPage from './DocPage.astro';
+import { navigation, type Locale } from '../data/nav';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const ja = locale === 'ja';
+const { overview, chapters } = navigation(locale);
+const title = overview[1].label;
+const lead = ja
+  ? 'ゲームへの組み込みから、テストの実行、結果の共有までを章ごとにまとめました。メニューでは製品名やコマンドでページを絞り込めます。'
+  : 'Find instructions for connecting a game, running tests and sharing results. Filter the navigation menu by product name or command.';
+const descriptions: Record<string, string> = ja ? {
+  engines: 'Godot・Unity の公式アダプターを導入するか、独自エンジンや独自 UI のアダプターを実装します。',
+  qa: 'テストを自分の PC で実行し、失敗したケースや画像差分を調べます。',
+  cloud: 'GitHub への push や定期実行でテストを自動化し、失敗の原因や画像差分をチームで確認します。',
+  testing: '操作の完了を待ち、失敗したときに証拠を残し、同じ操作を再現します。',
+  runtime: 'ゲームが公開する UI、読み取り専用のオブジェクト、許可した入力を確認します。',
+  ai: 'AI コーディングでの動作確認と、リリース版を遊ぶ AI プレイヤーの設定を案内します。',
+  api: '実装に使う型、パッケージ、各エンジンの対応範囲を調べます。',
+  releases: 'Gua 本体の変更点と移行手順です。パッケージや Value の例には、参照元を v1.1.0 に固定したものがあります。',
+} : {
+  engines: 'Install the official Godot or Unity adapter, or build an adapter for a custom engine or UI framework.',
+  qa: 'Run tests on your own machine and investigate failed cases and screenshot differences.',
+  cloud: 'Run tests on a GitHub push or a schedule and review failures and visual differences together.',
+  testing: 'Wait for actions to complete, collect evidence and reproduce a failure.',
+  runtime: 'Understand the UI, read-only objects and input actions a game can expose.',
+  ai: 'Verify code changes with an AI coding agent or configure an AI player for a release build.',
+  api: 'Look up packages, types, engine support and integration details.',
+  releases: 'Changes and migration notes for Gua. Some package and Value examples link to the v1.1.0 source.',
+};
+---
+<DocPage eyebrow="Gua Docs" title={title} lead={lead} description={lead} section="docs">
+  <nav class="index-start" aria-label={ja ? '最初に読む' : 'Start here'}>
+    {overview.slice(2).map(page => <a href={page.href}>{page.label} →</a>)}
+  </nav>
+  <div class="chapter-index">
+    {chapters.map(chapter => (
+      <section>
+        <h2 id={chapter.id}>{chapter.label}</h2>
+        <p>{descriptions[chapter.id]}</p>
+        <ul>
+          {chapter.pages.map(page => (
+            <li><a href={page.href}>{page.referenceOnly && <small>{ja ? '補足' : 'Supplement'}</small>}{page.label}</a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <p><a href="https://github.com/gua-project/gua-qa/releases/tag/gua-qa-v1.0.0">{ja ? 'Gua QA 1.0.0 の配布物' : 'Gua QA 1.0.0 downloads'} ↗</a></p>
+</DocPage>
+
+<style>
+  .index-start { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 26px; }
+  .chapter-index { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  section { padding: 20px 24px; background: var(--panel); border-radius: 10px; border: 1px solid var(--line); }
+  .chapter-index h2 { font-size: 21px; padding: 0; margin: 0; }
+  .chapter-index p { font-size: 14px; margin: 8px 0 16px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  .chapter-index a { display: block; font-size: 15px; padding: 4px 0; text-decoration: none; }
+  .chapter-index small { color: var(--muted); margin-right: 8px; }
+  .chapter-index a:hover { text-decoration: underline; }
+</style>

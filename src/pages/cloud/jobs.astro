@@ -1,0 +1,46 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import Callout from '../../components/Callout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="Send results and request jobs"
+  lead="Run tests from a terminal when you are at the machine. Start a listener when you want teammates to request tests from a browser. Both use the configuration on the runner."
+  description="Submit a Gua QA Run, start a Cloud listener, queue a job, and follow its attempts and final test result in Gua Cloud."
+  section="cloud"
+>
+  <h2 id="run">Send one result from your PC</h2>
+  <p>This workflow sends the summary automatically. To include screenshots in history, follow the <a href="/cloud/artifacts/#image">image sharing steps</a> before you start the test.</p>
+  <p>Complete <a href="/cloud/runners/#enable">runner setup</a>. In the directory containing <code>gua-qa.json</code>, check the destination and that <code>desktop</code> uses <code>output</code> set to <code>cloud</code>. The sample configuration is one directory above the sample repository.</p>
+  <CodeBlock title="Gua QA" lang="sh" code="gua-qa run --config ./gua-qa.json --profile desktop" />
+  <p>This creates a new Run, saves the files locally and tries to send the summary. Open its <a href="/qa/results/">Run directory</a>. For the sample, expect one passed case in <code>envelope.json</code> and <code>Submitted</code> in <code>transfer.json</code>. If the transfer failed, <a href="/cloud/artifacts/#retry">retry this Run</a> to keep the same ID.</p>
+  <p>In Cloud, select the project in <strong>Analysis logs</strong> and choose <strong>Refresh history</strong>. Find the Run ID and profile in <strong>Runner history</strong> and open <a href="/cloud/history/#ui">UI results</a>. A command you start locally needs no listener or Job ID.</p>
+  <h2 id="listen">Accept requests from Cloud</h2>
+  <p>Only include profiles that you intend others to run. The listener advertises <strong>every profile in the file</strong>, including local profiles. Put private work in another file. Use Cloud output on the profiles whose results you want to share.</p>
+  <CodeBlock title="Gua QA" lang="sh" code="gua-qa listen --config ./gua-qa.json" />
+  <p>Leave this terminal open. In <strong>Runners and profiles</strong>, select <strong>Refresh status</strong>. After the first poll, check for <strong>Online</strong> and the exact profile ID, such as <code>desktop</code>. Stop with Ctrl+C. Start the same command again after closing the terminal or restarting the PC.</p>
+  <h2 id="request">Request one profile</h2>
+  <ol class="steps">
+    <li>As an admin or developer, open <strong>Runners and profiles → Run → Run a single profile</strong>. Choose the target runner, profile and, only if needed, a required capability.</li>
+    <li>Enter the GitHub repository as <code>owner/repository</code> and the full commit SHA. For an unchanged copy of the sample use <code>gua-project/gua-qa</code> and the output of <code>git -C ./gua-qa rev-parse HEAD</code> from the configuration directory.</li>
+    <li>Select <strong>Request run</strong> and keep the Job ID. If the response is lost, retry in the same tab with unchanged fields to reuse the request ID.</li>
+    <li>Open <strong>Analysis logs → Runner history → Find by job ID</strong>. Enter the Job ID, check the attempt and open its Run. Even a result without a source commit, such as the official sample, records the Job ID and Attempt ID for a Cloud request.</li>
+  </ol>
+  <Callout title="Which build will run?"><p>The profile on the PC selects the actual build. Typing a SHA in the form does not check it out. If the Run reports <code>commitSha</code>, Cloud only accepts a match with the request. Enter the commit of the build you will actually run. Use <a href="/cloud/github/">GitHub triggers</a> to request a build of an event’s revision.</p></Callout>
+  <h2 id="status">Follow a job and its attempts</h2>
+  <p>A Job is one request. An Attempt is one assignment to a runner. A Run contains the test result. An error before the test starts can leave an Attempt without a Run.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Job status</th><th>What to check</th></tr></thead>
+    <tbody>
+      <tr><td>Queued / Awaiting retry</td><td>Check the selected runner is online, idle and still offers the profile and capabilities. A request pinned to one runner waits for it.</td></tr>
+      <tr><td>Running</td><td>The runner holds the current assignment. Check the start time and the machine’s terminal.</td></tr>
+      <tr><td>Completed / Aborted</td><td>Check the exit code and the Run for pass or failure. For an aborted attempt, inspect the reason, such as a build mismatch, before requesting another job.</td></tr>
+      <tr><td>Attempt limit reached</td><td>Three assignments expired or encountered a retryable error. Restore the device or connection before making a new request.</td></tr>
+      <tr><td>Canceled</td><td>An admin or developer canceled the job. Cloud stops assigning work immediately. The machine may take until its next heartbeat or timeout to stop.</td></tr>
+    </tbody>
+  </table></div>
+  <h2 id="suite">Test several screens</h2>
+  <p>With <strong>Gua QA 1.0.0</strong>, use a <a href="/qa/visual/">Visual scenario</a> with checkpoints to visit several screens in one game session. Request that profile through <strong>Run a single profile</strong>. If you have a separate profile for each screen, request them individually.</p>
+  <p>Cloud’s <strong>Run a visual suite</strong> groups separate jobs for one build SHA-256 and commit. It requires a runner that accepts suite assignments. The <code>listen</code> command in Gua QA 1.0.0 rejects that format with <code>ProfileRejected</code>.</p>
+</DocPage>

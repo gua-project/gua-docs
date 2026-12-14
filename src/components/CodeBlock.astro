@@ -1,8 +1,48 @@
 ---
 interface Props { title?: string; lang?: string; code: string; }
 const { title, lang = 'text', code } = Astro.props;
+const ja = Astro.url.pathname.startsWith('/ja/');
 ---
 <figure class="code-block">
-  <figcaption><span class="traffic"><i></i><i></i><i></i></span><span>{title ?? lang}</span><small>{lang}</small></figcaption>
+  <figcaption>
+    <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span>{title ?? lang}</span>
+    <small>{lang}</small>
+    <button type="button" hidden aria-live="polite" title={ja ? 'コードをコピー' : 'Copy code'}>{ja ? 'コピー' : 'Copy'}</button>
+  </figcaption>
   <pre><code>{code}</code></pre>
 </figure>
+
+<script>
+  if (navigator.clipboard?.writeText) {
+    const ja = document.documentElement.lang === 'ja';
+    for (const button of document.querySelectorAll<HTMLButtonElement>('.code-block figcaption button')) {
+      const code = button.closest('figure')?.querySelector('pre code');
+      if (!code) continue;
+      const label = button.textContent;
+      let reset: number;
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        window.clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(code.textContent ?? '');
+          button.textContent = ja ? 'コピー済み' : 'Copied';
+        } catch {
+          button.textContent = ja ? '手動でコピー' : 'Copy manually';
+        }
+        reset = window.setTimeout(() => { button.textContent = label; }, 2200);
+      });
+    }
+  }
+</script>
+
+<style>
+  small { flex: none; }
+  button {
+    flex: none; padding: 4px 9px; border: 1px solid #3a4759; border-radius: 6px;
+    background: #1b2532; font: 500 12px/1.5 'Noto Sans JP', sans-serif; color: #c9d6e5; cursor: pointer;
+  }
+  button:hover { color: var(--mint); border-color: var(--mint); }
+  @media (max-width: 540px) { .code-block .traffic { display: none; } }
+  @media (max-width: 400px) { small { display: none; } button { margin-left: auto; } }
+</style>

@@ -5,7 +5,8 @@
   "packageManager": "bun@1.4.5",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro check && astro build && bun run check:pages",
+    "check:pages": "bun run scripts/check-pages.ts",
     "preview": "astro preview",
     "check": "astro check",
     "test": "bun test"

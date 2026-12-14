@@ -1,0 +1,42 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import VisualExample from '../../../components/VisualExample.astro';
+import { examples } from '../../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua QA"
+  title="Gua QA で画面を比較する"
+  lead="Godot のゲームを 1 回起動して 3 画面を確認します。初回の画像を見て基準を決めたら、1 画面だけ色を変えて差分を検出してみましょう。"
+  description="Gua QA と Godot 4.7 の SettingsVisual で、基準画像の承認、画面ごとの画像比較、描画や撮影に失敗したときの見分け方を試します。"
+  section="qa"
+>
+  <h2 id="setup">1. サンプルで 3 画面を撮影する</h2>
+  <p>画面を描画できるデスクトップ環境、PowerShell 7、.NET 10 SDK、<a href="/ja/qa/#sample">Gua QA 1.0.0 の CLI とサンプルリポジトリ</a>を用意します。リポジトリ直下から <code>cd ..</code> で 1 つ上に移動し、<code>gua-qa/</code> が見える場所で作業します。<code>settings-demo/</code> は未作成の状態で始めます。</p>
+  <p><a href="https://godotengine.org/download/archive/4.7-stable/">Godot 4.7</a> を用意し、サンプルに合わせて <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.0">Gua 1.5.0 の配布物</a>から <code>gua-godot-addon-v1.5.0.zip</code> を展開します。次のエディターと <code>addons/gua</code> のパスを書き換えてください。Windows では Godot 本体の実行ファイルを指定します。<code>_console.exe</code> は別プロセスを起動するため、この例には使えません。</p>
+  <CodeBlock title="PowerShell 7 · Windows" lang="powershell" code={examples.visual} />
+  <p>以降も同じターミナルを使います。<a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/examples/SettingsVisual/Program.cs">アダプター</a>が設定画面を開き、フェードが終わって見出しが表示されるのを待ち、ゲームを開始してポーズします。新しい保存先での初回は終了コード <code>1</code> で、次の順に <strong>3 件</strong>の結果が出ます。</p>
+  <CodeBlock title="初回の結果" code={'title: failed (baseline_missing)\nsettings-open: failed (baseline_missing)\npause-menu: failed (baseline_missing)'} />
+  <p>同じシーンで <a href="/ja/qa/ui-tests/#godot-example">UI テストの例</a>を試す場合は、ここまでで準備完了です。</p>
+  <h2 id="approve">2. 画像を 1 枚ずつ確認してローカルで承認する</h2>
+  <p>表示された <code>result.json</code> のあるフォルダーを入力します。出力されるパスはそのフォルダーが起点です。各 <code>actual.png</code> を開き、シーン、文字、640 × 360 の寸法を確認します。別の表示が重なったり、画面遷移の途中で撮れたりしていないかも見てください。</p>
+  <CodeBlock title="3 枚の保存先を調べる" lang="powershell" code={examples.images} />
+  <p>確認した画像だけを承認します。次の例は <code>settings-open</code> 用です。残りも画像を確認したうえで、<code>$id</code> を <code>title</code>、<code>pause-menu</code> に変えてそれぞれ実行します。記録された SHA-256 と画像が一致しなければ承認は止まります。</p>
+  <CodeBlock title="チェックポイントごとに承認" lang="powershell" code={examples.approve} />
+  <p><code>gua-qa run --config $config --profile desktop</code> を再実行します。3 件とも <code>matched</code>、終了コード <code>0</code> になれば成功です。承認済みの版は <code>stateDirectory/baselines/</code> に残ります。画面 ID、環境名、寸法が変われば別の基準になります。</p>
+  <h2 id="difference">3. 設定画面の色だけを変える</h2>
+  <p>サンプル用の引数 <code>--changed</code> を加えた設定を別ファイルに作ります。保存先と承認済みの画像は同じものを使います。</p>
+  <CodeBlock title="PowerShell 7" lang="powershell" code={examples.visualChange} />
+  <VisualExample locale="ja" />
+  <p>順番に <code>matched</code>、<code>pixel_difference</code>、<code>matched</code> となり、Run 全体は終了コード <code>1</code> で失敗します。この例では 230,400 画素のうち 114,996 画素が変わりました。画素数は環境で変わることがあります。元の設定を再実行すれば、変更前の状態も確認できます。</p>
+  <h2 id="diagnose">画像の差分か、テスト中のエラーかを見分ける</h2>
+  <ul>
+    <li><code>baseline_missing</code> または <code>dimension_mismatch</code> のときは、新しく承認する前に環境名、画面 ID、解像度を確認します。</li>
+    <li><code>pixel_difference</code> なら基準画像、実画像、差分画像を見比べます。意図しない変更はゲームを修正します。意図した変更ならレビューしてから基準を更新します。</li>
+    <li><code>unreachable</code> は画面に到達できなかったこと、<code>capture_failed</code> は撮影に失敗したことを示します。後続の画面は <code>not_run</code> になるので、最初に失敗した手順から調べます。</li>
+  </ul>
+  <p>自分のアダプターでは、単画面なら <code>test.baseline</code>、複数画面なら一意の ID を順番に並べた <code>test.scenario</code> を使います。画面遷移と待機条件はアダプター側に書きます。C# テストから直接比較する場合は、Gua.Testing.Visual 1.5.1 以降を使った<a href="/ja/visual-testing/#checkpoints">複数画面の比較例</a>を参照してください。</p>
+  <h2 id="cloud">Gua Cloud で画面ごとの結果を共有する</h2>
+  <p>先ほどの設定画面の結果を共有するには、<a href="/ja/cloud/runners/">Runner を登録</a>します。まだサマリーを送っていないローカルの Run なら、<a href="/ja/cloud/artifacts/#image">確認した画像を先に送り、続けてサマリーを送信</a>できます。<a href="/ja/cloud/history/#visual">Visual 履歴</a>で該当の Run を開き、意図した変更だけを<a href="/ja/cloud/baselines/">新しい基準として承認</a>します。</p>
+  <p>サンプルの <code>existing</code> はビルド済みのゲームを使います。自分のゲームで比較を続けるには、<a href="/ja/qa/profiles/#source">指定したコミットをビルドできるプロファイル</a>を用意し、<a href="/ja/cloud/github/">GitHub 連携や定期実行を設定</a>します。Cloud 出力で自動送信されるサマリーには、画面ごとの判定が含まれます。</p>
+</DocPage>

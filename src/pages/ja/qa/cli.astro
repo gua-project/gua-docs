@@ -1,0 +1,14 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import CliReference from '../../../components/CliReference.astro';
+---
+<DocPage
+  eyebrow="Gua QA"
+  title="Gua QA の CLI と終了コード"
+  lead="手元のバージョンで使える構文は gua-qa --help で確認できます。このページは 1.0.0 のコマンドを扱います。"
+  description="Gua QA CLI のローカル実行・画像比較・Cloud 送信・Runner 登録コマンドと終了コード 0～5 の一覧です。"
+  section="qa"
+>
+  <CliReference locale="ja" />
+  <p>アダプターに渡される環境変数、ファイル形式、構文の詳細は <a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/docs/cli.md">1.0.0 の CLI リファレンス</a>にあります。テストが通っても結果が見つからないときは <a href="/ja/qa/results/#transfer">transfer.json</a> を確認します。</p>
+</DocPage>

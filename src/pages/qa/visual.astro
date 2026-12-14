@@ -1,0 +1,42 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import VisualExample from '../../components/VisualExample.astro';
+import { examples } from '../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua QA"
+  title="Compare screenshots with Gua QA"
+  lead="Run a Godot game once and check three screens. Review the first captures, save local baselines, then change one screen to see what the comparison detects."
+  description="Run SettingsVisual with Gua QA and Godot 4.7, approve individual checkpoints, and interpret baseline_missing, pixel_difference and capture errors."
+  section="qa"
+>
+  <h2 id="setup">1. Prepare the sample and capture three screens</h2>
+  <p>Use a desktop with rendering available, PowerShell 7, the .NET 10 SDK and <a href="/qa/#sample">the Gua QA 1.0.0 CLI and sample repository</a>. From the repository root, run <code>cd ..</code> so the current folder contains <code>gua-qa/</code>. Use a new <code>settings-demo/</code> directory.</p>
+  <p>Install <a href="https://godotengine.org/download/archive/4.7-stable/">Godot 4.7</a>. Extract <code>gua-godot-addon-v1.5.0.zip</code> from the <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.0">Gua 1.5.0 release</a> to match the sample. Adjust the editor and <code>addons/gua</code> paths. On Windows use the engine executable itself. The <code>_console.exe</code> launcher creates a separate process.</p>
+  <CodeBlock title="PowerShell 7 · Windows" lang="powershell" code={examples.visual} />
+  <p>Keep the same terminal for the following commands. The <a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/examples/SettingsVisual/Program.cs">adapter</a> opens Settings, waits for the fade and heading, starts the game and pauses it. For a fresh state directory, expect exit code <code>1</code> and <strong>three</strong> results in this order.</p>
+  <CodeBlock title="First run" code={'title: failed (baseline_missing)\nsettings-open: failed (baseline_missing)\npause-menu: failed (baseline_missing)'} />
+  <p>To use the same scene for <a href="/qa/ui-tests/#godot-example">the UI test example</a>, you can stop here.</p>
+  <h2 id="approve">2. Review each image and approve it locally</h2>
+  <p>Enter the folder containing the printed <code>result.json</code>. The paths below start there. Open each <code>actual.png</code> and confirm the scene, text and 640 × 360 size. Check that no overlay or unfinished transition obscures the game.</p>
+  <CodeBlock title="Locate the three images" lang="powershell" code={examples.images} />
+  <p>Only approve the image you reviewed. The following command selects <code>settings-open</code>. After reviewing the others, repeat the block with <code>title</code> and <code>pause-menu</code>. A mismatch with the recorded SHA-256 stops approval.</p>
+  <CodeBlock title="One approval per checkpoint" lang="powershell" code={examples.approve} />
+  <p>Rerun <code>gua-qa run --config $config --profile desktop</code>. All three results should be <code>matched</code> and the exit code should be <code>0</code>. Local versions live in <code>stateDirectory/baselines/</code>. Changing the screen ID, environment or dimensions selects a different baseline.</p>
+  <h2 id="difference">3. Change only the Settings panel</h2>
+  <p>Make a separate configuration that passes the sample's <code>--changed</code> argument. It uses the same state directory and approved images.</p>
+  <CodeBlock title="PowerShell 7" lang="powershell" code={examples.visualChange} />
+  <VisualExample locale="en" />
+  <p>The expected sequence is <code>matched</code>, <code>pixel_difference</code>, <code>matched</code>. The Run fails with exit code <code>1</code>. In this example, 114,996 of 230,400 pixels changed. Your count can vary. Rerun the original profile to check the unchanged game.</p>
+  <h2 id="diagnose">Is it a difference or a test error?</h2>
+  <ul>
+    <li><code>baseline_missing</code> or <code>dimension_mismatch</code> — check the environment, screen ID and resolution before approving a new image.</li>
+    <li><code>pixel_difference</code> — inspect the expected, actual and diff PNGs. Correct an unintended change in the game. Review intentional changes before replacing the baseline.</li>
+    <li><code>unreachable</code> means the test never reached the screen. <code>capture_failed</code> means the capture step failed. Later screens become <code>not_run</code>. Fix the first failing step.</li>
+  </ul>
+  <p>For your own adapter, use <code>test.baseline</code> for one screen or <code>test.scenario</code> for an ordered list of unique checkpoints. The adapter owns navigation and waits. To compare screens directly from a C# test, see the <a href="/visual-testing/#checkpoints">multi-screen example</a> for Gua.Testing.Visual 1.5.1 or later.</p>
+  <h2 id="cloud">Share results for each screen in Gua Cloud</h2>
+  <p>To share the Settings example, <a href="/cloud/runners/">register a runner</a>. If the local Run has not sent its first summary yet, <a href="/cloud/artifacts/#image">send the reviewed images first and then the summary</a>. Open the Run in <a href="/cloud/history/#visual">Visual history</a> and <a href="/cloud/baselines/">approve a new baseline</a> only for an intentional change.</p>
+  <p>For recurring comparisons of your own game, switch from the sample’s <code>existing</code> source to <a href="/qa/profiles/#source">a profile that builds from Git</a>. <a href="/cloud/github/">Set up GitHub triggers or a schedule</a>. Cloud output automatically sends a summary with the verdicts.</p>
+</DocPage>

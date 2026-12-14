@@ -1,0 +1,38 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="メンバー・権限・利用枠"
+  lead="組織は、チームのメンバー、プロジェクト、利用枠をまとめる単位です。招待の前に、どのゲームの結果まで共有してよいかを確認します。"
+  description="Gua Cloud の招待用アカウント ID、閲覧者・開発者・管理者の違い、組織で共有する月間 Run 数と保存容量、通知設定を説明します。"
+  section="cloud"
+>
+  <h2 id="invite">メンバーを招待する</h2>
+  <ol class="steps">
+    <li>招待を受ける人が<a href="/ja/cloud/#project">Gua Cloud にログイン</a>し、<strong>「会員ページ」</strong>の<strong>「招待用のアカウント ID」</strong>を組織の管理者に伝えます。</li>
+    <li>管理者は<strong>「組織・メンバー管理」</strong>で組織を確認し、<strong>「メンバーを招待」</strong>で ID と権限を指定して<strong>「招待を送信」</strong>を押します。</li>
+    <li>招待を受ける人が<strong>「届いた招待」</strong>で組織と権限を確認し、7 日以内に<strong>「招待を受ける」</strong>を選びます。管理者は招待の取り消しと再発行ができます。</li>
+  </ol>
+  <h2 id="roles">権限を選ぶ</h2>
+  <p>メンバーは組織内の各プロジェクトを閲覧できます。結果を共有する範囲をチームごとに分けたい場合は、組織を分けます。</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>権限</th><th>できること</th></tr></thead>
+    <tbody>
+      <tr><td>閲覧者</td><td>プロジェクトの情報、<a href="/ja/cloud/history/">実行結果</a>、共有された成果物を確認します。</td></tr>
+      <tr><td>開発者</td><td>閲覧に加え、<a href="/ja/cloud/jobs/">ジョブの依頼・キャンセル</a>と<a href="/ja/cloud/baselines/">基準画像の承認</a>ができます。</td></tr>
+      <tr><td>管理者</td><td>開発者の操作に加え、メンバーと権限、プロジェクト、Runner の登録と資格情報、<a href="/ja/cloud/github/">GitHub 連携</a>、組織のプランを管理できます。</td></tr>
+    </tbody>
+  </table></div>
+  <p>結果を確認するだけの人には閲覧者を選びます。PC を使わなくなったら待ち受けと自動起動を止め、Runner の登録を失効させます。最後の管理者が抜ける前に管理権限を引き継いでください。</p>
+  <h2 id="usage">利用枠と保存期間を確認する</h2>
+  <p>組織の<strong>「利用状況と契約」</strong>を開くと、現在のプラン、残りの Run 件数、予約中・使用済みの保存容量、種類ごとの保持期間を確認できます。利用枠は組織内の全プロジェクトで共有します。</p>
+  <ul>
+    <li><strong>Run 件数。</strong>同じプロジェクトで新しい Run ID が初めて受理されたときに 1 件を使います。テストが失敗した場合も含みます。1 回の実行にテスト 20 件と添付 3 枚があっても 1 Run です。手元だけの実行、登録が拒否された場合、同じ Run の再送では件数は増えません。</li>
+    <li><strong>月の切り替わり。</strong>毎月 1 日の日本時間 0 時に件数がリセットされます。初回の受理時刻で対象の月が決まります。契約更新日は別に確認します。履歴を削除してもその月の残り件数は増えません。</li>
+    <li><strong>保存容量。</strong>添付ファイルは容量を使い、月が替わっても使用量は持ち越されます。PNG や MP4 はサマリーより先に期限が切れることがあります。承認中の基準画像は保持され、保存容量に含まれます。手元に取り込んだコピーは PC の容量を使います。</li>
+  </ul>
+  <p>上限に達して送信できないときは<a href="/ja/qa/results/">手元の結果</a>を残します。どの枠に達したか確認し、空きができたら<a href="/ja/cloud/artifacts/#retry">同じ結果を再送</a>します。テストをやり直すと新しい Run ID が作られます。</p>
+  <h2 id="notifications">通知を設定する</h2>
+  <p>ログイン通知と IP 変更通知は「会員ページ」で個人ごとに設定します。Playtest のイベントを通知する連携では、管理者が<strong>「プロジェクト」→「Webhook 通知先」</strong>から Discord または Slack の Incoming Webhook をプロジェクトごとに 1 つ設定できます。URL は非公開で保管します。Gua QA の結果は「分析ログ」で確認します。</p>
+</DocPage>

@@ -1,0 +1,45 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { buttonFrame } from '../../data/ui-examples';
+---
+<DocPage
+  eyebrow="Gua"
+  title="Adapt a custom UI framework"
+  lead="If a custom-drawn button is missing from Inspector, map the widget to a Gua node. Use an Open settings button to work out which properties to read and how to deliver a click."
+  description="Expose a custom UI button in the Semantic UI Tree with C#. Choose its ID, role, label, bounds and state, then verify a click and screen transition."
+  section="docs"
+>
+  <h2 id="source">Choose where to read the controls</h2>
+  <p>If your framework maintains a widget tree, traverse it after layout. If you call a drawing function to create a button each frame, collect its properties at that call. See the <a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/examples/cpp-imgui/README.md">C++ ImGui example</a>.</p>
+  <p>Keep standard controls that the Godot or Unity adapter already collects. Registering the same button twice makes a lookup by role and name ambiguous.</p>
+
+  <h2 id="map">Map one button to one node</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Property</th><th>Example</th><th>What to use</th></tr></thead>
+    <tbody>
+      <tr><td>ID</td><td><code>open-settings</code></td><td>A unique identifier on the screen that stays with the button across layout and language changes.</td></tr>
+      <tr><td>Role and name</td><td><code>button</code> / <code>Open settings</code></td><td>The type of control and the name the player recognizes. The name may change with the language.</td></tr>
+      <tr><td>Bounds</td><td><code>220, 156, 200, 48</code></td><td>After scaling, report X, Y, width and height in physical pixels from the top left of the viewport.</td></tr>
+      <tr><td>State</td><td><code>visible</code> / <code>enabled</code></td><td>Read whether the player can see and operate the control, accounting for its parents.</td></tr>
+    </tbody>
+  </table></div>
+  <p>For input fields, keep passwords and tokens out of <code>Text</code>, <code>Value</code>, labels and any other exposed properties.</p>
+
+  <h2 id="frame">Publish a single frame in C#</h2>
+  <p>Create a console project with the .NET 10 SDK. Use fixed widget properties to see what appears in the <a href="/semantic-ui-tree/">Semantic UI Tree</a>.</p>
+  <CodeBlock title="Gua.Runtime" lang="sh" code={`dotnet new console -n ButtonFrame -f net10.0
+cd ButtonFrame
+dotnet add package Gua.Runtime --version 1.5.4`} />
+  <p>Replace <code>Program.cs</code> with this code and run <code>dotnet run</code>.</p>
+  <CodeBlock title="Program.cs" lang="C#" code={buttonFrame} />
+  <p>Check that <code>screen</code> is <code>title</code> and <code>nodes</code> contains exactly one <code>open-settings</code> entry. This program prints the JSON and exits. In a running game, reuse the runtime and register the current set of controls every frame.</p>
+
+  <h2 id="click">Deliver a click to the actual button</h2>
+  <ol>
+    <li><a href="/docs/gua-runtime/#frame">Consume the request in the game loop</a> and look up the current widget by ID. If the screen has changed or the button is disabled, return a failure with the reason.</li>
+    <li>If the button is actionable, invoke the same handler a player would trigger. <a href="/docs/gua-runtime/#actions">Return a result once for each request you consume</a>.</li>
+    <li>When Settings opens, expose its heading as <code>settings-ready</code>. Use the <a href="/custom-engine/#test">C# test</a> to click the button and verify that the heading appears.</li>
+  </ol>
+  <p>For read-only observations beyond the menu, register selected game objects in the <a href="/world-object-tree/">World Object Tree</a>. Movement and jumping use separately authorized <a href="/game-input/">game input</a>.</p>
+</DocPage>

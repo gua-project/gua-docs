@@ -1,0 +1,40 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import Callout from '../../components/Callout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { examples } from '../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="Review and import a baseline"
+  lead="An approved baseline is the image the team expects for one screen, environment and resolution. Check the actual image and its origin before changing future comparisons."
+  description="Approve a Gua Cloud Visual baseline, import approval.json and baseline.png into Gua QA, and choose a comparison branch for a pull request."
+  section="cloud"
+>
+  <h2 id="review">Review the current screen</h2>
+  <p>Start a manual <a href="/qa/visual/">Visual Run</a> with local output in your own project. <a href="/cloud/artifacts/#image">Send its actual PNG before the first summary submission</a>. For the sample, use the original settings screen. If the changed color was accidental, correct the game and run it again. Approving the changed image would make that color the new expectation.</p>
+  <ol class="steps">
+    <li>As an admin or developer, open <strong>Analysis logs → Visual</strong>. Choose the build and open <strong>Run details</strong>. For unassigned files, find the artifact ID you recorded when sending <code>actual.png</code>. On that image, select <strong>Review and approve this image as a baseline</strong>.</li>
+    <li>Check the pixels, dimensions, Run ID, artifact ID, SHA-256 and source commit if recorded. Use the screenshot of the game itself. The diff only highlights changes.</li>
+    <li>Match the baseline name and environment to the profile. For a scenario, use the checkpoint ID, such as <code>settings-open</code>, and copy <code>environment</code> from <code>test.scenario</code>. The sample uses 640 × 360. The environment depends on the machine.</li>
+    <li>For branch-specific comparisons, confirm the destination branch, such as <code>main</code> or <code>release/1.x</code>. Leave the field blank only for an unscoped baseline. Select <strong>Approve as baseline</strong> and check the returned branch and IDs.</li>
+  </ol>
+  <p>Uploading a new image leaves the approval unchanged until someone reviews and approves it. A new approval applies to future comparisons. Previous results keep the verdict and digest recorded at execution.</p>
+  <h2 id="import">Use the approval on a local machine</h2>
+  <p>From the same project, use <strong>Download current approval record</strong> and <strong>Download approved PNG</strong>. Check that both files came from your trusted Cloud site and the intended approval. Save them as <code>approval.json</code> and <code>baseline.png</code> beside the target <code>gua-qa.json</code>.</p>
+  <p>For the settings sample, work in <code>settings-demo/</code>. Configure the <a href="/cloud/runners/#enable">same Cloud project</a>. Check the output mode before running. Use <code>local</code> to keep the new result on this PC. Match <code>baselineBranch</code> to the approval if you set one.</p>
+  <CodeBlock title="settings-open" lang="sh" code={examples.import} />
+  <p>The CLI checks the project, name, environment and dimensions against the profile, then verifies the PNG size and SHA-256. Check <code>baselineSha256</code> on the matching checkpoint in <code>envelope.json</code>. With a fresh cache and only this image imported, <code>settings-open</code> can match while the other two screens report <code>baseline_missing</code>. Repeat with the corresponding files and checkpoint ID for each remaining screen. Omit <code>--checkpoint</code> for a single-image test.</p>
+  <Callout title="Which copy will be used?"><p>Imported images are cached locally for offline comparison. Import the new approval when a teammate changes the baseline. A version pinned with <code>sha256</code> in your profile takes precedence. For an individual baseline on just this PC, see <a href="/qa/visual/#approve">local approval</a>.</p></Callout>
+  <h2 id="branch">Compare a pull request against its target</h2>
+  <p>A <a href="/cloud/github/">pull request job</a> builds the requested revision and uses baselines for the merge target. A PR targeting <code>main</code> and one targeting <code>release/1.x</code> can use different images. Cloud pins the versions when the job is first assigned to a runner. Retries use the same versions, including the absence of an approval.</p>
+  <p><strong>PR jobs and automatic branch baseline downloads require a recorded 40-character source commit SHA.</strong> Use a Run that records <code>commitSha</code> for the actual build on the target branch. Approve it before the first assignment. The Settings sample omits the commit by default, so use the file import above on another PC.</p>
+  <p>For a manual check, set <code>baselineBranch</code> on <code>test.scenario</code> or <code>test.baseline</code> to the short branch name. The CLI uses an available local version first and can request the missing version with a configured Cloud connection. It never substitutes another branch’s baseline.</p>
+  <h2 id="missing">When a baseline cannot be used</h2>
+  <p>Read <code>visualCheckpoints[].baselineFailure</code> in <code>envelope.json</code>. Look for a local <code>actual.png</code> even if the comparison could not run.</p>
+  <ul>
+    <li><code>unapproved</code> — Review the image for this branch, checkpoint, environment and size. Approve it if correct and start a new job.</li>
+    <li><code>fetch_failed</code> — Check the connection, credential and availability of the pinned version.</li>
+    <li><code>verification_failed</code> — Check the approval record, branch, artifact ID, source commit, dimensions and digest together. Get a matching pair of files from Cloud.</li>
+  </ul>
+</DocPage>

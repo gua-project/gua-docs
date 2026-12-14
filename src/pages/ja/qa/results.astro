@@ -1,0 +1,34 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import { examples } from '../../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua QA"
+  title="ローカルのテスト結果を読む"
+  lead="CLI が表示した保存先を開き、各ファイルの Run ID を照合します。テストの合否と Cloud への転送は、それぞれの記録で確認できます。"
+  description="Gua QA の result.json、envelope.json、ui.trx、transfer.json を使って、失敗した UI テストや画像比較の結果を調べます。"
+  section="qa"
+>
+  <h2 id="find">対象の Run を探す</h2>
+  <p><code>--ui-project</code> では作業フォルダーの <code>artifacts/gua-qa/runs/&lt;runId&gt;/</code>、プロファイルでは <code>&lt;stateDirectory&gt;/runs/&lt;runId&gt;/</code> に結果が残ります。次の入力欄に <code>result.json</code> があるフォルダーのパスを入れてください。レポート作成前にビルドや起動が止まった場合は、ターミナルの出力と <a href="/ja/qa/cli/#exit">CLI の終了コード</a>から調べます。</p>
+  <CodeBlock title="PowerShell 7 で完了した Run を確認" lang="powershell" code={examples.inspect} />
+  <div class="table-wrap"><table>
+    <thead><tr><th>ファイル</th><th>確認する内容</th></tr></thead>
+    <tbody>
+      <tr><td><code>result.json</code></td><td>今回の <code>runId</code>、<code>profileId</code>、<code>testType</code>、実行ファイルの <code>sha256</code>、テストの <code>exitCode</code>。</td></tr>
+      <tr><td><code>envelope.json</code></td><td>合否を表す <code>status</code>、環境、時刻、ケース内訳やチェックポイント、成果物のパスとハッシュ。Cloud ジョブでは <code>jobId</code> と <code>attemptId</code> も残ります。</td></tr>
+      <tr><td><code>ui.trx</code></td><td>VSTest の各ケースと失敗理由。エラー、候補の UI、スタックトレースを手元で確認できます。</td></tr>
+      <tr><td><code>transfer.json</code></td><td>Cloud への結果サマリーの転送状態。添付ファイルの転送とは別に記録されます。</td></tr>
+    </tbody>
+  </table></div>
+  <h2 id="ui">失敗した UI テストを調べる</h2>
+  <p><a href="/ja/qa/#check">期待値を変更したサンプル</a>では、<code>uiCases</code> は合格 0 件、失敗 1 件、スキップ 0 件です。<code>ui.trx</code> で <code>PlayButtonOpensLoadingScreen</code> を探します。期待した文字は <code>Ready</code> で、候補として出た <code>status</code> の表示は <code>Loading...</code> です。この例ではクリック自体は成功しています。期待値を変更する前に、仕様上どちらが正しいかを確認します。</p>
+  <p>UI テスト DLL を直接実行する場合、TRX がないときや中断されたとき、実行件数が 0 件のときも失敗になります。内訳を取得できた場合は全件数と先頭 256 件までの失敗名を記録し、取得できた範囲でファイル名と行番号も残します。内訳が空なら、先に Run の合否と TRX を確認します。</p>
+  <h2 id="visual">画面ごとの判定を順に追う</h2>
+  <p>複数画面の <a href="/ja/qa/visual/">Visual テスト</a>では、まず <code>visualCheckpoints</code> に予定した ID が順番どおりの件数だけあるか確認します。差分画素数より先に <code>reason</code> を読みます。基準画像がない場合も、比較できないため差分画素数が 0 になり得ます。成果物のパスは Run フォルダーが起点です。</p>
+  <h2 id="transfer">転送結果を別に確認する</h2>
+  <p><code>LocalOnly</code> はローカル保存のみです。<code>Pending</code> は転送中、<code>Submitted</code> は受理済み、<code>Failed</code> は転送失敗を表します。テストに合格しても転送に失敗することがあります。Run フォルダーと送信待ちの記録を残し、同じ ID で<a href="/ja/cloud/artifacts/#retry">再送</a>してください。テストを実行し直すと別の結果が作られます。</p>
+  <h2 id="share">テスト結果をチームで共有する</h2>
+  <p><a href="/ja/cloud/artifacts/">Gua Cloud に結果を送る</a>と、ほかのメンバーも同じ Run を開いて失敗したテストや画面ごとの判定を確認できます。画像を添付する場合は、<a href="/ja/cloud/artifacts/#image">内容を確認した画像を先に送り</a>、その後で初回のサマリーを送信します。</p>
+</DocPage>

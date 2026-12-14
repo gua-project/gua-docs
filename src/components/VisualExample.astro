@@ -1,0 +1,41 @@
+---
+import type { Locale } from '../data/nav';
+interface Props { locale: Locale; checkpoints?: boolean }
+const ja = Astro.props.locale === 'ja';
+const { checkpoints = false } = Astro.props;
+const settings = { name: 'expected', alt: ja ? '青い設定パネルと Start game ボタン' : 'Blue Settings panel and Start game button' };
+const captures: { name: string; label: string; alt: string; id?: string }[] = checkpoints ? [
+  { name: 'title', label: ja ? 'タイトル画面' : 'Title screen', id: 'title', alt: ja ? '画面中央の Open settings ボタン' : 'Open settings button in the center of the screen' },
+  { ...settings, label: ja ? '設定画面' : 'Settings panel', id: 'settings-open' },
+] : [
+  { ...settings, label: ja ? '基準画像' : 'Expected' },
+  { name: 'actual', label: ja ? '実画像' : 'Actual', alt: ja ? '同じ配置で緑に変わった設定パネル' : 'Green Settings panel with an unchanged layout' },
+  { name: 'diff', label: ja ? '差分画像' : 'Difference', alt: ja ? '色が変わったパネルとボタンの領域。背景と文字は黒いまま' : 'Changed panel and button regions with unchanged background and text shown in black' },
+];
+---
+<figure>
+  <div class:list={{ checkpoints }}>
+    {captures.map(({ name, label, alt, id }) => (
+      <a href={'/examples/settings-visual/' + name + '.png'}>
+        <img src={'/examples/settings-visual/' + name + '.png'} width="640" height="360" loading="lazy" alt={alt}/>
+        <strong>{label}</strong> <code>{id ?? name + '.png'}</code>
+      </a>
+    ))}
+  </div>
+  <figcaption>{checkpoints
+    ? (ja ? '「Open settings」を押す前と、設定画面の見出しが現れた後に撮影します。' : 'Capture once before clicking Open settings and again after the Settings heading appears.')
+    : ja
+    ? '設定画面のパネルが青から緑に変わった例です。画像を選ぶと原寸で開きます。'
+    : 'The Settings panel changed from blue to green. Open any image at full size.'}</figcaption>
+</figure>
+
+<style>
+  figure { margin: 28px 0; }
+  div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 681px) { .checkpoints { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  figure a { font-size: 13px; text-decoration: none; }
+  img { display: block; width: 100%; height: auto; margin-bottom: 7px; border-radius: 6px; border: 1px solid var(--line); }
+  a:hover img { border-color: var(--mint); }
+  figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  @media (max-width: 680px) { div { grid-template-columns: 1fr; gap: 18px; } }
+</style>

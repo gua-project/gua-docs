@@ -1,10 +1,12 @@
 ---
+import CloudUiAutomation from '../../components/CloudUiAutomation.astro';
 import DocPage from '../../components/DocPage.astro';
 import Callout from '../../components/Callout.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import CodeNotes from '../../components/CodeNotes.astro';
 ---
-<DocPage eyebrow="UNITY / TESTING" title="Testing UI" lead="Gua.Testing.Unity starts Unity Editor Play Mode or a desktop Mono Player and connects the shared IGuaContext to its bridge." description="External Unity UI testing with Gua.Testing.Unity." section="unity">
+<DocPage eyebrow="UNITY / TESTING" title="Write a Unity UI test" lead="Gua.Testing.Unity starts Unity Editor Play Mode or a desktop Mono Player and connects the shared IGuaContext to its bridge." description="External Unity UI testing with Gua.Testing.Unity." section="unity">
+  <p>Once this test launches Unity and passes locally, <a href="/qa/ui-tests/#project">run the project with Gua QA</a>. To start an existing player from a profile, <a href="/qa/ui-tests/#assembly">connect your test DLL to that player</a>.</p>
   <h2>1. Add test packages</h2><p><code>Gua.Testing.Unity</code> is published on NuGet. These commands resolve the latest compatible stable packages; commit the versions written to the project and keep the three Gua packages on the same version line.</p><CodeBlock title="Add the Unity test host" lang="powershell" code={`dotnet add package Gua.Core\ndotnet add package Gua.Testing\ndotnet add package Gua.Testing.Unity`} /><p>Align the game integration and related Gua package versions. See <a href="/docs/dotnet-packages/#versions">version management</a> for recording and pinning the result.</p><CodeNotes title="What each package adds" items={[
     { code: 'dotnet add package Gua.Core', explanation: 'Adds shared Gua types and the native runtime boundary.' },
     { code: 'dotnet add package Gua.Testing', explanation: 'Adds the same semantic locators, actions, waits, assertions, and diagnostics used with Godot.' },
@@ -126,4 +128,6 @@ GuaAssertions.GetByRole(
   <CodeBlock title="Record and inspect a test" lang="csharp" code={"using Gua.Testing;\n\nawait using var trace = new GuaTraceSession(new() {\n    OutputDirectory = \"artifacts/traces\",\n    SavePolicy = GuaTraceSavePolicy.Always,\n});\nusing var scope = GuaAssertionScope.Use(new() { Trace = trace });\ntry {\n    await GuaAssertions.Query(host.Context).ById(\"play\").ClickAsync();\n    await trace.CompleteAsync(GuaTraceOutcome.Passed);\n} catch {\n    await trace.CompleteAsync(GuaTraceOutcome.Failed);\n    throw;\n}\nvar report = GuaTraceReport.WriteHtml(trace.ArtifactPath, \"artifacts/report.html\");\n// Check report.Succeeded and trace.Status separately from the test result."} />
   <p>Trace records evidence; it does not replay the flow or change its result. Capture UI/World or Observe values explicitly when required, and handle sensitive data before recording. <a href="https://github.com/gua-project/gua/blob/gua-v1.1.0/bindings/dotnet/src/Gua.Testing/README.md">Trace capture APIs</a> · <a href="/inspector/#trace">Open a saved Trace in Inspector</a>.</p>
   <h2 id="support">Support when selecting a host</h2><p>Unity 6000.5.3f1 desktop Mono Players are implemented and verified on Windows, Linux, Intel macOS, and Apple Silicon macOS. Editor Play Mode is verified on Windows, Linux, and Apple M4; native Intel macOS Editor is implemented but unverified. See <a href="/docs/unity-reference/">Unity APIs and limits</a>.</p>
+
+  <CloudUiAutomation locale="en" engine="Unity" />
 </DocPage>

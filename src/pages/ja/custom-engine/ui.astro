@@ -1,0 +1,45 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import { buttonFrame } from '../../../data/ui-examples';
+---
+<DocPage
+  eyebrow="Gua"
+  title="独自 UI フレームワークへの対応"
+  lead="自前で描画したボタンが Inspector に出てこないときは、UI の部品と Gua のノードを対応付けます。「Open settings」ボタンを例に、何を読み取り、どこにクリックを渡すかを確認します。"
+  description="独自UIのボタンを Semantic UI Tree に登録する C# の例と、ID、役割、表示名、座標、状態の選び方。クリックと画面遷移を確認します。"
+  section="docs"
+>
+  <h2 id="source">独自UIの情報をどこから読むか</h2>
+  <p>独自 UI の部品をツリーで管理している場合は、レイアウト後のツリーをたどります。毎フレーム描画関数を呼んでボタンを作る場合は、その呼び出し時点で情報を集めます。C++ での例は <a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/examples/cpp-imgui/README.md">ImGui サンプル</a>を参照してください。</p>
+  <p>Godot や Unity の公式アダプターが収集済みの標準 UI は、そのまま利用できます。同じボタンを二重に登録すると、役割と名前で探したときに対象が一つに決まりません。</p>
+
+  <h2 id="map">ボタンを 1 つのノードにする</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>項目</th><th>例</th><th>アダプターでの選び方</th></tr></thead>
+    <tbody>
+      <tr><td>ID</td><td><code>open-settings</code></td><td>画面内で一意で、言語やレイアウトが変わっても同じボタンを指す値。</td></tr>
+      <tr><td>役割と名前</td><td><code>button</code> / <code>Open settings</code></td><td>操作の種類と、プレイヤーが認識する名前。表示言語に応じて名前も変わります。</td></tr>
+      <tr><td>位置と大きさ</td><td><code>220, 156, 200, 48</code></td><td>ビューポート左上を原点とし、拡大縮小を反映した物理ピクセルで X、Y、幅、高さを渡します。</td></tr>
+      <tr><td>状態</td><td><code>visible</code> / <code>enabled</code></td><td>現在表示されているか、操作できるかを UI から取得します。親要素の状態も反映します。</td></tr>
+    </tbody>
+  </table></div>
+  <p>入力欄を追加するときは、パスワードやトークンを <code>Text</code>、<code>Value</code>、表示名などに入れないようにします。</p>
+
+  <h2 id="frame">C# で 1 フレーム分の登録を試す</h2>
+  <p>.NET 10 SDK で新しいコンソールプロジェクトを作ります。ここではウィジェットの値を固定して、<a href="/ja/semantic-ui-tree/">Semantic UI Tree</a> にどう出力されるかを確認します。</p>
+  <CodeBlock title="Gua.Runtime" lang="sh" code={`dotnet new console -n ButtonFrame -f net10.0
+cd ButtonFrame
+dotnet add package Gua.Runtime --version 1.5.4`} />
+  <p><code>Program.cs</code> を次の内容に置き換え、<code>dotnet run</code> を実行します。</p>
+  <CodeBlock title="Program.cs" lang="C#" code={buttonFrame} />
+  <p>出力された JSON の <code>screen</code> が <code>title</code> で、<code>nodes</code> に <code>open-settings</code> が 1 件あれば登録成功です。このプログラムは結果を表示して終了します。ゲームに組み込む際はランタイムを使い回し、毎フレーム、現在の UI 全体を登録します。</p>
+
+  <h2 id="click">実際のボタンにクリックを届ける</h2>
+  <ol>
+    <li><a href="/ja/docs/gua-runtime/#frame">ゲームの更新処理で操作要求を取り出し</a>、ID から現在のウィジェットを引き直します。画面が切り替わった場合やボタンが無効になった場合は、理由を添えて失敗を返します。</li>
+    <li>操作できる場合は、プレイヤーがボタンを押したときと同じ処理を呼びます。<a href="/ja/docs/gua-runtime/#actions">取り出した要求ごとに結果を 1 回返します</a>。</li>
+    <li>設定画面が開いたら、見出しを <code>settings-ready</code> として公開します。<a href="/ja/custom-engine/#test">C# のテスト</a>でボタンを押し、見出しの表示まで確認します。</li>
+  </ol>
+  <p>メニュー以外の対象も調べたい場合は、ゲームが明示的に登録する読み取り専用の <a href="/ja/world-object-tree/">World Object Tree</a> を使います。移動やジャンプには別途許可した<a href="/ja/game-input/">ゲーム入力</a>を使います。</p>
+</DocPage>

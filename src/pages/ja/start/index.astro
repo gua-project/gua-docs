@@ -1,0 +1,39 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+---
+<DocPage
+  eyebrow="Gua Docs"
+  title="はじめての Gua"
+  lead="タイトル画面の「設定」を押すと、設定画面の見出しが表示されるか。ひとつの操作を例に、ゲームの準備から結果の共有までを見ていきます。"
+  description="Gua、Gua QA、Gua Cloud の使い分けと、ゲームの UI テストを準備してローカルで実行し、結果を共有するまでの流れです。"
+  section="start"
+>
+  <p>Gua は、実行中のゲームをプログラミング言語を問わず観察・操作するためのプロトコルです。ゲーム側のアダプターが UI を公開し、Gua QA が手元でテストを実行します。Gua Cloud ではチームで結果を確認し、新しい実行を依頼できます。</p>
+  <h2 id="choose">目的に合うところから始める</h2>
+  <div class="grid-2">
+    <a class="mini-card" href="/ja/qa/"><strong>ゲームを用意せずに試す →</strong><p>Git と .NET 10 SDK を使います。テストの中で UI を作るので、ゲームや Cloud アカウントを用意せずに試せます。</p></a>
+    <a class="mini-card" href="/ja/cloud/history/"><strong>失敗したテストを見てみる →</strong><p>ブラウザーで読み取り専用のデモを開き、タイムアウトや画像の差分を調べます。インストールは不要です。</p></a>
+    <a class="mini-card" href="/ja/qa/ui-tests/"><strong>自分のゲームをテストする →</strong><p>ゲームを起動する側を決め、テストプロジェクトまたはビルド済みのテスト DLL を CLI から実行します。</p></a>
+    <a class="mini-card" href="/ja/ai-coding/#development"><strong>AI コーディングで使う →</strong><p>エージェントが自分の変更を検証できるように、MCP で実行中のゲームにつなぎます。</p></a>
+  </div>
+  <h2 id="game">1. ゲームに Gua を組み込む</h2>
+  <p>開発用ビルドに <a href="/ja/godot/ui/">Godot アドオン</a>または <a href="/ja/unity/ui/">Unity パッケージ</a>を導入します。<a href="/ja/custom-engine/">独自エンジン</a>や<a href="/ja/custom-engine/ui/">独自 UI フレームワーク</a>を使う場合は、アダプターを実装します。</p>
+  <p>ゲームを起動して <a href="/ja/inspector/">Inspector</a> を開き、UI ツリーで「設定」ボタンを探します。ボタンの役割と名前、または安定した ID と、押した後に現れる見出しの ID を控えます。</p>
+  <p>対応する標準 UI はアダプターが自動収集します。ボタンやラベルは <a href="/ja/semantic-ui-tree/">UI ツリー</a>、ゲームが明示的に登録した読み取り専用の対象は <a href="/ja/world-object-tree/">World Object Tree</a>、移動などの操作は別途許可した<a href="/ja/game-input/">ゲーム入力</a>で扱います。</p>
+  <h2 id="test">2. 確認したい動作を書き、Gua QA で実行する</h2>
+  <p><a href="/ja/godot/testing/">Godot</a>、<a href="/ja/unity/testing/">Unity</a>、<a href="/ja/custom-engine/#test">独自エンジン</a>のテストに、ボタンが現れるまで待つ、押す、見出しが現れるまで待つ、という手順を書きます。最後の確認があると、クリックに成功しても別の画面が開いた場合に検出できます。<a href="/ja/state-and-wait/">待機条件の選び方</a>も参照してください。</p>
+  <p><a href="/ja/qa/">Gua QA</a> でテストを実行します。1 回の実行を <strong>Run</strong> と呼び、ID を付けて<a href="/ja/qa/results/">結果を手元に保存</a>します。見出しが表示されていてもレイアウトや色が崩れていないか確かめたいときは、<a href="/ja/qa/visual/">Visual テスト</a>を追加します。</p>
+  <h2 id="share">3. Gua Cloud でテストを自動実行し、結果を共有する</h2>
+  <p>手元のテストが通ったら、チームで繰り返し確認したい操作を選びます。<a href="/ja/cloud/#project">Gua Cloud のプロジェクトを作り</a>、ゲームを動かす PC を <a href="/ja/cloud/runners/">Runner として登録</a>します。まずは <a href="/ja/cloud/jobs/#run">Gua QA から 1 回実行して結果を送り</a>、合否とテスト件数を確認します。</p>
+  <p><a href="/ja/cloud/github/">GitHub 連携と定期実行</a>を設定すると、たとえば <code>main</code> への push ごとに、そのコミットを Runner がビルドしてテストします。<a href="/ja/cloud/history/">実行履歴のデモ</a>では、失敗した UI テストや画像の差分を調べる手順を試せます。</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>用語</th><th>意味</th><th>確認する場所</th></tr></thead>
+    <tbody>
+      <tr><td>Runner</td><td>テスト用の PC で実行を担当するプログラム。</td><td>Cloud の「Runner とプロファイル」</td></tr>
+      <tr><td>プロファイル</td><td>ビルド、端末、テスト、出力先の組に <code>desktop</code> などの名前を付けたもの。</td><td>Runner の <a href="/ja/qa/profiles/">gua-qa.json</a></td></tr>
+      <tr><td>Job / Attempt</td><td>Cloud からの依頼と、Runner がその依頼を処理する個々の試行。</td><td><a href="/ja/cloud/jobs/">Job ID で照会</a></td></tr>
+      <tr><td>Run</td><td>1 回のテスト実行の記録。ローカル実行には Job が不要です。</td><td><code>envelope.json</code> または<a href="/ja/cloud/history/">分析ログ</a></td></tr>
+    </tbody>
+  </table></div>
+  <p>画像を履歴に添付するには、ローカル出力で実行し、<a href="/ja/cloud/artifacts/#image">確認した画像を初回のサマリーより先に送ります</a>。</p>
+</DocPage>

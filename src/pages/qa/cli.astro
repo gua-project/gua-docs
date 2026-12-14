@@ -1,0 +1,14 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import CliReference from '../../components/CliReference.astro';
+---
+<DocPage
+  eyebrow="Gua QA"
+  title="Gua QA CLI and exit codes"
+  lead="Use gua-qa --help for the syntax installed on your machine. This reference covers the 1.0.0 commands."
+  description="Gua QA CLI reference for local execution, Visual baselines, Cloud transfers, runner setup and exit codes 0 through 5."
+  section="qa"
+>
+  <CliReference locale="en" />
+  <p>For adapter environment variables, file formats and detailed syntax, see the <a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/docs/cli.md">versioned CLI reference</a>. If a test passed but its results are missing, check <a href="/qa/results/#transfer">transfer.json</a>.</p>
+</DocPage>

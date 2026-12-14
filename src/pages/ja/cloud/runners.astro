@@ -1,0 +1,44 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import { examples } from '../../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="Runner の登録と接続"
+  lead="テストを動かす PC をプロジェクトに登録します。実行用のユーザーで資格情報を保存し、結果を送るプロファイルを選びます。"
+  description="Windows と macOS の Gua QA を Gua Cloud に接続し、資格情報を保存して desktop を設定します。Windows では WebMCP を使った登録も選べます。"
+  section="cloud"
+>
+  <h2 id="register">登録方法を選ぶ</h2>
+  <p>まず<a href="/ja/qa/#sample">手元で UI サンプルを実行</a>し、<a href="/ja/cloud/#project">接続先のプロジェクト</a>を決めます。PC を登録できるのは組織の管理者です。チームからの依頼を受ける場合は専用の OS ユーザーを用意し、ジョブが書き換える作業フォルダーの外に設定と資格情報を置きます。</p>
+  <p>Windows と macOS では、以下の手順で手動登録できます。Windows では<a href="#webmcp">WebMCP を使う方法</a>もあります。同じプロジェクトで QA や Playtest の登録がすでにないか確認し、どちらか一方の手順を選びます。</p>
+  <ol class="steps">
+    <li><a href="https://cloud.gua-project.dev/">Gua Cloud</a> の<strong>「Runner とプロファイル」</strong>を開き、プロジェクトを確かめて<strong>「Runner登録」</strong>を選びます。</li>
+    <li><code>Studio Windows 01</code> など、PC を識別できる名前を付けて登録します。プロジェクト ID と Runner ID を控えます。</li>
+    <li>登録資格情報が表示されるのはこのときだけです。PC に保存するまで画面を閉じずに進めます。紛失したときは管理者が資格情報を再発行し、PC 側も更新します。</li>
+  </ol>
+  <h2 id="store">実行用の PC に資格情報を保存する</h2>
+  <p>使う OS のコマンドだけを実行します。順番に ID を入力し、最後の非表示の入力欄にだけ登録資格情報を貼り付けます。次の手順も同じターミナルを使います。</p>
+  <CodeBlock title="Windows · PowerShell 7" lang="powershell" code={examples.authWindows} />
+  <CodeBlock title="macOS · zsh" lang="zsh" code={examples.authMac} />
+  <p>Windows では資格情報マネージャー、macOS では実行ユーザーのキーチェーンに保存します。macOS ではキーチェーンのロックを解除しておきます。以降も同じユーザー、接続先、プロジェクトを使います。既定の接続先は <code>https://cloud.gua-project.dev/</code> です。別の HTTPS 接続先を使う場合は <code>cloud-auth store</code> と <code>cloud enable</code> の両方に同じ <code>--origin</code> を指定します。</p>
+  <Callout kind="warn" title="上書きする前に確認"><p>同じユーザー・接続先・プロジェクトの資格情報は QA と Playtest で共有できます。登録済みなら対応する Runner ID を確認して再利用します。資格情報をコマンドの引数、チャット、リポジトリ、ログ、<code>gua-qa.json</code> に書かないでください。</p></Callout>
+  <h2 id="enable">Cloud 出力を有効にする</h2>
+  <p><strong>公式サンプルを使う場合</strong>は、<code>gua-qa</code> リポジトリ直下で実行します。1 つ上のフォルダーに <code>gua-qa.json</code> がないことを確認してください。そこに設定ファイルと <code>desktop</code> プロファイルを作ります。実行後は <code>cd ..</code> で設定ファイルのある場所へ移動します。</p>
+  <CodeBlock title="Gua.UiTests" lang="sh" code={examples.enable} />
+  <p><strong>既存の UI・Visual プロファイルを使う場合</strong>は、設定ファイルのあるフォルダーでこちらを実行します。プロファイル名を自分のものに置き換えてください。同じファイルで Cloud 出力するプロファイルは接続設定を共有するので、実行前に変更点を確認します。</p>
+  <CodeBlock title="gua-qa.json" lang="sh" code={examples.enableExisting} />
+  <p><code>Valid schemaVersion 1.</code> と表示され、設定のプロジェクト ID と Runner ID が正しく、対象の <code>output</code> が <code>cloud</code> になっていれば設定は完了です。接続を確認するには<a href="/ja/cloud/jobs/#run">結果を送信</a>するか、<a href="/ja/cloud/jobs/#listen">待ち受けを開始</a>します。</p>
+  <h2 id="webmcp">Windows で WebMCP を使って登録する場合</h2>
+  <p>同じ Windows x64 PC で、WebMCP 対応ブラウザーと PowerShell 7 を操作できる AI を使います。Git と .NET 10 SDK を用意し、ブラウザーで Cloud にログインします。ここでの目的は PC の登録です。AI に Web ゲームを遊ばせる場合は<a href="/ja/webmcp/">ゲーム側の WebMCP</a>を参照してください。</p>
+  <CodeBlock title="AI への依頼例" code="Gua Cloud の WebMCP で、この PC をプロジェクト PROJECT_ID に登録し、公式 UI サンプルを準備してください。待ち受けの起動方法は私に確認してください。既存の登録やタスクは変更せず、テストの依頼もしないでください。" />
+  <ol>
+    <li><code>list_projects</code> と <code>get_runner_setup_guide</code> で組織、プロジェクト ID、HTTPS 接続先、管理者権限を確認します。返されたガイドの指定リビジョンに従い、既存の Runner、資格情報、タスクを先に確認します。</li>
+    <li>AI がプロジェクト ID と表示名を設定し、<code>gua-qa cloud-auth register --origin https://cloud.gua-project.dev --project PROJECT_ID --name "Windows QA"</code> のように申請します。PC に表示された <code>registrationId</code> とブラウザーの <code>approve_runner_registration</code> の申請を照合し、管理者本人が 10 分以内に判断します。違う申請は拒否します。</li>
+    <li><code>runnerId</code> と終了コード 0 を確認します。資格情報は CLI が保存します。期限切れや保存失敗の場合は再申請の前に登録状況を調べ、不要な登録があれば失効させます。</li>
+    <li><strong>登録のみ</strong>、今回だけ起動する <strong>Once</strong>、ログオン時の自動起動と異常終了時の再起動を許可する <strong>Logon</strong> から選びます。許可がない場合は起動しません。起動したら <code>list_runners</code> と <code>list_profiles</code> でオンライン表示と <code>desktop</code> を確認します。</li>
+  </ol>
+  <p>Once は <code>Start-GuaRunner.ps1</code> が表示した停止コマンドを使います。Logon はタスクスケジューラで「Gua QA Runner - プロジェクトID」を終了すると停止し、タスクを削除すると自動起動が解除されます。Runner の登録は残ります。ジョブの依頼とキャンセルはその都度、別に確認します。コマンドの詳細は<a href="https://github.com/gua-project/gua-qa/blob/gua-qa-v1.0.0/docs/agents/runner-setup-windows.md">Windows の登録手順</a>を参照してください。</p>
+</DocPage>

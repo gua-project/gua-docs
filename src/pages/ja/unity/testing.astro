@@ -1,10 +1,12 @@
 ---
+import CloudUiAutomation from '../../../components/CloudUiAutomation.astro';
 import DocPage from '../../../components/DocPage.astro';
 import Callout from '../../../components/Callout.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
 import CodeNotes from '../../../components/CodeNotes.astro';
 ---
-<DocPage eyebrow="UNITY / TESTING" title="テストの仕方" lead="Gua.Testing.UnityはUnity Editor Play Modeまたはdesktop Mono Playerを起動し、共通のIGuaContextへ接続します。" description="Gua.Testing.UnityによるUnity UI外部テスト。" section="unity">
+<DocPage eyebrow="UNITY / TESTING" title="Unity の UI テストを書く" lead="Gua.Testing.UnityはUnity Editor Play Modeまたはdesktop Mono Playerを起動し、共通のIGuaContextへ接続します。" description="Gua.Testing.UnityによるUnity UI外部テスト。" section="unity">
+  <p>Unity を起動するテストが手元で通ったら、<a href="/ja/qa/ui-tests/#project">Gua QA でプロジェクトを実行</a>できます。ビルド済みの Player をプロファイルから起動する場合は<a href="/ja/qa/ui-tests/#assembly">テスト DLL からその Player に接続</a>します。</p>
   <h2>1. テストパッケージを追加する</h2>
   <p><code>Gua.Testing.Unity</code>はNuGetで公開されています。次のコマンドは互換性のある最新安定版を取得します。projectへ書き込まれたversionをcommitし、3つのGuaパッケージを同じversion系列へ揃えてください。</p>
   <CodeBlock title="Unity test hostを追加" lang="powershell" code={`dotnet add package Gua.Core\ndotnet add package Gua.Testing\ndotnet add package Gua.Testing.Unity`} /><p>ゲーム側と関連Guaパッケージの版を揃えます。取得後の版の記録・固定は<a href="/ja/docs/dotnet-packages/#versions">バージョンの管理</a>を参照してください。</p>
@@ -152,4 +154,6 @@ GuaAssertions.GetByRole(
   <CodeBlock title="テストを記録して確認する" lang="csharp" code={"using Gua.Testing;\n\nawait using var trace = new GuaTraceSession(new() {\n    OutputDirectory = \"artifacts/traces\",\n    SavePolicy = GuaTraceSavePolicy.Always,\n});\nusing var scope = GuaAssertionScope.Use(new() { Trace = trace });\ntry {\n    await GuaAssertions.Query(host.Context).ById(\"play\").ClickAsync();\n    await trace.CompleteAsync(GuaTraceOutcome.Passed);\n} catch {\n    await trace.CompleteAsync(GuaTraceOutcome.Failed);\n    throw;\n}\nvar report = GuaTraceReport.WriteHtml(trace.ArtifactPath, \"artifacts/report.html\");\n// Check report.Succeeded and trace.Status separately from the test result."} />
   <p>Traceは証拠を記録し、flowの再生や結果の変更はしません。UI／WorldやObserve値が必要な場合は明示的に取得し、記録前に機密情報の扱いを決めます。<a href="https://github.com/gua-project/gua/blob/gua-v1.1.0/bindings/dotnet/src/Gua.Testing/README.md">Traceの取得API</a>・<a href="/ja/inspector/#trace">Inspectorで保存済みTraceを開く</a>を参照してください。</p>
   <h2 id="support">hostを選ぶときの対応範囲</h2><p>Unity 6000.5.3f1のWindows／Linux／Intel macOS／Apple Silicon macOS desktop Mono Playerは実装・検証済みです。Editor Play ModeはWindows、Linux、Apple M4で検証済み、native Intel macOS Editorは実装済み・未検証です。<a href="/ja/docs/unity-reference/">Unity APIと制限</a>を参照してください。</p>
+
+  <CloudUiAutomation locale="ja" engine="Unity" />
 </DocPage>

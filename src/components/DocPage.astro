@@ -1,11 +1,76 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { navigation } from '../data/nav';
 interface Props { eyebrow: string; title: string; lead: string; description: string; section: string; }
 const props = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const ja = path.startsWith('/ja/');
+const { overview, chapters } = navigation(ja ? 'ja' : 'en');
+const chapter = chapters.find(group => group.pages.some(page => page.href === path));
+const sequence = chapter?.pages.filter(page => !page.referenceOnly) ?? [];
+const index = sequence.findIndex(page => page.href === path);
+const previous = sequence[index - 1];
+const next = index >= 0 ? sequence[index + 1] : undefined;
 ---
 <BaseLayout title={props.title} description={props.description} section={props.section}>
   <div class="doc-wrap">
-    <header class="doc-hero"><span class="eyebrow">{props.eyebrow}</span><h1>{props.title}</h1><p>{props.lead}</p></header>
+    <header class="doc-hero">
+      <span class="eyebrow">
+        {chapter ? <><a href={overview[1].href + '#' + chapter.id}>{chapter.label}</a> <span aria-hidden="true">·</span> {index < 0
+          ? (ja ? '補足' : 'Supplement')
+          : `${index + 1}${ja ? ' / ' : ' of '}${sequence.length}`}</> : props.eyebrow}
+      </span>
+      <h1>{props.title}</h1>
+      <p>{props.lead}</p>
+    </header>
+    <details class="page-outline" hidden>
+      <summary>{ja ? 'このページの目次' : 'On this page'}</summary>
+      <nav aria-label={ja ? 'ページ内の見出し' : 'Page headings'}></nav>
+    </details>
     <article class="doc-body"><slot /></article>
+    {(previous || next) && (
+      <nav class="chapter-links" aria-label={ja ? '同じ章のページ' : 'In this chapter'}>
+        {previous && <a rel="prev" href={previous.href}><small>{ja ? '← 前へ' : '← Previous'}</small>{previous.label}</a>}
+        {next && <a rel="next" href={next.href}><small>{ja ? '次へ →' : 'Next →'}</small>{next.label}</a>}
+      </nav>
+    )}
   </div>
 </BaseLayout>
+<script>
+  const outline = document.querySelector<HTMLDetailsElement>('.page-outline')!;
+  const headings = document.querySelectorAll<HTMLHeadingElement>('.doc-body h2');
+  // Only explicit heading IDs are shared by the two translations.
+  const paired = new Set(Array.from(headings, heading => heading.id).filter(Boolean));
+  const switches = document.querySelectorAll<HTMLAnchorElement>('.lang-link, .translation-note a');
+  function syncHeading() {
+    const hash = paired.has(location.hash.slice(1)) ? location.hash : '';
+    switches.forEach(link => { link.hash = hash; });
+  }
+  syncHeading();
+  window.addEventListener('hashchange', syncHeading);
+
+  if (headings.length > 1) {
+    const nav = outline.querySelector('nav')!;
+    headings.forEach((heading, index) => {
+      if (!heading.id) heading.id = 'heading-' + (index + 1);
+      const link = document.createElement('a');
+      link.href = '#' + heading.id;
+      link.textContent = heading.textContent;
+      nav.append(link);
+    });
+    outline.hidden = false;
+  }
+</script>
+
+<style>
+  .eyebrow { text-transform: none; letter-spacing: .06em; }
+  .eyebrow a:hover { text-decoration: underline; }
+  .page-outline { margin: 22px 0 30px; padding: 12px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; font-size: 14px; }
+  summary { cursor: pointer; color: #ced9e6; font-weight: 600; }
+  .page-outline nav { padding: 10px 0 2px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .page-outline a { color: var(--muted); overflow-wrap: anywhere; }
+  .page-outline a:hover, .chapter-links a:hover { color: var(--mint); text-decoration: underline; text-underline-offset: 4px; }
+  .chapter-links { margin-top: 52px; padding-top: 22px; border-top: 1px solid var(--line); display: flex; gap: 20px; font-size: 14px; }
+  .chapter-links small { display: block; color: var(--muted); }
+  .chapter-links a[rel=next] { margin-left: auto; text-align: right; }
+</style>

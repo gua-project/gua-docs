@@ -1,0 +1,39 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import Callout from '../../components/Callout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { examples } from '../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua QA"
+  title="Run UI tests against your own game"
+  lead="Decide who starts the game. If your test already launches it, run the project. If Gua QA launches a particular build, have the test connect to that process."
+  description="Run a VSTest project or a compiled test assembly with Gua QA. Try a complete xUnit example that waits for a Godot settings screen."
+  section="qa"
+>
+  <h2 id="project">When your test starts the game</h2>
+  <p>First run your <a href="/godot/testing/">Godot</a> or <a href="/unity/testing/">Unity</a> test locally. If the fixture starts the game, sets the port and tears it down, keep that code. From your project root, give Gua QA the path to the test project.</p>
+  <CodeBlock title="Replace the project path" lang="sh" code="gua-qa run --ui-project ./tests/Game.UiTests/Game.UiTests.csproj" />
+  <p>Use a single target framework and a VSTest-compatible adapter. A directory also works if it contains exactly one <code>.csproj</code>. The CLI builds the project in Release mode. Use explicit paths for game files. The test runs in a Run directory and relative paths may resolve differently.</p>
+  <Callout title="What build does the result identify?"><p>In this mode QA uses the .NET host as its launch target. Its SHA-256 identifies that host. To record the build QA actually starts, use a profile for your game executable.</p></Callout>
+  <h2 id="assembly">When QA starts a game build</h2>
+  <ol>
+    <li>Prepare a <a href="/docs/game-distribution/">build for development automation</a>. Use <a href="/inspector/">Inspector</a> to check the bridge, button and destination screen. Record the endpoint and control IDs, then close the test game before QA starts it.</li>
+    <li>In a VSTest project, connect to the running game. Wait for its bridge, click the button, then wait for a visible element on the target screen. Launching another scene host here would test a different process.</li>
+    <li>Build with <code>dotnet build ./tests/Game.UiTests -c Release</code>. Keep the DLL beside its test adapter and dependencies. Rebuild when the test changes.</li>
+    <li>Create an <a href="/qa/profiles/#existing">existing build profile</a> with <code>test.type</code> set to <code>ui</code> and <code>test.assembly</code> pointing to that DLL. Validate and run it from the configuration directory.</li>
+  </ol>
+  <CodeBlock title="Local game profile" lang="sh" code={examples.run} />
+  <p>QA launches the executable, then starts <code>dotnet vstest</code>. The test receives <code>GUA_QA_PROCESS_ID</code> on desktop and <code>GUA_QA_OUTPUT</code> for this Run. Configure the same bridge endpoint in the game and test. A process ID alone does not select the port.</p>
+  <h2 id="godot-example">Try it with the Settings screen</h2>
+  <p>For a reproducible example, complete <a href="/qa/visual/#setup">the Godot sample setup</a> through the first run. Use the folder containing <code>gua-qa/</code> and <code>settings-demo/</code>. You can leave the images unapproved. The example uses version 1.5.0 to match the sample add-on.</p>
+  <CodeBlock title="Create an xUnit project" lang="powershell" code={examples.gameBuild} />
+  <p>Replace the generated <code>Game.UiTests/UnitTest1.cs</code> with this file. The sample includes the process ID in the button ID and uses port <code>18765</code>. Replace those details and the heading ID with values from your game.</p>
+  <CodeBlock title="Game.UiTests/UnitTest1.cs" lang="csharp" code={examples.gameTest} />
+  <p>Build the DLL and copy the sample profile to a new file with a UI test. The original Visual profile remains available.</p>
+  <CodeBlock title="PowerShell 7" lang="powershell" code={examples.uiSample} />
+  <p>Expect one passing <code>SettingsTests.OpenSettings</code> case. To reproduce a failure, append <code>"--blocked"</code> to the <code>gameArguments</code> array in <code>ui.json</code> and run the final command again. The heading stays hidden. Look in <a href="/qa/results/">ui.trx</a> for a five-second timeout waiting for <code>settings-ready</code>. Remove the argument before continuing.</p>
+  <h2 id="cloud">Automate UI tests with Gua Cloud</h2>
+  <p><a href="/cloud/runners/">Register a runner</a>, then <a href="/cloud/jobs/#run">run locally and send the summary</a>. Follow a failed test in the <a href="/cloud/history/#ui">UI history</a>.</p>
+  <p>To test your own game on each push, <a href="/cloud/github/#profile">set up a Git build profile and connect GitHub</a>. The sample above uses <code>existing</code> for a prepared game. Choose <code>godot</code>, <code>unity</code> or <code>custom</code> to build the requested commit from Git.</p>
+</DocPage>

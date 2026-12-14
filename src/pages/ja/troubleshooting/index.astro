@@ -1,0 +1,37 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+---
+<DocPage
+  eyebrow="Gua Docs"
+  title="トラブルシューティング"
+  lead="最初に止まった場所を探します。やり直す前にコマンド、終了コード、Run のフォルダーを残してください。Cloud からの依頼なら Job ID と Attempt ID も控えます。"
+  description="Gua の接続、Gua QA の起動・UI テスト・画像比較、Gua Cloud の Runner・ジョブ・結果送信・添付に関する問題を症状から調べます。"
+  section="troubleshooting"
+>
+  <h2 id="cli">CLI やゲームが起動しない</h2>
+  <ul>
+    <li><strong>コマンドが見つからない。</strong><code>dotnet --list-sdks</code>、<code>dotnet tool list --global</code>、グローバルツールのディレクトリが PATH にあるかを確認します。ターミナルを開き直して <code>gua-qa --version</code> を実行します。足りないものは<a href="/ja/qa/#install">導入手順</a>で確認できます。</li>
+    <li><strong>終了コード 2 で止まる。</strong><code>gua-qa validate --config ./gua-qa.json</code> を実行し、プロファイル名の大文字小文字や<a href="/ja/qa/profiles/#fields">必須項目</a>を確認します。<code>gua-qa schema</code> でインストールした版の設定形式を取得できます。</li>
+    <li><strong>設定の検証は通るがハッシュが一致しない。</strong>実行対象と入手元を確かめます。<code>existing</code> は <code>productRoot</code> 配下の起動ファイル、<code>ci</code> はダウンロードしたアーカイブのハッシュを確認します。新しいビルドが正しいと確認できてから設定を更新します。</li>
+  </ul>
+  <p>中断、実行エラー、タイムアウトの区別は<a href="/ja/qa/cli/#exit">終了コード一覧</a>で確認できます。</p>
+  <h2 id="ui">ゲームは開くが UI テストが通らない</h2>
+  <ol>
+    <li><a href="/ja/qa/#sample">1 件だけのサンプル</a>でテスト環境を確認します。自分のテストの実行件数が 0 件なら、テストアダプターと Release の出力先、DLL の依存ファイルを確認します。検出時のエラーは<a href="/ja/qa/results/#ui">ui.trx</a>で調べます。</li>
+    <li>ゲームが二重起動するなら、<a href="/ja/qa/ui-tests/">テストとプロファイルのどちらが起動するか</a>を決めます。接続できない場合は、対象ビルドで<a href="/ja/godot/ui/">Godot アドオン</a>または<a href="/ja/unity/ui/">Unity パッケージ</a>が有効か、接続先、ポート、起動したプロセスが合っているかを確かめます。</li>
+    <li>待ち時間を超えたら、実際の画面の役割、ID、文字、表示状態を <a href="/ja/inspector/">Inspector</a> で確認します。待ち時間を延ばす前に<a href="/ja/state-and-wait/">操作後の状態</a>と最初に失敗した検証を見ます。</li>
+  </ol>
+  <h2 id="visual">初めての Visual テストで失敗する</h2>
+  <p>新しい保存先でサンプルを動かしたときは <code>baseline_missing</code> になります。画面数を確認し、各 <code>actual.png</code> を見てから<a href="/ja/qa/visual/#approve">手元で承認</a>します。承認済みのはずなら、画面 ID、環境名、寸法、<a href="/ja/cloud/baselines/#missing">ブランチと承認記録</a>を照合します。</p>
+  <p><code>unreachable</code> や <code>capture_failed</code> の場合は、最初に失敗した操作と PC の描画環境を確認します。後続の <code>not_run</code> はその画面が未検証という意味です。差分が出たときは<a href="/ja/qa/visual/#difference">3 枚の画像を見比べます</a>。</p>
+  <h2 id="runner">Runner がオフラインになる・ジョブが進まない</h2>
+  <ul>
+    <li>PC ですでに待ち受けが起動していないか確認します。停止中なら<a href="/ja/cloud/runners/#store">資格情報を保存したユーザー</a>で正しい設定ファイルを指定して <a href="/ja/cloud/jobs/#listen">listen を起動</a>し、状態を更新します。登録しただけでは待ち受けは始まりません。</li>
+    <li>プロジェクト ID、対象 Runner、プロファイル名、必要な能力を照合します。<a href="/ja/cloud/jobs/#status">直近の Attempt</a> に端末や接続のエラーがないか調べます。</li>
+    <li>Gua QA 1.0.0 で「Visual一式を実行」が <code>ProfileRejected</code> になったら、<a href="/ja/cloud/jobs/#suite">単一のプロファイルからシナリオを実行</a>します。</li>
+  <li>push 後に依頼自体がないときは<a href="/ja/cloud/github/#connect">GitHub App、トリガー、ref</a> を確認します。Runner 側でそのリポジトリと ref を許可しているかも確認します。</li>
+  </ul>
+  <h2 id="transfer">テストは終わったのに結果や画像が見つからない</h2>
+  <p><a href="/ja/qa/results/">手元のファイル</a>で Run ID を照合します。<code>LocalOnly</code> なら共有するかを決めます。<code>Failed</code> なら接続先と<a href="/ja/cloud/team/#usage">利用枠</a>を確認して<a href="/ja/cloud/artifacts/#retry">元の結果を再送</a>します。<code>Submitted</code> なら対象プロジェクトの「Runner 実行履歴」を更新し、単独実行も確認します。</p>
+  <p>画像の送信と保存期間はサマリーとは別です。Gua QA 1.0.0 では初回のサマリー送信より先に画像の転送が完了していたか、「Run 詳細」の用途未指定の添付にないかを調べます。<a href="/ja/cloud/artifacts/#image">確認した画像と成果物 ID</a> を照合します。誰かに相談するときは版、ID、止まった手順、秘密情報を伏せたエラーを伝え、資格情報と生ファイルは手元に残してください。</p>
+</DocPage>

@@ -1,14 +1,14 @@
 ---
-import { sectionGroups, docs, sectionGroupsEn, docsEn } from '../data/nav';
+import Sidebar from '../components/Sidebar.astro';
 import { createWebMcpNavigationPages } from '../data/webmcp-pages';
 import '../styles/global.css';
 
 interface Props { title: string; description: string; section?: string; }
 const { title, description, section } = Astro.props;
-const path = Astro.url.pathname;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
 const isEnglish = path !== '/ja/' && !path.startsWith('/ja/');
-const activeSectionGroups = isEnglish ? sectionGroupsEn : sectionGroups;
-const activeDocs = isEnglish ? docsEn : docs;
+const base = isEnglish ? '' : '/ja';
+const product = path.startsWith(base + '/qa/') ? 'Gua QA' : path.startsWith(base + '/cloud/') ? 'Gua Cloud' : 'Gua';
 const englishPath = isEnglish ? path : (path.replace(/^\/ja/, '') || '/');
 const japanesePath = isEnglish ? `/ja${path}` : path;
 const siteBase = Astro.site ?? new URL('/', Astro.url.origin);
@@ -33,10 +33,10 @@ const structuredData = {
   },
   about: {
     '@type': 'SoftwareApplication',
-    name: 'Gua',
+    name: product,
     applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Windows',
-    url: 'https://github.com/gua-project/gua',
+    url: product === 'Gua Cloud' ? 'https://cloud.gua-project.dev/'
+      : product === 'Gua QA' ? 'https://github.com/gua-project/gua-qa' : 'https://github.com/gua-project/gua',
   },
 };
 const webMcpDocumentPaths = Object.keys(import.meta.glob('../pages/**/*.astro'))
@@ -89,45 +89,29 @@ const webMcpNavigationPages = createWebMcpNavigationPages(siteBase);
     <title>{fullTitle}</title>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">{isEnglish ? 'Skip to content' : '本文へ移動'}</a>
     <header class="topbar">
       <button class="menu-toggle" type="button" aria-label={isEnglish ? 'Open navigation menu' : 'ナビゲーションメニューを開く'} aria-controls="site-sidebar" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
       <a class="brand" href={isEnglish ? '/' : '/ja/'} aria-label={isEnglish ? 'Gua Reference home' : 'Gua 日本語リファレンス ホーム'}>
-        <span class="brand-mark">G</span><span>Gua <b>{isEnglish ? 'REFERENCE' : '日本語リファレンス'}</b></span>
+        <img src="/favicon.svg" alt="" width="31" height="31" /><span>Gua <b>Docs</b></span>
       </a>
+      <nav class="topnav" aria-label={isEnglish ? 'Product guides' : '製品ガイド'}>
+        <a href={base + '/start/'} aria-current={product === 'Gua' && path !== base + '/' && path !== base + '/docs/' ? 'location' : undefined}>Gua</a>
+        <a href={base + '/qa/'} aria-current={product === 'Gua QA' ? 'location' : undefined}>Gua QA</a>
+        <a href={base + '/cloud/'} aria-current={product === 'Gua Cloud' ? 'location' : undefined}>Gua Cloud</a>
+      </nav>
       <nav class="topbar-actions" aria-label={isEnglish ? 'Language and community links' : '言語選択とコミュニティリンク'}>
-        <a class="lang-link" href={isEnglish ? japanesePath : englishPath}>{isEnglish ? '日本語' : 'English'}</a>
+        <a class="lang-link" lang={isEnglish ? 'ja' : 'en'} href={isEnglish ? japanesePath : englishPath}>{isEnglish ? '日本語' : 'English'}</a>
         <a class="github-link" href="https://discord.gg/B495mwsTKK" target="_blank" rel="noreferrer" title={isEnglish ? 'Support Discord server' : 'サポートDiscordサーバー'}>Discord ↗</a>
         <a class="github-link" href="https://github.com/gua-project/gua" target="_blank" rel="noreferrer">GitHub ↗</a>
       </nav>
     </header>
     <div class="shell">
-      <button class="menu-backdrop" type="button" aria-label={isEnglish ? 'Close navigation menu' : 'ナビゲーションメニューを閉じる'} tabindex="-1"></button>
-      <aside class="sidebar" id="site-sidebar">
-        <a class:list={["side-home", path === (isEnglish ? '/' : '/ja/') && 'active']} href={isEnglish ? '/' : '/ja/'}>{isEnglish ? 'Introduction' : 'はじめに'}</a>
-        {activeSectionGroups.map((group) => (
-          <div class="side-category">
-            <div class="side-label">{group.label}</div>
-            {group.items.map((item) => (
-              <div class="side-group">
-                <a class:list={["side-parent", path.startsWith(item.href) && 'active']} href={item.href}>
-                  <i class={`dot ${item.accent}`}></i>{item.label}
-                </a>
-                {item.children.length > 0 && <div class="side-children">
-                  {item.children.map((child) => <a class:list={[path === child.href && 'active']} href={child.href}>{child.label}</a>)}
-                </div>}
-              </div>
-            ))}
-          </div>
-        ))}
-        <div class="side-label docs-label">DOCS / REFERENCE</div>
-        <div class="side-children docs-nav">
-          {activeDocs.map((item) => <a class:list={[path === item.href && 'active']} href={item.href}>{item.label}</a>)}
-        </div>
-        <div class="version-note"><span>{isEnglish ? 'TARGET' : '対象'}</span><strong>Gua / gua-v1.1.0</strong><small>Godot 4.7 · Unity 6000.5+ · Win/Linux/macOS</small></div>
-      </aside>
-      <main class:list={["content", section && `section-${section}`]}>
+      <div class="menu-backdrop" aria-hidden="true"></div>
+      <Sidebar locale={isEnglish ? 'en' : 'ja'} path={path} />
+      <main id="main-content" tabindex="-1" class:list={["content", section && `section-${section}`]}>
         {!isEnglish && <div class="translation-note">英語版が正式な参照です。内容に差異がある場合は、<a href={englishPath}>英語版</a>を優先してください。</div>}
         <slot />
       </main>
@@ -138,25 +122,42 @@ const webMcpNavigationPages = createWebMcpNavigationPages(siteBase);
 
       const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
       const sidebar = document.querySelector<HTMLElement>('#site-sidebar');
-      const backdrop = document.querySelector<HTMLButtonElement>('.menu-backdrop');
+      const backdrop = document.querySelector<HTMLElement>('.menu-backdrop');
 
+      const narrow = matchMedia('(max-width: 850px)');
       const setMenuOpen = (open: boolean) => {
         sidebar?.classList.toggle('mobile-open', open);
         backdrop?.classList.toggle('visible', open);
         toggle?.classList.toggle('active', open);
         toggle?.setAttribute('aria-expanded', String(open));
+        const ja = document.documentElement.lang === 'ja';
+        toggle?.setAttribute('aria-label', open
+          ? (ja ? 'ナビゲーションメニューを閉じる' : 'Close navigation menu')
+          : (ja ? 'ナビゲーションメニューを開く' : 'Open navigation menu'));
+        if (sidebar) sidebar.inert = narrow.matches && !open;
+        document.querySelectorAll<HTMLElement>('main, footer').forEach(el => { el.inert = open; });
         document.body.classList.toggle('menu-open', open);
       };
 
+      setMenuOpen(false);
+      narrow.addEventListener('change', () => setMenuOpen(false));
       toggle?.addEventListener('click', () => {
-        setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
+        const opening = toggle.getAttribute('aria-expanded') !== 'true';
+        setMenuOpen(opening);
+        if (opening) sidebar?.querySelector<HTMLElement>('a[aria-current="page"]')?.focus();
       });
-      backdrop?.addEventListener('click', () => setMenuOpen(false));
+      backdrop?.addEventListener('click', () => {
+        setMenuOpen(false);
+        toggle?.focus();
+      });
       sidebar?.querySelectorAll('a').forEach((link) => {
         link.addEventListener('click', () => setMenuOpen(false));
       });
       document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') setMenuOpen(false);
+        if (event.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+          setMenuOpen(false);
+          toggle.focus();
+        }
       });
     </script>
   </body>

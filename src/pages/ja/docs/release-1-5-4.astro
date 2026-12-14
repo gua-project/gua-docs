@@ -18,7 +18,7 @@ import DocPage from '../../../components/DocPage.astro';
   <p>v1.5.0 でゲーム側にロード前検証を組み込む仕組みが加わりました。たとえば通常配布版の Gua を開発用 DLL に差し替えると、起動時にゲームがビルド時の SHA-256 と照合し、不一致の DLL のロードを拒否します。</p>
   <p>v1.5.2 で Godot と Unity の標準パッケージに Game Build SDK が入りました。v1.5.4 では対応環境なら、開発から出荷まで同じパッケージを使えます。Godot は <code>addons/gua_game_build</code> も配置してプラグインを有効にし、Unity は <strong>Gua → Game build</strong> で用途を選びます。<a href="/ja/docs/game-distribution/">対応環境と出荷前の確認</a></p>
   <h2 id="visual">1回のゲーム起動で複数の画面を比較する</h2>
-  <p>v1.5.1 で <code>Gua.Testing.Visual</code> に <code>GuaVisualAssertions.CompareCheckpointAsync</code> を追加しました。同じ接続でタイトル画面を比較し、設定画面を開いて表示を待ち、次の比較を実行できます。呼び出しごとに新しい画像を取得します。</p>
+  <p>v1.5.1 で <code>Gua.Testing.Visual</code> に <a href="/ja/visual-testing/#checkpoints"><code>GuaVisualAssertions.CompareCheckpointAsync</code></a> を追加しました。同じ接続でタイトル画面を比較し、設定画面を開いて表示を待ち、次の比較を実行できます。呼び出しごとに新しい画像を取得します。</p>
   <p>結果はチェックポイントごとに、一致・基準画像なし・サイズ不一致・ピクセル差分を区別できます。比較時に基準画像を作成・上書きしないため、基準画像は事前に用意します。<a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/bindings/dotnet/src/Gua.Testing.Visual/README.md#comparing-multiple-checkpoints-on-one-connection">C# の使用例</a></p>
   <h2 id="lan">別端末からの接続を認証する</h2>
   <p>v1.3.0 タグで開発用、v1.5.0 で QA 用に認証付き LAN 待受が加わりました。ゲーム側で待受 IPv4 アドレスと共有鍵を指定します。Inspector・MCP・.NET テストクライアントは接続ごとに認証し、成功後にゲーム情報を受け取ります。<code>ws://</code> は平文なので、信頼できる隔離ネットワークで使います。TLS 対応ビルドでは証明書を設定して <code>wss://</code> を選べます。<a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/protocol/specs/protocol.md">通信仕様</a></p>

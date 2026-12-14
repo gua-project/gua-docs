@@ -1,0 +1,46 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import { examples } from '../../../data/qa-examples';
+---
+<DocPage
+  eyebrow="Gua Cloud"
+  title="GitHub 連携と定期実行"
+  lead="ゲームの継続的インテグレーション（CI）を、まずは main ブランチへの push で試します。Gua Cloud がコミットを指定し、チームの PC で動く Runner がゲームをビルドしてテストします。"
+  description="Gua Cloud の GitHub App にリポジトリを接続し、Gua QA で許可するソースを決め、push・タグ・PR・リリース・定期実行の条件と結果を確認します。"
+  section="cloud"
+>
+  <h2 id="profile">Runner に Git 用プロファイルを用意する</h2>
+  <p>Gua Cloud の GitHub App がイベントを受け取り、Gua QA Runner にジョブを依頼します。最初に<a href="/ja/cloud/runners/">テスト用の PC を Runner として登録</a>し、<a href="/ja/cloud/jobs/#run">1 回実行して結果を送信</a>できることを確認してください。自動実行で失敗したときの表示は<a href="/ja/cloud/history/#ui">UI テストのデモ</a>で確認できます。</p>
+  <p><code>godot</code>、<code>unity</code>、<code>custom</code> のいずれかで Git からビルドできる<a href="/ja/qa/profiles/#source">Gua QA のプロファイル</a>を用意します。次は Godot 用の <code>smoke</code> のうち、GitHub 連携に関わる部分です。既存の端末とテストの設定を残して組み込みます。リポジトリ、許可する ref、手動実行用の実在する 40 桁のコミット SHA、エディターのパス、エクスポートプリセットを自分の環境に合わせます。</p>
+  <CodeBlock title="profiles.smoke の一部" lang="json" code={examples.githubProfile} />
+  <ul>
+    <li><strong>Unity</strong> では、<code>source.provider</code> を <code>unity</code> にして、<code>editor</code> に Unity Editor のパスを指定します。<code>preset</code> を削除し、<code>target</code> に <code>windows64</code> または <code>linux64</code> を指定します。</li>
+    <li><strong>独自ビルド</strong>では、<code>source.provider</code> を <code>custom</code> にします。<code>editor</code> と <code>preset</code> を削除し、ビルドコマンドを登録したファイルのパスを <code>registryFile</code> に、そのコマンドの ID を <code>commandId</code> に指定します。</li>
+  </ul>
+  <p>GitHub の HTTPS URL を使い、このプロファイルだけで <code>allowGitHubSource</code> を有効にします。最初の UI サンプル、ビルド済みの <code>existing</code>、アーカイブを使う <code>ci</code> では Git の指定コミットをビルドできません。実行ユーザーでリポジトリを読めることを確認し、設定を検証して<a href="/ja/cloud/jobs/#listen">待ち受けを起動</a>します。</p>
+  <Callout kind="warn" title="ビルドを許可する範囲を決める"><p>対象ブランチやタグを書き換えられる人は、この PC で実行される内容に影響を与えられます。書き込み権限を信頼できる人に絞り、専用の実行ユーザーを用意して、Runner の設定と資格情報をチェックアウト先の外に保管します。リリース用タグの移動や削除も制限します。</p></Callout>
+  <h2 id="connect">リポジトリを接続する</h2>
+  <ol class="steps">
+    <li>組織と GitHub リポジトリの両方で管理権限のあるアカウントを使います。<strong>「Runner とプロファイル」→「実行」→「GitHub 自動トリガー」→「リポジトリを接続」</strong>を開きます。</li>
+    <li>案内された GitHub App を対象リポジトリにインストールします。導入済みならアクセス範囲を確認します。リポジトリ名は <code>owner/game</code> の形式で入力します。1 プロジェクトに複数のリポジトリを接続できます。同じリポジトリの接続先は 1 プロジェクトまでです。</li>
+    <li>Runner を指定するか、対応する 1 台に任せる<strong>「自動選択」</strong>を選びます。プロファイル ID に <code>smoke</code>、対象 ref に <code>refs/heads/main</code> を入力し、ブランチへの push を選びます。保存時に App の導入と GitHub の権限が確認されます。トリガーが有効か確認します。</li>
+    <li>次の push の後、<a href="/ja/cloud/jobs/#status">Runner 実行履歴</a>でリポジトリ、コミット、プロファイル、Job ID を確認し、<a href="/ja/cloud/history/">UI または Visual の結果</a>を開きます。</li>
+  </ol>
+  <h2 id="events">起動するイベントと対象コミット</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>イベント</th><th>ジョブの対象</th></tr></thead>
+    <tbody>
+      <tr><td>ブランチ・タグへの push</td><td>許可された ref への push 後のコミット。削除は対象外です。</td></tr>
+      <tr><td>PR のマージ</td><td>許可されたブランチにマージされたときのマージコミット。閉じただけの PR は対象外です。</td></tr>
+      <tr><td>PR のラベル追加</td><td>指定したラベルと完全一致したときの、同じリポジトリ内の許可された作業ブランチの先頭コミット。fork からの PR は対象外です。<a href="/ja/cloud/baselines/#branch">マージ先の基準画像</a>も確認します。</td></tr>
+      <tr><td>リリース公開</td><td>ドラフトを除くリリースの公開時に、許可されたタグから解決したコミット。</td></tr>
+      <tr><td>定期実行</td><td>1 日 1 回、依頼時点の指定 ref のコミット。UTC の時を 0〜23 で指定します。指定した時の 17 分に判定されます。例えば UTC の 15 時を選ぶと日本時間の翌日 0 時 17 分です。</td></tr>
+    </tbody>
+  </table></div>
+  <p>ref は大文字小文字を区別します。Cloud はタグ作成時に <code>refs/tags/v*</code> などのパターンを使えますが、Gua QA 1.0.0 は依頼の ref と <code>trustedRef</code> を完全一致で照合します。最初は両方に同じ完全な ref を指定してください。PR のラベル追加ではビルドする作業ブランチに合わせます。</p>
+  <h2 id="manage">重複や意図しない実行を防ぐ</h2>
+  <p><strong>「実行環境を追加」</strong>で別の条件を設定できます。一致したカードごとにジョブが作られます。push とマージ、タグ作成とリリース公開はそれぞれ別のイベントです。必要なものだけを選んでください。</p>
+  <p>依頼が見つからないときは、App の権限、イベント、ref、プロファイル ID、Runner の状態を順に確認します。<strong>「停止」</strong>を押すと、プロジェクト全体で新しい自動起動が止まります。すでにある依頼を取り消す場合は<a href="/ja/cloud/jobs/#status">ジョブの状態</a>を個別に確認してください。</p>
+</DocPage>
