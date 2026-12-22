@@ -145,6 +145,7 @@ GuaAssertions.GetByRole(
   ]} />
   <p><code>SceneTimeout</code>は現状、主にscreenshot待機の既定値です。Scene遷移を自動で待つAPIではありません。</p>
   <Callout kind="tip" title="Unity.exeの解決順"><p><code>UnityExecutablePath</code>、環境変数<code>UNITY_EXECUTABLE</code>、<code>C:\Program Files\Unity\Hub\Editor</code>の新しいinstallの順に探索します。</p></Callout>
+  <p>画面の表示待ちがタイムアウトしたら、実際の遷移先を確認します。Gua Cloud の実行履歴で、<a href="/ja/cloud/history/#ui">「開始」を押すとギルドの受付ではなく道具屋が開いたときの失敗ログ</a>を追ってみましょう。</p>
   <h2 id="locators">操作できるUIを待つ</h2><p><code>Gua.Testing</code>のlocatorは使用時に最新のtreeから厳密な単一一致を解決します。actionはvisible／enabledと対応actionを待ち、requestIdに対応するhost completionを待ちます。複数一致は即時失敗です。解決・enqueue・completionは同じtimeoutを共有し、enqueue拒否やhost失敗は自動再試行しません。</p>
   <CodeBlock title="クリック後に次の画面を待つ" lang="csharp" code={"using Gua.Testing;\n\nvar play = GuaAssertions.Query(host.Context).ByRole(\"button\", \"Play\");\nawait play.ClickAsync(timeout: TimeSpan.FromSeconds(5));\nawait GuaAssertions.Query(host.Context).ById(\"game-screen\").ResolveAsync();"} />
   <p><code>ResolveAsync</code>は次のnodeの存在を待ちます。テストで必要な状態のassertionも加えます。<a href="https://github.com/gua-project/gua/blob/gua-v1.1.0/bindings/dotnet/src/Gua.Testing/README.md">locator APIとtimeout規則</a>。</p>

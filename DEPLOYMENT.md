@@ -34,3 +34,27 @@ Resolve-DnsName core.gua-project.dev -Type CNAME
 ## Manual deployment
 
 Use **Actions → Deploy GitHub Pages → Run workflow** to deploy without creating a new commit.
+
+## Check the domain migration after deployment
+
+The build checks local files only. It compares canonical URLs with the pages listed in all child sitemaps. Error pages (`404.html` and `404/index.html`) describe missing content, robots `noindex` or `none` directives exclude pages from search, and meta refresh redirects send readers elsewhere. None of these belong in the sitemap.
+
+After deployment, run these checks separately in PowerShell.
+
+```powershell
+$core = 'https://core.gua-project.dev'
+foreach ($path in '/state-and-wait/', '/ja/state-and-wait/') {
+  curl.exe -sS -L -D - -o NUL -w "Final %{http_code} %{url_effective}\n" "https://gua.orizika.com$path"
+  (Invoke-WebRequest -UseBasicParsing -Uri "$core$path").Content -split '>' | Select-String '<link [^>]*rel="canonical"'
+}
+curl.exe -fsS "$core/robots.txt"
+[xml]$index = (Invoke-WebRequest -UseBasicParsing -Uri "$core/sitemap-index.xml").Content
+foreach ($child in $index.sitemapindex.sitemap) {
+  $response = Invoke-WebRequest -UseBasicParsing -Uri $child.loc
+  "$($child.loc) $($response.StatusCode)"
+  [xml]$map = $response.Content
+  $map.urlset.url.loc | Where-Object { $_ -match '/state-and-wait/$' }
+}
+```
+
+For each old URL, check that the first response is a permanent redirect (301 or 308) to the same path on Core. Confirm the final status is 200 and the single canonical href matches the final URL, including the language prefix and trailing slash. Check that robots.txt names `https://core.gua-project.dev/sitemap-index.xml`, that each child is on Core and returns 200, and that both final URLs appear exactly once across the child files.
