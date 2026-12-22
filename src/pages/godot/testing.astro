@@ -139,6 +139,7 @@ GuaAssertions.GetByRole(
     { code: '.ToBeVisible()', explanation: 'Keeps the assertion as the primary failure even if evidence capture also fails.' },
   ]} />
 
+  <p>If a wait times out, check which screen opened. In Gua Cloud, <a href="/cloud/history/#ui">trace a failed UI test where Start opened the shop instead of the guild desk</a>.</p>
   <h2 id="locators">Wait for actionable UI</h2><p><code>Gua.Testing</code> locators resolve a current strict single match when used. Actions wait for visible/enabled state and the advertised action, then correlated host completion. Multiple matches fail immediately. Resolution, enqueue, and completion share one timeout budget; rejected enqueue and host failure are not automatically retried.</p>
   <CodeBlock title="Click, then wait for the next screen" lang="csharp" code={"using Gua.Testing;\n\nvar play = GuaAssertions.Query(host.Context).ByRole(\"button\", \"Play\");\nawait play.ClickAsync(timeout: TimeSpan.FromSeconds(5));\nawait GuaAssertions.Query(host.Context).ById(\"game-screen\").ResolveAsync();"} />
   <p><code>ResolveAsync</code> waits for the next node to exist; add the state assertion your test requires. <a href="https://github.com/gua-project/gua/blob/gua-v1.1.0/bindings/dotnet/src/Gua.Testing/README.md">Locator API and timeout rules</a>.</p>

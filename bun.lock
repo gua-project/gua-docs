@@ -15,7 +15,9 @@
       },
       "devDependencies": {
         "@types/bun": "^1.4.0",
+        "@types/sax": "1.2.7",
         "@types/turndown": "^5.0.6",
+        "sax": "1.6.0",
       },
     },
   },
