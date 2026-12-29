@@ -12,7 +12,7 @@ import GuardedClickExample from '../../../components/GuardedClickExample.astro';
   </ol>
   <p>判定には、ゲームがそのプロファイル向けに公開する UI ツリー全体の更新番号を使います。ほかの表示項目の変更でも番号が進めば止まります。逆に、商品が変わっても公開した UI に変化がなければ検出できません。判断に必要な商品名や価格を UI に含めてください。ゲームが操作を取り出した後の変更は取り消せません。</p>
   <h2 id="send">C# で観測時の条件を付けて送る</h2>
-  <p>Gua v1.5.4 の <code>Gua.Testing</code> を使う例です。<code>game.GetObserveSnapshotJson()</code> で取得したスナップショットで商品とボタンを確認し、その同じ JSON の <code>document</code> と観測時の <code>profile</code> を渡します。ボタンを確認した後に更新番号だけを取り直すと、別の画面でクリックを許してしまいます。</p>
+  <p>Gua v1.5.5 の <code>Gua.Testing</code> を使う例です。<code>game.GetObserveSnapshotJson()</code> で取得したスナップショットで商品とボタンを確認し、その同じ JSON の <code>document</code> と観測時の <code>profile</code> を渡します。ボタンを確認した後に更新番号だけを取り直すと、別の画面でクリックを許してしまいます。</p>
   <p><code>sourceId</code> は観測したゲーム、<code>sessionEpoch</code> はリセット前後の世代、<code>uiRevision</code> は公開 UI の更新番号を識別します。プロファイルは現在の公開範囲と照合する値です。Player 接続から Debug 権限を得ることはできません。</p>
   <GuardedClickExample title="購入ボタンを一度だけ押し、クリック結果を確認する" />
   <p><code>CreateGuardedDispatchSession</code> が専用接続を作り、観測元の一致と <code>guarded_dispatch_v1</code> への対応を確認します。未対応の場合は通常のクリックへ自動で切り替わりません。通常の <code>ClickAsync</code> を使う既存のテストでは、この照合は自動で有効になりません。</p>

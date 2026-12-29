@@ -5,6 +5,7 @@ import Callout from '../../../components/Callout.astro';
 ---
 <DocPage eyebrow="GUIDE / VIRTUAL CLOCK" title="GuaClockを使うゲームロジックを停止して進める" lead="GuaClockを時刻源にしたゲームロジックは、停止したり、実時間を待たずに指定時間だけ進めたりできます。" description="Gua仮想時計のInstall、Pause、RunFor、Scheduler、Godot・Unity統合、MCP、制限事項。" section="virtual-clock">
   <Callout kind="warn" title="先にゲームロジックへの組み込みが必要です"><p><code>clock_install</code>を呼んでも、既存のTimerは自動的に置き換わりません。制御したい時間依存要素ごとに、engine標準の時刻源ではなく、GuaClockのScheduleまたはTickを使う実装へ変更してください。</p></Callout>
+  <p>移動処理を固定周期で 10 回だけ実行するには、<a href="/ja/docs/game-time/">ゲーム時間の制御</a>を使います。GuaClock とは別に、ゲーム側で対象の処理を登録します。</p>
   <h2>何を停止できるのか</h2>
   <div class="table-wrap"><table><thead><tr><th>時間依存処理</th><th>GuaClockで制御できるか</th></tr></thead><tbody><tr><td>GuaClockへScheduleしたcallback</td><td>できる</td></tr><tr><td>GuaClockのTickで更新するゲームロジック</td><td>できる</td></tr><tr><td>Godotの<code>Timer</code> / <code>SceneTreeTimer</code></td><td>GuaClockへ移行しない限りできない</td></tr><tr><td>Unityの<code>Time.deltaTime</code> / <code>WaitForSeconds</code> / Coroutine</td><td>GuaClockへ移行しない限りできない</td></tr><tr><td>物理、Animation、Audio、OS時刻、Network</td><td>できない</td></tr></tbody></table></div>
   <p>導入は二段階です。まずproduction codeで対象ロジックの時刻源としてGuaClockを注入し、次にtest codeからその共有ClockをInstallして操作します。ここでの「Install」は仮想Clockを有効化する操作であり、任意のgame objectへClockを自動注入する操作ではありません。</p>

@@ -1,0 +1,20 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+---
+<DocPage eyebrow="CHANGELOG / V1.5.5" title="v1.5.5" lead="ゲームを決まった回数だけ進めるテストや、ツリーから項目を選んでダイアログで確定するテストが書けます。Stride、Rust、C++ 向けの導入方法も紹介します。" description="Gua v1.5.4 からの更新手順と、ゲーム時間制御、複合 UI、テスト SDK の使い方。" section="changelog">
+  <h2>v1.5.4 から更新する</h2>
+  <p><a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.5">公開リリース</a>から Godot 4.7 用の <code>gua-godot-addon-v1.5.5.zip</code> または Unity 6000.5 以降用の <code>com.link1345.gua-1.5.5.tgz</code> を取得します。更新後は<a href="/ja/docs/game-distribution/">配布設定</a>を確認し、ゲームを再ビルドします。</p>
+  <h2 id="time">入力後に 10 tick だけ進める</h2>
+  <p>Godot、Unity、Stride で固定周期の処理を登録すると、観測と通信を続けたまま、その処理を一時停止、再開、低速実行できます。<a href="/ja/docs/game-time/">ゲーム時間の制御と C# の例</a></p>
+  <h2 id="composite">保存データの削除をテストする</h2>
+  <p>「Folder」を展開して「Save 7」を選び、メニューから削除を選びます。確認ダイアログで取り消したら 2 件とも残り、確定したら「Save 7」だけが消えることを確認します。 <a href="/ja/semantic-ui-tree/#composite">対応機能の確認</a> · <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/tests/CompositeUiScenario.cs">共通テスト</a></p>
+  <h2 id="stride">Stride ゲームに接続する</h2>
+  <p>Windows x64 の Stride 4.3.0.2507 ゲームに <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/src/Gua.Stride/README.md">Gua.Stride</a> を追加して全画面 UI を公開します。外部の .NET 10 テストには <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/src/Gua.Testing.Stride/README.md">Gua.Testing.Stride</a> を追加し、遠隔操作を有効にした開発版または QA 版を起動します。</p>
+  <h2 id="sdk">Rust と C++ の SDK を選ぶ</h2>
+  <p>配布 ZIP の <code>rid</code> は実行環境に合わせて選びます。 <code>win-x64</code>, <code>linux-x64</code>, <code>osx-x64</code>, <code>osx-arm64</code></p>
+  <ul>
+    <li><a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/rust/README.md">Rust</a> — ゲームへの組み込みにも外部テストにも使えます。<code>gua-rust-&lt;rid&gt;-v1.5.5.zip</code> を展開し、Cargo で <code>gua-sdk</code> の依存先に展開先のパスを指定します。</li>
+    <li><a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/protocol/specs/testing-abi-v1.md">C++20</a> — テスト用の <code>gua-testing-&lt;rid&gt;-v1.5.5.zip</code> を展開し、CMake で <code>find_package(GuaTesting CONFIG REQUIRED)</code> を呼び、<code>gua::testing</code> をリンクします。同梱の Core とテストライブラリを一緒に配置します。</li>
+  </ul>
+  <p><a href="/ja/docs/release-1-5-4/">前のリリース · v1.5.4</a></p>
+</DocPage>

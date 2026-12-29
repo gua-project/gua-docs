@@ -1,0 +1,21 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { stepGameTime } from '../../data/game-time-example';
+---
+<DocPage eyebrow="GUIDE / GAME TIME" title="Advance the game by 10 ticks" lead="With movement running every 20 milliseconds, advance exactly 200 milliseconds of game time. You can still inspect the UI and communicate with the game while movement is paused." description="Register game_time_v1 in Godot, Unity or Stride and verify fixed ticks in a C# test with Gua v1.5.5." section="docs">
+  <h2>Register the logic in the game</h2>
+  <p>Use the Debug profile on a native development or QA build. The Player profile, AI Player builds and shipping builds do not expose this capability. Installing <a href="/virtual-clock/">GuaClock</a> does not enable <code>game_time_v1</code>.</p>
+  <ul>
+    <li>Godot 4.7 — <code>GuaAutoAdapter.bind_game_time</code> registers the callback. Keep calling <code>update</code>.</li>
+    <li>Unity 6 — <code>GuaUnityRuntime.BindGameTime</code> registers the callback. Keep calling <code>Tick</code>.</li>
+    <li>Stride — <code>adapter.Runtime.BindGameTime</code> registers the callback. Call <code>UpdateSimulation</code> during update and <code>AfterDraw</code> after drawing.</li>
+  </ul>
+  <p>Remove the registered logic from the regular update loop to avoid running it twice. Set <code>GUA_GAME_TIME_FIXTURE=1</code> in the sample games to register movement only. Engine physics, timers and animations remain independent.</p>
+  <h2>Verify the tick count and elapsed game time</h2>
+  <p>Check that the host advertises <code>game_time_v1</code> and allows pausing and a 10-tick step. This NUnit example imports <code>Gua.Core</code> and uses a connected <code>GuaWebSocketContext</code> named <code>bridge</code>. The control lease lasts 15 seconds of real time.</p>
+  <CodeBlock title="NUnit · 20 ms/tick" lang="csharp" code={stepGameTime} />
+  <p>To test distance as well, apply rightward input in the same session and wait for completion before stepping. At 50 units per second, the updated X coordinate should increase by 10. Release the input and verify completion before giving up control.</p>
+  <p>If a timeout or cancellation leaves the outcome unknown, check recovery from another connection before taking further action. Do not automatically repeat the step.</p>
+  <p><a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/tests/GameTimeScenario.cs">Input and recovery test</a> · <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/protocol/specs/game-time-v1.md">game_time_v1</a></p>
+</DocPage>
