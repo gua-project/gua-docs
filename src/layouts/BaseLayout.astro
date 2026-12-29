@@ -116,7 +116,12 @@ const webMcpNavigationPages = createWebMcpNavigationPages(siteBase);
         <slot />
       </main>
     </div>
-    <footer><span>{isEnglish ? 'Gua Reference' : 'Gua 日本語リファレンス'}</span><span>{isEnglish ? 'Official documentation' : '公式ドキュメント'}</span><a href="https://github.com/gua-project/gua/blob/main/LICENSE">MIT License</a></footer>
+    <footer>
+      <span>{isEnglish ? 'Gua Reference' : 'Gua 日本語リファレンス'}</span>
+      <span>{isEnglish ? 'Official documentation' : '公式ドキュメント'}</span>
+      <a href={`https://gua-project.dev${base}/contact/`}>{isEnglish ? 'Contact us' : 'お問い合わせ'}</a>
+      <a href="https://github.com/gua-project/gua/blob/main/LICENSE">MIT License</a>
+    </footer>
     <script>
       import '../scripts/register-docs-webmcp';
 
