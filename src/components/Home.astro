@@ -124,7 +124,10 @@ const description = ja
         <a href={base + '/troubleshooting/'}>{ja ? '接続や実行の問題を解決する' : 'Troubleshoot a connection or run'}</a>
       </div>
     </section>
-    <p class="support">{ja ? '質問や相談は' : 'Get help on '}<a href="https://discord.gg/B495mwsTKK">{ja ? 'サポート Discord' : 'Discord'}</a>{ja ? ' へどうぞ。' : '.'}</p>
+    <p class="support">
+      {ja ? '質問や相談は' : 'Get help on '}<a href="https://discord.gg/B495mwsTKK">{ja ? 'サポート Discord' : 'Discord'}</a>{ja ? ' へどうぞ。' : '.'}
+      <a href={ja ? 'https://gua-project.dev/ja/contact/' : 'https://gua-project.dev/contact/'}>{ja ? 'その他のお問い合わせ' : 'Other ways to contact us'}</a>
+    </p>
     <aside class="advertisement" aria-label={ja ? '広告' : 'Advertisement'}>
       <p>{ja ? '広告' : 'Advertisement'}</p>
       <script is:inline async src="https://ar-cdn.net/widget/v1.js" data-site-id="714545fe-7b3b-4521-95ce-93eda23f5876" data-variant="card"></script>
