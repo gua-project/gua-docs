@@ -72,6 +72,7 @@ const chapters: Section[] = [
       { path: '/visual-testing/', en: 'Visual assertion API', ja: 'Visual テストの API', keywords: 'Gua.Testing.Visual GuaVisualAssertions.CompareCheckpointAsync ExpectScreenshotAsync checkpoint チェックポイント PNG スクリーンショット' },
       { path: '/recording/', en: 'Recording and replay', ja: '操作の記録と再生', keywords: 'Recording Replay' },
       { path: '/virtual-clock/', en: 'Virtual clock', ja: '仮想時計' },
+      { path: '/docs/game-time/', en: 'Game time control', ja: 'ゲーム時間の制御', keywords: 'game_time_v1 StepAsync tick pause slow motion 一時停止 低速' },
       { path: '/docs/guarded-dispatch/', en: 'Guarded dispatch', ja: '誤操作の防止', keywords: 'Guarded dispatch' },
     ],
   },
@@ -108,6 +109,7 @@ const chapters: Section[] = [
   {
     id: 'releases', en: 'Release notes', ja: 'リリースノート',
     pages: [
+      { path: '/docs/release-1-5-5/', en: 'Gua v1.5.5', ja: 'Gua v1.5.5', keywords: 'Stride Gua.Testing.Stride Rust SDK C++ GuaTesting composite UI 複合 UI' },
       { path: '/docs/release-1-5-4/', en: 'Gua v1.5.4', ja: 'Gua v1.5.4' },
       { path: '/docs/release-1-1-0/', en: 'Gua v1.1.0', ja: 'Gua v1.1.0' },
     ],

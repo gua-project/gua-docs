@@ -1,0 +1,21 @@
+---
+import DocPage from '../../../components/DocPage.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import { stepGameTime } from '../../../data/game-time-example';
+---
+<DocPage eyebrow="GUIDE / GAME TIME" title="ゲームを 10 tick だけ進める" lead="移動処理を 20 ミリ秒ごとに実行するゲームで、200 ミリ秒分だけ進めて結果を調べます。停止中も UI の観測と通信を続けられます。" description="Gua v1.5.5 の game_time_v1 を Godot、Unity、Stride に組み込み、C# で停止と固定 tick の進行を確認します。" section="docs">
+  <h2>ゲーム側で対象を登録する</h2>
+  <p>ネイティブの開発版または QA 版を Debug プロファイルで使います。Player プロファイル、AI Player 版、通常出荷版では使えません。<a href="/ja/virtual-clock/">GuaClock</a> を導入しても <code>game_time_v1</code> は有効になりません。</p>
+  <ul>
+    <li>Godot 4.7 — <code>GuaAutoAdapter.bind_game_time</code> で登録し、<code>update</code> を呼び続けます。</li>
+    <li>Unity 6 — <code>GuaUnityRuntime.BindGameTime</code> で登録し、<code>Tick</code> を呼び続けます。</li>
+    <li>Stride — <code>adapter.Runtime.BindGameTime</code> で登録し、更新時に <code>UpdateSimulation</code>、描画後に <code>AfterDraw</code> を呼びます。</li>
+  </ul>
+  <p>登録した処理は通常の更新ループから外し、二重に進むのを防ぎます。公式サンプルは <code>GUA_GAME_TIME_FIXTURE=1</code> で移動処理だけを登録します。物理、タイマー、アニメーションはそのまま動きます。</p>
+  <h2>進んだ回数と時刻を確認する</h2>
+  <p>接続先が <code>game_time_v1</code> を公開し、停止と 10 tick の進行を許可していることを確認します。次の NUnit テストでは <code>Gua.Core</code> をインポートし、接続済みの <code>GuaWebSocketContext</code> を <code>bridge</code> とします。操作権の期限は実時間で 15 秒です。</p>
+  <CodeBlock title="NUnit · 20 ms/tick" lang="csharp" code={stepGameTime} />
+  <p>移動距離も調べるには、同じセッションで右入力の適用完了を待ってから進めます。毎秒 50 単位なら、更新後の X 座標は 10 増えます。入力を解除し、完了を確認してから操作権を返します。</p>
+  <p>タイムアウトやキャンセルで進行結果が不明な場合は再送を避け、別の接続から復旧状態を確認します。</p>
+  <p><a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/tests/GameTimeScenario.cs">入力と復旧を含むテスト</a> · <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/protocol/specs/game-time-v1.md">game_time_v1</a></p>
+</DocPage>

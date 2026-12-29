@@ -11,7 +11,7 @@ import { buttonFrame } from '../../data/ui-examples';
   section="docs"
 >
   <h2 id="source">Choose where to read the controls</h2>
-  <p>If your framework maintains a widget tree, traverse it after layout. If you call a drawing function to create a button each frame, collect its properties at that call. See the <a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/examples/cpp-imgui/README.md">C++ ImGui example</a>.</p>
+  <p>If your framework maintains a widget tree, traverse it after layout. If you call a drawing function to create a button each frame, collect its properties at that call. See the <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/examples/cpp-imgui/README.md">C++ ImGui example</a>.</p>
   <p>Keep standard controls that the Godot or Unity adapter already collects. Registering the same button twice makes a lookup by role and name ambiguous.</p>
 
   <h2 id="map">Map one button to one node</h2>
@@ -30,7 +30,7 @@ import { buttonFrame } from '../../data/ui-examples';
   <p>Create a console project with the .NET 10 SDK. Use fixed widget properties to see what appears in the <a href="/semantic-ui-tree/">Semantic UI Tree</a>.</p>
   <CodeBlock title="Gua.Runtime" lang="sh" code={`dotnet new console -n ButtonFrame -f net10.0
 cd ButtonFrame
-dotnet add package Gua.Runtime --version 1.5.4`} />
+dotnet add package Gua.Runtime --version 1.5.5`} />
   <p>Replace <code>Program.cs</code> with this code and run <code>dotnet run</code>.</p>
   <CodeBlock title="Program.cs" lang="C#" code={buttonFrame} />
   <p>Check that <code>screen</code> is <code>title</code> and <code>nodes</code> contains exactly one <code>open-settings</code> entry. This program prints the JSON and exits. In a running game, reuse the runtime and register the current set of controls every frame.</p>

@@ -39,7 +39,7 @@ bun run preview
 
 1. `src/pages/` と `src/pages/ja/` に同じパスの Astro ページを用意します。[DocPage](src/components/DocPage.astro) にタイトル、概要、本文を渡します。見出しの `id` を日英でそろえると、ページ内の目次から移動した節を言語切り替え後も開けます。
 2. [nav.ts](src/data/nav.ts) にパス、英語・日本語の表示名、検索に使う用語を追加します。登録順がサイドバー、全体の目次、章内の前後リンク、WebMCP の一覧に反映されます。章を増やしたら [Contents](src/components/Contents.astro) の説明も更新します。旧 `/docs/godot-main-gd/` は移動案内のため一覧から外しています。
-3. 日英共通のサンプルは、トップと独自エンジンの [UI テスト](src/data/ui-examples.ts)、[画像比較 API](src/data/visual-examples.ts)、[Gua QA の CLI](src/data/qa-examples.ts) に分けています。最初の 2 つは Gua 1.5.4、CLI の例は [Gua QA 1.0.0](https://github.com/gua-project/gua-qa/releases/tag/gua-qa-v1.0.0) の CLI と同じタグのサンプルに合わせてあります。Godot の設定画面の例はサンプルの依存関係に合わせた Gua 1.5.0 を使います。比較用 PNG は `public/examples/settings-visual/` に置き、ローカルの Run フォルダーや資格情報は含めません。
+3. 日英共通のサンプルは、トップと独自エンジンの [UI テスト](src/data/ui-examples.ts)、[画像比較 API](src/data/visual-examples.ts)、[Gua QA の CLI](src/data/qa-examples.ts) に分けています。最初の 2 つは Gua 1.5.5、CLI の例は [Gua QA 1.0.0](https://github.com/gua-project/gua-qa/releases/tag/gua-qa-v1.0.0) の CLI と同じタグのサンプルに合わせてあります。Godot の設定画面の例はサンプルの依存関係に合わせた Gua 1.5.0 を使います。比較用 PNG は `public/examples/settings-visual/` に置き、ローカルの Run フォルダーや資格情報は含めません。
 4. 日英のテストとビルドを通し、プレビューで `/` キーによる目次の絞り込み、モバイルメニュー、現在位置、章内移動と言語切り替えを確認します。
 
 テストのガイドでは、Gua でテストを書き、手元の Gua QA で動作を確かめ、Gua Cloud で自動実行して結果を共有する流れを案内します。既存の GitHub Actions ワークフローの設定例は [Gua Tester の README](https://github.com/gua-project/gua-tester/blob/main/README.ja.md) に集約します。`referenceOnly: true` を付けた補足記事は全体の目次と検索に残り、サイドバーでは記事の閲覧時か絞り込みで一致したときに表示されます。章の番号と前後リンクの対象からは外れます。

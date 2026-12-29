@@ -11,7 +11,7 @@ import { buttonFrame } from '../../../data/ui-examples';
   section="docs"
 >
   <h2 id="source">独自UIの情報をどこから読むか</h2>
-  <p>独自 UI の部品をツリーで管理している場合は、レイアウト後のツリーをたどります。毎フレーム描画関数を呼んでボタンを作る場合は、その呼び出し時点で情報を集めます。C++ での例は <a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/examples/cpp-imgui/README.md">ImGui サンプル</a>を参照してください。</p>
+  <p>独自 UI の部品をツリーで管理している場合は、レイアウト後のツリーをたどります。毎フレーム描画関数を呼んでボタンを作る場合は、その呼び出し時点で情報を集めます。C++ での例は <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/examples/cpp-imgui/README.md">ImGui サンプル</a>を参照してください。</p>
   <p>Godot や Unity の公式アダプターが収集済みの標準 UI は、そのまま利用できます。同じボタンを二重に登録すると、役割と名前で探したときに対象が一つに決まりません。</p>
 
   <h2 id="map">ボタンを 1 つのノードにする</h2>
@@ -30,7 +30,7 @@ import { buttonFrame } from '../../../data/ui-examples';
   <p>.NET 10 SDK で新しいコンソールプロジェクトを作ります。ここではウィジェットの値を固定して、<a href="/ja/semantic-ui-tree/">Semantic UI Tree</a> にどう出力されるかを確認します。</p>
   <CodeBlock title="Gua.Runtime" lang="sh" code={`dotnet new console -n ButtonFrame -f net10.0
 cd ButtonFrame
-dotnet add package Gua.Runtime --version 1.5.4`} />
+dotnet add package Gua.Runtime --version 1.5.5`} />
   <p><code>Program.cs</code> を次の内容に置き換え、<code>dotnet run</code> を実行します。</p>
   <CodeBlock title="Program.cs" lang="C#" code={buttonFrame} />
   <p>出力された JSON の <code>screen</code> が <code>title</code> で、<code>nodes</code> に <code>open-settings</code> が 1 件あれば登録成功です。このプログラムは結果を表示して終了します。ゲームに組み込む際はランタイムを使い回し、毎フレーム、現在の UI 全体を登録します。</p>

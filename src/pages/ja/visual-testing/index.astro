@@ -66,7 +66,7 @@ var result = await GuaVisualAssertions.ExpectScreenshotAsync(
   <p><code>WaitForStableSnapshot</code>が確認するのはSemantic UI snapshotが変化しなくなったことだけです。sprite、shader、caret、画面遷移等のpixel animation停止は検出しません。上の例のようにapplication固有のready条件を先に待ち、animation状態を決定的にしてください。<code>PixelThreshold</code>は各channelの微差、<code>MaxDifferentPixelRatio</code>は差があるpixelの割合を許容します。最初から大きな値を設定せず、renderer由来の安定した差だけを根拠に調整します。</p>
 
   <h2 id="checkpoints">CompareCheckpointAsync で複数の画面を比較する</h2>
-  <p><a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/bindings/dotnet/src/Gua.Testing.Visual/GuaScreenshotComparison.cs#L54-L70"><code>GuaVisualAssertions.<wbr />CompareCheckpointAsync</code></a> は、ゲームを起動したまま、画面ごとに新しい画像を撮って基準画像と比較します。たとえばタイトル画面に差分があっても、設定画面まで進んで両方の結果を報告できます。<a href="/ja/docs/release-1-5-4/#visual">Gua.Testing.Visual 1.5.1 以降</a>で使えます。</p>
+  <p><a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/src/Gua.Testing.Visual/GuaScreenshotComparison.cs#L54-L70"><code>GuaVisualAssertions.<wbr />CompareCheckpointAsync</code></a> は、ゲームを起動したまま、画面ごとに新しい画像を撮って基準画像と比較します。たとえばタイトル画面に差分があっても、設定画面まで進んで両方の結果を報告できます。<a href="/ja/docs/release-1-5-4/#visual">Gua.Testing.Visual 1.5.1 以降</a>で使えます。</p>
   <VisualExample locale="ja" checkpoints />
   <p>次の NUnit テストでは、描画とスクリーンショット取得が有効なゲームをタイトル画面で起動しておきます。接続先と UI の ID は自分のゲームに合わせます。<code>open-settings</code> はボタンの ID、<code>settings-ready</code> はフェードが終わると表示される見出しの ID です。<code>title</code> と <code>settings-open</code> はテスト側で付けたチェックポイント ID です。</p>
   <CodeBlock title="MenuVisualTests.cs" lang="csharp" code={checkpointExample} />

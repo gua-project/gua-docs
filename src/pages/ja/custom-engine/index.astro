@@ -13,7 +13,7 @@ import { openSettingsTest } from '../../../data/ui-examples';
   <h2 id="choose">独自エンジンに組み込む API を選ぶ</h2>
   <p>アダプターはゲームの UI を Gua が読める形に変換し、テストからの操作を元の UI に届けます。<a href="/ja/godot/ui/">Godot 4.7</a> と <a href="/ja/unity/ui/">Unity 6</a> の対応する標準 UI には公式アダプターを使えます。自作エンジンでは、UI を列挙できる場所と入力を処理する場所にアダプターを組み込みます。</p>
   <div class="grid-2">
-    <div class="mini-card"><strong>C / C++</strong><p>ネイティブ側の入口は <a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/native/gua-core/include/gua/gua.h">コアの C API</a> と <a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/native/gua-runtime/include/gua/runtime.h">ランタイムの C API</a> です。<a href="https://github.com/gua-project/gua/blob/gua-v1.5.4/examples/native-bridge/main.cpp">C++ のサンプル</a>ではボタンの登録とクリック後の画面更新を追えます。</p></div>
+    <div class="mini-card"><strong>C / C++</strong><p>ネイティブ側の入口は <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/native/gua-core/include/gua/gua.h">コアの C API</a> と <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/native/gua-runtime/include/gua/runtime.h">ランタイムの C API</a> です。<a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/examples/native-bridge/main.cpp">C++ のサンプル</a>ではボタンの登録とクリック後の画面更新を追えます。</p></div>
     <div class="mini-card"><strong>C# / .NET</strong><p>ゲーム側に <a href="/ja/docs/gua-runtime/#install">Gua.Runtime</a> を追加します。<a href="/ja/docs/gua-runtime/#frame">アダプターの実装例</a>の <code>ICustomUi</code> を、エンジンの UI を読み取って操作する処理に置き換えます。</p></div>
   </div>
   <p>ゲーム側の接続がすでにあり、独自に描画したボタンだけが見えない場合は、<a href="/ja/custom-engine/ui/">独自 UI フレームワークへの対応</a>から始めます。</p>

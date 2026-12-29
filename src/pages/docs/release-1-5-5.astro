@@ -1,0 +1,20 @@
+---
+import DocPage from '../../components/DocPage.astro';
+---
+<DocPage eyebrow="CHANGELOG / V1.5.5" title="v1.5.5" lead="Advance gameplay by a fixed number of ticks or test a flow from a tree selection to a confirmation dialog. This release also adds Stride integration and desktop SDKs for Rust and C++." description="Upgrade from Gua v1.5.4 and start using game time control, composite UI and desktop testing SDKs." section="changelog">
+  <h2>Upgrade from v1.5.4</h2>
+  <p>Download <code>gua-godot-addon-v1.5.5.zip</code> for Godot 4.7 or <code>com.link1345.gua-1.5.5.tgz</code> for Unity 6000.5+ from the <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.5">release</a>. Check the <a href="/docs/game-distribution/">distribution settings</a> and rebuild the game.</p>
+  <h2 id="time">Advance 10 ticks after applying input</h2>
+  <p>Register a fixed-tick callback in Godot, Unity or Stride to pause, resume or slow down that logic while observation and communication continue. <a href="/docs/game-time/">Control game time with C#</a></p>
+  <h2 id="composite">Test deleting a saved game</h2>
+  <p>Expand Folder, select Save 7 and choose Delete from the menu. Cancel in the dialog and verify both saves remain. Repeat and confirm that only Save 7 disappears. <a href="/semantic-ui-tree/#composite">Check UI capabilities</a> · <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/tests/CompositeUiScenario.cs">Shared test</a></p>
+  <h2 id="stride">Connect to a Stride game</h2>
+  <p>Add <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/src/Gua.Stride/README.md">Gua.Stride</a> to a Windows x64 Stride 4.3.0.2507 game to expose full-screen UI. Add <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/src/Gua.Testing.Stride/README.md">Gua.Testing.Stride</a> to an external .NET 10 test project to launch a remote-enabled development or QA build.</p>
+  <h2 id="sdk">Choose a Rust or C++ SDK</h2>
+  <p>Choose the archive for your platform. Replace <code>rid</code> with one of these values. <code>win-x64</code>, <code>linux-x64</code>, <code>osx-x64</code>, <code>osx-arm64</code></p>
+  <ul>
+    <li><a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/rust/README.md">Rust</a> — For game integration or external tests, extract <code>gua-rust-&lt;rid&gt;-v1.5.5.zip</code> and point the Cargo path dependency for <code>gua-sdk</code> at the extracted directory.</li>
+    <li><a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/protocol/specs/testing-abi-v1.md">C++20</a> — Extract <code>gua-testing-&lt;rid&gt;-v1.5.5.zip</code>, use <code>find_package(GuaTesting CONFIG REQUIRED)</code> in CMake and link <code>gua::testing</code>. Keep the testing library and bundled Core together.</li>
+  </ul>
+  <p><a href="/docs/release-1-5-4/">Previous release · v1.5.4</a></p>
+</DocPage>
