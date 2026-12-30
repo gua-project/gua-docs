@@ -1,20 +1,25 @@
 ---
 import DocPage from '../../../components/DocPage.astro';
 ---
-<DocPage eyebrow="CHANGELOG / V1.5.5" title="v1.5.5" lead="ゲームを決まった回数だけ進めるテストや、ツリーから項目を選んでダイアログで確定するテストが書けます。Stride、Rust、C++ 向けの導入方法も紹介します。" description="Gua v1.5.4 からの更新手順と、ゲーム時間制御、複合 UI、テスト SDK の使い方。" section="changelog">
-  <h2>v1.5.4 から更新する</h2>
-  <p><a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.5">公開リリース</a>から Godot 4.7 用の <code>gua-godot-addon-v1.5.5.zip</code> または Unity 6000.5 以降用の <code>com.link1345.gua-1.5.5.tgz</code> を取得します。更新後は<a href="/ja/docs/game-distribution/">配布設定</a>を確認し、ゲームを再ビルドします。</p>
-  <h2 id="time">入力後に 10 tick だけ進める</h2>
-  <p>Godot、Unity、Stride で固定周期の処理を登録すると、観測と通信を続けたまま、その処理を一時停止、再開、低速実行できます。<a href="/ja/docs/game-time/">ゲーム時間の制御と C# の例</a></p>
-  <h2 id="composite">保存データの削除をテストする</h2>
-  <p>「Folder」を展開して「Save 7」を選び、メニューから削除を選びます。確認ダイアログで取り消したら 2 件とも残り、確定したら「Save 7」だけが消えることを確認します。 <a href="/ja/semantic-ui-tree/#composite">対応機能の確認</a> · <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/tests/CompositeUiScenario.cs">共通テスト</a></p>
-  <h2 id="stride">Stride ゲームに接続する</h2>
-  <p>Windows x64 の Stride 4.3.0.2507 ゲームに <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/src/Gua.Stride/README.md">Gua.Stride</a> を追加して全画面 UI を公開します。外部の .NET 10 テストには <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/src/Gua.Testing.Stride/README.md">Gua.Testing.Stride</a> を追加し、遠隔操作を有効にした開発版または QA 版を起動します。</p>
-  <h2 id="sdk">Rust と C++ の SDK を選ぶ</h2>
-  <p>配布 ZIP の <code>rid</code> は実行環境に合わせて選びます。 <code>win-x64</code>, <code>linux-x64</code>, <code>osx-x64</code>, <code>osx-arm64</code></p>
+<DocPage eyebrow="CHANGELOG / V1.5.5" title="v1.5.5" lead="v1.5.4 からの変更をまとめます。ツリー、ポップアップメニュー、ダイアログを使った UI テストと、外部からゲーム時間を制御するテストに対応しました。Stride 向けのパッケージと、Rust・C++ 向けの SDK も追加しました。" description="Gua v1.5.5 への移行ガイド。複合 UI の操作、ゲーム時間の制御、Stride、Rust、C++ の変更点。" section="changelog">
+  <h2>v1.5.4 から更新するときに確認すること</h2>
   <ul>
-    <li><a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/rust/README.md">Rust</a> — ゲームへの組み込みにも外部テストにも使えます。<code>gua-rust-&lt;rid&gt;-v1.5.5.zip</code> を展開し、Cargo で <code>gua-sdk</code> の依存先に展開先のパスを指定します。</li>
-    <li><a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/protocol/specs/testing-abi-v1.md">C++20</a> — テスト用の <code>gua-testing-&lt;rid&gt;-v1.5.5.zip</code> を展開し、CMake で <code>find_package(GuaTesting CONFIG REQUIRED)</code> を呼び、<code>gua::testing</code> をリンクします。同梱の Core とテストライブラリを一緒に配置します。</li>
+    <li><strong>Godot・Unity を使う</strong>　<a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.5">公開リリース</a>から Godot 4.7 用の <code>gua-godot-addon-v1.5.5.zip</code> または Unity 6000.5 以降用の <code>com.link1345.gua-1.5.5.tgz</code> を取得します。更新後は<a href="/ja/docs/game-distribution/">配布設定</a>を確認してゲームを再ビルドします。</li>
+    <li><strong>既存の UI テストを使う</strong>　従来の <code>get_ui_tree</code> は引き続き v2 を返します。ツリーの展開状態やダイアログの情報を取得するときは、接続先の対応機能を確認して <code>get_ui_tree_v3</code> を使います。</li>
+    <li><strong>ゲーム時間を制御する</strong>　開発版または QA 版で、制御したい処理をゲーム側に登録します。<a href="/ja/docs/game-time/#setup">ゲーム側の準備</a></li>
+  </ul>
+  <h2 id="composite">ツリー、ポップアップメニュー、ダイアログの操作に対応</h2>
+  <p>ツリーの枝を展開・折りたたみ、子項目を選択できるようになりました。ポップアップメニューでは、親項目からサブメニューを開いて項目を選べます。</p>
+  <p>ダイアログでは、タイトルや本文を読み取り、そのダイアログ内のボタンに絞って操作できます。たとえば、元の画面と確認ダイアログの両方に「削除」ボタンがある場合でも、確認ダイアログ内の「削除」を指定できます。<a href="/ja/semantic-ui-tree/#composite">対応機能の確認方法</a> · <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/tests/CompositeUiScenario.cs">Godot・Unity の共通テスト</a></p>
+  <h2 id="time">外部テストからのゲーム時間制御に対応</h2>
+  <p>Godot、Unity、Stride で、ゲーム側が登録した処理を一時停止・再開したり、実行速度を下げたりできます。たとえば AI がジャンプのタイミングを判断する間はキャラクターの移動を止め、入力後に一定時間だけ進めて位置を確認できます。<a href="/ja/docs/game-time/">Gua Playtest での使い分けと MCP からの操作範囲</a></p>
+  <h2 id="stride">Stride の UI テストに対応</h2>
+  <p>Windows x64 の Stride 4.3.0.2507 ゲームに <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/src/Gua.Stride/README.md">Gua.Stride</a> を追加して全画面 UI を公開します。外部の .NET 10 テストには <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/src/Gua.Testing.Stride/README.md">Gua.Testing.Stride</a> を追加し、遠隔操作を有効にした開発版または QA 版を起動します。</p>
+  <h2 id="sdk">Rust SDK と C++ 向けテスト SDK を追加</h2>
+  <p>配布ファイル名の <code>&lt;rid&gt;</code> は、Windows x64 では <code>win-x64</code>、Linux x64 では <code>linux-x64</code>、Intel Mac では <code>osx-x64</code>、Apple Silicon Mac では <code>osx-arm64</code> です。</p>
+  <ul>
+    <li><a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/rust/README.md">Rust</a>　ゲームへの組み込みにも外部テストにも使えます。<code>gua-rust-&lt;rid&gt;-v1.5.5.zip</code> を展開し、Cargo で <code>gua-sdk</code> の依存先に展開先のパスを指定します。</li>
+    <li><a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/protocol/specs/testing-abi-v1.md">C++20</a>　テスト用の <code>gua-testing-&lt;rid&gt;-v1.5.5.zip</code> を展開し、CMake で <code>find_package(GuaTesting CONFIG REQUIRED)</code> を呼び、<code>gua::testing</code> をリンクします。同梱の Core とテストライブラリを一緒に配置します。</li>
   </ul>
   <p><a href="/ja/docs/release-1-5-4/">前のリリース · v1.5.4</a></p>
 </DocPage>

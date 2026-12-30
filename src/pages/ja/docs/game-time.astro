@@ -3,8 +3,24 @@ import DocPage from '../../../components/DocPage.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
 import { stepGameTime } from '../../../data/game-time-example';
 ---
-<DocPage eyebrow="GUIDE / GAME TIME" title="ゲームを 10 tick だけ進める" lead="移動処理を 20 ミリ秒ごとに実行するゲームで、200 ミリ秒分だけ進めて結果を調べます。停止中も UI の観測と通信を続けられます。" description="Gua v1.5.5 の game_time_v1 を Godot、Unity、Stride に組み込み、C# で停止と固定 tick の進行を確認します。" section="docs">
-  <h2>ゲーム側で対象を登録する</h2>
+<DocPage eyebrow="GUIDE / GAME TIME" title="外部テストからゲーム時間を制御する" lead="AI が画面を読み取って次の入力を決めるまでに、ゲームは進みます。判断にかかった時間がテスト結果に影響する場合は、Gua Playtest からゲームの進行を一時停止したり、速度を下げたりできます。" description="AI によるゲームテストで時間制御が必要になる場面、Gua Playtest の実行モード、MCP の仮想時計との違いを説明します。" section="docs">
+  <h2>AI が判断している間に、操作のタイミングを逃すとき</h2>
+  <p>たとえば、走ってきたキャラクターが足場の端でジャンプできるかをテストします。AI が足場の端を見つけても、ジャンプを指示するまでにキャラクターが落ちてしまうと、その位置から跳べるかどうかを確かめられません。</p>
+  <p>そこで、AI が画面を確認する間は移動を止めます。ジャンプ入力がゲームに反映されたら、決めた回数だけゲームの処理を進め、キャラクターの位置を確認します。AI の応答にかかる時間が毎回違っても、入力から同じ時間が経過した時点で結果を比べられます。</p>
+  <h2 id="playtest">Gua Playtest でテストの目的に合うモードを選ぶ</h2>
+  <p>時間の進め方はテストの実行者が Gua Playtest の起動時に選びます。ゲーム内のポーズメニューや演出用のスローモーションを実装する必要はありません。</p>
+  <div class="table-wrap"><table><thead><tr><th>確認したいこと</th><th>モード</th><th>AI が判断している間の動作</th></tr></thead><tbody>
+    <tr><td>特定の位置からジャンプが届くか</td><td>Step-based</td><td>対象の処理を止め、入力後に指定した回数だけ進めます。</td></tr>
+    <tr><td>速度を下げた状態で敵の攻撃を避けられるか</td><td>Slow-motion</td><td>対象の処理を指定した倍率で進めます。0.5 倍なら半速です。</td></tr>
+    <tr><td>AI の応答時間も含めて通常の速度で操作が間に合うか</td><td>Real-time（既定）</td><td>ゲーム自身の進行や一時停止の設定を維持します。</td></tr>
+  </tbody></table></div>
+  <p>対応する Windows のローカル起動で、移動処理を 10 回ずつ進める場合は次のオプションを追加します。固定周期の更新 1 回を 1 tick と呼びます。1 tick が 20 ミリ秒なら、10 tick でゲーム内の時間が 200 ミリ秒進みます。</p>
+  <CodeBlock title="Gua Playtest の起動オプション" code="--time-mode step-based --step-ticks 10 --time-scope gameLogic" />
+  <p>実行環境の <code>timeControl</code> でも指定できます。起動オプションと併用せず、どちらか一方で設定してください。<a href="https://github.com/gua-project/gua-playtest/blob/main/docs/game-time.md">Gua Playtest の対応環境と設定例</a></p>
+  <h2 id="mcp">MCP から仮想時計を操作する場合</h2>
+  <p>Gua v1.5.5 の標準 MCP では、<code>clock_pause</code> と <code>clock_run_for</code> で <a href="/ja/virtual-clock/">GuaClock</a> を止めたり進めたりできます。たとえば、GuaClock で 3 秒後に消えるようにしたメッセージの表示を確認するときに使います。標準 MCP からゲーム時間制御の <code>game_time_v1</code> を直接操作することはできません。</p>
+  <h2 id="setup">ゲーム側の準備と制御できる範囲</h2>
+  <p>ゲーム開発者は、外部から制御する処理を固定周期で実行できるようにして登録します。ジャンプの例では、移動と落下の両方がこの周期で進む必要があります。落下をエンジン標準の物理処理に任せている場合、移動だけを止めても落下は続きます。</p>
   <p>ネイティブの開発版または QA 版を Debug プロファイルで使います。Player プロファイル、AI Player 版、通常出荷版では使えません。<a href="/ja/virtual-clock/">GuaClock</a> を導入しても <code>game_time_v1</code> は有効になりません。</p>
   <ul>
     <li>Godot 4.7 — <code>GuaAutoAdapter.bind_game_time</code> で登録し、<code>update</code> を呼び続けます。</li>
@@ -12,8 +28,8 @@ import { stepGameTime } from '../../../data/game-time-example';
     <li>Stride — <code>adapter.Runtime.BindGameTime</code> で登録し、更新時に <code>UpdateSimulation</code>、描画後に <code>AfterDraw</code> を呼びます。</li>
   </ul>
   <p>登録した処理は通常の更新ループから外し、二重に進むのを防ぎます。公式サンプルは <code>GUA_GAME_TIME_FIXTURE=1</code> で移動処理だけを登録します。物理、タイマー、アニメーションはそのまま動きます。</p>
-  <h2>進んだ回数と時刻を確認する</h2>
-  <p>接続先が <code>game_time_v1</code> を公開し、停止と 10 tick の進行を許可していることを確認します。次の NUnit テストでは <code>Gua.Core</code> をインポートし、接続済みの <code>GuaWebSocketContext</code> を <code>bridge</code> とします。操作権の期限は実時間で 15 秒です。</p>
+  <h2>C# で外部テストを作成する場合</h2>
+  <p>Gua Playtest を使わずにテストを書く場合の例です。接続先が <code>game_time_v1</code> を公開し、停止と 10 tick の進行を許可していることを確認します。この NUnit テストでは <code>Gua.Core</code> をインポートし、接続済みの <code>GuaWebSocketContext</code> を <code>bridge</code> とします。操作権の期限は実時間で 15 秒です。</p>
   <CodeBlock title="NUnit · 20 ms/tick" lang="csharp" code={stepGameTime} />
   <p>移動距離も調べるには、同じセッションで右入力の適用完了を待ってから進めます。毎秒 50 単位なら、更新後の X 座標は 10 増えます。入力を解除し、完了を確認してから操作権を返します。</p>
   <p>タイムアウトやキャンセルで進行結果が不明な場合は再送を避け、別の接続から復旧状態を確認します。</p>

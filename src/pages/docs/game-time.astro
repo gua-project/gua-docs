@@ -3,8 +3,24 @@ import DocPage from '../../components/DocPage.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import { stepGameTime } from '../../data/game-time-example';
 ---
-<DocPage eyebrow="GUIDE / GAME TIME" title="Advance the game by 10 ticks" lead="With movement running every 20 milliseconds, advance exactly 200 milliseconds of game time. You can still inspect the UI and communicate with the game while movement is paused." description="Register game_time_v1 in Godot, Unity or Stride and verify fixed ticks in a C# test with Gua v1.5.5." section="docs">
-  <h2>Register the logic in the game</h2>
+<DocPage eyebrow="GUIDE / GAME TIME" title="Control game time from external tests" lead="A game can move on while an AI reads the screen and decides what to do. Gua Playtest can pause or slow down registered logic when that delay would change the test result." description="When to control game time, how to choose a Gua Playtest mode and which clock MCP can control." section="docs">
+  <h2>When the AI misses the window for an action</h2>
+  <p>Suppose you want to test a jump from the edge of a platform. The AI spots the edge, but the character runs off before the jump input arrives. That attempt tells you little about whether the jump was possible from that position.</p>
+  <p>Pause movement while the AI observes the game. Once the game applies the jump input, advance a fixed number of updates and check the character’s position. You can now compare attempts at the same point after input even when response times vary.</p>
+  <h2 id="playtest">Choose a Gua Playtest mode</h2>
+  <p>The person running the test selects the mode at launch. The game needs no pause menu or slow-motion effect.</p>
+  <div class="table-wrap"><table><thead><tr><th>Test goal</th><th>Mode</th><th>While the AI decides</th></tr></thead><tbody>
+    <tr><td>Check jump distance from a specific position</td><td>Step-based</td><td>Pause registered logic and advance a fixed number of ticks after input.</td></tr>
+    <tr><td>Practise dodging a moving enemy at reduced speed</td><td>Slow-motion</td><td>Run registered logic at the selected rate, such as half speed at 0.5.</td></tr>
+    <tr><td>Measure whether the AI reacts in time at normal speed</td><td>Real-time (default)</td><td>Keep the game’s own speed and pause settings.</td></tr>
+  </tbody></table></div>
+  <p>For a supported local launch on Windows, add these options to advance movement by 10 fixed updates at a time. Each update is one tick. At 20 milliseconds per tick, 10 ticks advance game time by 200 milliseconds.</p>
+  <CodeBlock title="Gua Playtest launch options" code="--time-mode step-based --step-ticks 10 --time-scope gameLogic" />
+  <p>Use either launch options or the Environment’s <code>timeControl</code> setting. <a href="https://github.com/gua-project/gua-playtest/blob/main/docs/game-time.en.md">Gua Playtest requirements and examples</a></p>
+  <h2 id="mcp">Control the virtual clock over MCP</h2>
+  <p>The standard MCP tools in Gua v1.5.5 include <code>clock_pause</code> and <code>clock_run_for</code> for <a href="/virtual-clock/">GuaClock</a>. Use these to check a message scheduled through GuaClock to disappear after three seconds. Standard MCP tools cannot directly control <code>game_time_v1</code>.</p>
+  <h2 id="setup">Game setup and scope</h2>
+  <p>Register the logic an external test can control at a fixed interval. The jump example requires both movement and falling to advance on that interval. If independent engine physics handles gravity, pausing movement alone still lets the character fall.</p>
   <p>Use the Debug profile on a native development or QA build. The Player profile, AI Player builds and shipping builds do not expose this capability. Installing <a href="/virtual-clock/">GuaClock</a> does not enable <code>game_time_v1</code>.</p>
   <ul>
     <li>Godot 4.7 — <code>GuaAutoAdapter.bind_game_time</code> registers the callback. Keep calling <code>update</code>.</li>
@@ -12,7 +28,7 @@ import { stepGameTime } from '../../data/game-time-example';
     <li>Stride — <code>adapter.Runtime.BindGameTime</code> registers the callback. Call <code>UpdateSimulation</code> during update and <code>AfterDraw</code> after drawing.</li>
   </ul>
   <p>Remove the registered logic from the regular update loop to avoid running it twice. Set <code>GUA_GAME_TIME_FIXTURE=1</code> in the sample games to register movement only. Engine physics, timers and animations remain independent.</p>
-  <h2>Verify the tick count and elapsed game time</h2>
+  <h2>Write an external test in C#</h2>
   <p>Check that the host advertises <code>game_time_v1</code> and allows pausing and a 10-tick step. This NUnit example imports <code>Gua.Core</code> and uses a connected <code>GuaWebSocketContext</code> named <code>bridge</code>. The control lease lasts 15 seconds of real time.</p>
   <CodeBlock title="NUnit · 20 ms/tick" lang="csharp" code={stepGameTime} />
   <p>To test distance as well, apply rightward input in the same session and wait for completion before stepping. At 50 units per second, the updated X coordinate should increase by 10. Release the input and verify completion before giving up control.</p>
