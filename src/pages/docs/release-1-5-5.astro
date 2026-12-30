@@ -1,16 +1,21 @@
 ---
 import DocPage from '../../components/DocPage.astro';
 ---
-<DocPage eyebrow="CHANGELOG / V1.5.5" title="v1.5.5" lead="Advance gameplay by a fixed number of ticks or test a flow from a tree selection to a confirmation dialog. This release also adds Stride integration and desktop SDKs for Rust and C++." description="Upgrade from Gua v1.5.4 and start using game time control, composite UI and desktop testing SDKs." section="changelog">
-  <h2>Upgrade from v1.5.4</h2>
-  <p>Download <code>gua-godot-addon-v1.5.5.zip</code> for Godot 4.7 or <code>com.link1345.gua-1.5.5.tgz</code> for Unity 6000.5+ from the <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.5">release</a>. Check the <a href="/docs/game-distribution/">distribution settings</a> and rebuild the game.</p>
-  <h2 id="time">Advance 10 ticks after applying input</h2>
-  <p>Register a fixed-tick callback in Godot, Unity or Stride to pause, resume or slow down that logic while observation and communication continue. <a href="/docs/game-time/">Control game time with C#</a></p>
-  <h2 id="composite">Test deleting a saved game</h2>
-  <p>Expand Folder, select Save 7 and choose Delete from the menu. Cancel in the dialog and verify both saves remain. Repeat and confirm that only Save 7 disappears. <a href="/semantic-ui-tree/#composite">Check UI capabilities</a> · <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/tests/CompositeUiScenario.cs">Shared test</a></p>
-  <h2 id="stride">Connect to a Stride game</h2>
+<DocPage eyebrow="CHANGELOG / V1.5.5" title="v1.5.5" lead="Since v1.5.4, Gua has added support for testing trees, popup menus and dialogs, controlling game time from external tests, and integrating Stride games. Rust and C++ SDKs are also available." description="Upgrade to Gua v1.5.5 with changes to UI testing, game time control, Stride, Rust and C++." section="changelog">
+  <h2>Upgrading from v1.5.4</h2>
+  <ul>
+    <li><strong>Godot and Unity</strong> — Download <code>gua-godot-addon-v1.5.5.zip</code> for Godot 4.7 or <code>com.link1345.gua-1.5.5.tgz</code> for Unity 6000.5+ from the <a href="https://github.com/gua-project/gua/releases/tag/gua-v1.5.5">release</a>. Check the <a href="/docs/game-distribution/">distribution settings</a> and rebuild the game.</li>
+    <li><strong>Existing UI tests</strong> — <code>get_ui_tree</code> still returns v2. Check the host capabilities and request <code>get_ui_tree_v3</code> for tree expansion state and dialog details.</li>
+    <li><strong>Game time control</strong> — Register the logic you want to control in a development or QA build. <a href="/docs/game-time/#setup">Game setup</a></li>
+  </ul>
+  <h2 id="composite">UI tests now support trees, popup menus and dialogs</h2>
+  <p>Expand or collapse a tree branch and select a child item. Open a submenu from its parent item and select an entry.</p>
+  <p>Read the title and text of a dialog and scope button searches to that dialog. For example, when both the underlying screen and the confirmation dialog have a Delete button, you can target just the one in the dialog. <a href="/semantic-ui-tree/#composite">Check capabilities</a> · <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/tests/CompositeUiScenario.cs">Shared Godot and Unity test</a></p>
+  <h2 id="time">Pause, step and slow down game logic from an external test</h2>
+  <p>In Godot, Unity and Stride, an external test can pause registered movement while an AI decides when to jump, then advance a fixed number of ticks to check the character’s position. <a href="/docs/game-time/">Gua Playtest modes and MCP support</a></p>
+  <h2 id="stride">Test Stride UI from an external process</h2>
   <p>Add <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/src/Gua.Stride/README.md">Gua.Stride</a> to a Windows x64 Stride 4.3.0.2507 game to expose full-screen UI. Add <a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/dotnet/src/Gua.Testing.Stride/README.md">Gua.Testing.Stride</a> to an external .NET 10 test project to launch a remote-enabled development or QA build.</p>
-  <h2 id="sdk">Choose a Rust or C++ SDK</h2>
+  <h2 id="sdk">New Rust SDK and C++ testing SDK</h2>
   <p>Choose the archive for your platform. Replace <code>rid</code> with one of these values. <code>win-x64</code>, <code>linux-x64</code>, <code>osx-x64</code>, <code>osx-arm64</code></p>
   <ul>
     <li><a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/bindings/rust/README.md">Rust</a> — For game integration or external tests, extract <code>gua-rust-&lt;rid&gt;-v1.5.5.zip</code> and point the Cargo path dependency for <code>gua-sdk</code> at the extracted directory.</li>

@@ -34,5 +34,5 @@ const snapshot = `{
   <h2 id="lint">構造を検査しbaselineを比較する</h2><p><code>Gua.Core.GuaSemanticLinter.Analyze</code>はlocal contextまたはprojection済みの保存UI／World snapshotを検査し、重複ID、参照切れ、accessible nameの不足、role／action／stateの矛盾を見つけます。bridgeの明示的な<code>semantic_lint</code> commandはprojection後のtreeを検査します。lintは読み取り専用で、テストの失敗基準は呼び出し側が決めます。<a href="https://github.com/gua-project/gua/blob/gua-v1.5.5/protocol/specs/semantic-lint-v1.md">lint規則とAPI</a>を参照してください。</p><p>期待する意味的な状態との比較には<code>Gua.Testing.Snapshots</code>を追加し、review済みJSON baselineを使います。maskは取得前に設定しますが、screenshotや別のTrace値は消しません。<a href="/ja/docs/dotnet-packages/#semantic-snapshots">Snapshotsの導入と例</a>を参照してください。</p>
   <h2 id="composite">ツリー、メニュー、ダイアログを操作する</h2>
   <p>v1.5.5 でも <code>get_ui_tree</code> は v2 を返します。複合 UI を使うときは接続ごとに <code>get_version.capabilities</code> で <code>semantic_ui_tree_v3</code> を確認し、<code>get_ui_tree_v3</code> を呼びます。</p>
-  <p>ツリーの展開と選択には <code>ui_tree_items_v1</code>、ポップアップメニューには <code>ui_popup_menu_v1</code>、ダイアログには <code>ui_dialog_v1</code> が必要です。操作前に対象ノードで許可された操作も確認します。 <a href="/ja/docs/release-1-5-5/#composite">保存データの削除例</a></p>
+  <p>ツリーの展開と選択には <code>ui_tree_items_v1</code>、ポップアップメニューには <code>ui_popup_menu_v1</code>、ダイアログには <code>ui_dialog_v1</code> が必要です。操作前に対象ノードで許可された操作も確認します。 <a href="/ja/docs/release-1-5-5/#composite">ツリー、メニュー、ダイアログの対応内容</a></p>
 </DocPage>
